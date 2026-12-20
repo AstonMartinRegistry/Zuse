@@ -4,7 +4,7 @@
 
 **Standalone crate**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**1.023–1.030×** · Baseline — Original Morton bit spreading, two build profiles.
+**1.023–1.030×** · Baseline — Morton encoding by shifts and masks in spread10.
 
 Try a lookup table when rebuilding spatial indexes frequently.
 

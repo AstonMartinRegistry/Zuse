@@ -4,7 +4,7 @@
 
 **Patch**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**1.176×** · Baseline — Stock serde_json, typed GitHub issues.
+**1.176×** · Baseline — serde_json 1.0.157, typed GitHub issues.
 
 Use for string-heavy JSON. Numeric inputs can slow down.
 

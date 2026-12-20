@@ -4,9 +4,9 @@
 
 **Standalone crate**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**2.00×** · Baseline — Reused read_until buffer, five warm files.
+**2.00×** · Baseline — Rust BufRead::read_until, five warm files.
 
-Read bounded byte lines when records can span multiple reads.
+Read bounded byte lines across multiple buffers. Against bstr the gain was only 4.5%.
 
 Visit byte records with a configurable payload bound while retaining unfinished lines across WouldBlock.
 

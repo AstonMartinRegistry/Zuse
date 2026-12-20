@@ -2,6 +2,12 @@
 
 Use this file as the agent instruction. Work in the user's target project. Keep Zuse itself separate. If you have only this URL, use the authorized private checkout or clone `AstonMartinRegistry/Zuse` into a new temporary directory with the user's existing GitHub access. Never upload the target project or its inputs.
 
+## Release criteria
+
+Compare directly with the function, released dependency or deployed application behavior the user would replace. Record the version and inputs. Never substitute a previous optimization attempt or combine ratios from different runs.
+
+Treat the catalog as research. Keep candidates isolated until their behavior, safety and all identified edge cases have been verified. Document the supported input domain, failure behavior, memory bounds, platform assumptions and edge-case tests. Check empty, extreme, malformed, duplicate and adversarial inputs where applicable. Exercise panic, allocation, concurrency and cancellation paths when relevant. Require independent confirmation on the packaged artifact. Leave the original in place if any case is untested, a check times out, output differs or a material regression remains unresolved. Report gaps explicitly. Never publish a release automatically.
+
 ## Establish the baseline
 
 1. Read the target project's instructions. Identify the package, target platform, lockfile, build profile, current changes and test commands. Preserve user edits. Record the baseline revision, Rust version, CPU, feature set and relevant flags.

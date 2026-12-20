@@ -21,7 +21,7 @@ for line in (root/'README.md').read_text().splitlines():
   results[key.split('**')[1]]=(result.strip('*'),base,use)
 assert len(results)==len(mods)
 cats=['Build','Algorithms','Crates','Systems']
-out+=title+'''<h1>Rust optimizations by workload</h1><p>Find the operation that takes the most time in your program. Compare each result with its baseline, then test it on your inputs.</p>
+out+=title+'''<h1>Rust optimizations by workload</h1><p>Private research preview. Each result compares a real function, crate or application pattern. Keep the original whenever safety or edge cases remain unresolved.</p>
 <div class="row"><span>One agent instruction</span><button id="copy">Copy ↗</button></div><div class="prompt" id="instruction">'''+q(instruction)+'''</div>
 '''
 out+='<nav id="modules">'+''.join(f'<a href="#{t.lower()}">{t}</a>' for t in cats)+'</nav>'

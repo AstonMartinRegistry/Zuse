@@ -4,7 +4,7 @@
 
 **Library**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**3.22×** · Baseline — Stock heck, Python identifiers.
+**3.22×** · Baseline — heck 0.5.0, Python identifiers.
 
 Try the case conversion patch when renaming many identifiers.
 

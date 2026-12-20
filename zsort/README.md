@@ -4,9 +4,9 @@
 
 **Library**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**7.22× broad, 1.77× mixed** · Baseline — Full sort in the listing prototype, excluding HTTP.
+**5.84–5.90×** · Baseline — Rust sort_by_key on random keys.
 
-Select just one page when a filter returns many matches.
+Select a 50-row page without sorting the full index. Duplicates can erase the gain.
 
 Get a stable page without fully sorting all rows. Call `zuse::sort::page_by(rows, offset, limit, compare)`. It returns original indices and preserves ties by input position.
 

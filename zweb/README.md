@@ -4,7 +4,7 @@
 
 **Application diff**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**2.04× combined, 1.80× page only** · Baseline — Original HTTP server, 100,000 requests.
+**2.04× combined, 1.80× page only** · Baseline — Rust sort_unstable_by and sort_unstable in HTTP handlers.
 
 Use when listings, reports or percentiles trigger full sorts.
 

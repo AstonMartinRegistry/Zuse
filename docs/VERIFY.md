@@ -20,11 +20,11 @@ rustc --edition 2021 -O scripts/pages.rs -o target/lab/pages
 rustc --edition 2021 -O scripts/offset.rs -o target/lab/offset
 target/lab/pages 33437
 target/lab/pages 71983
-target/lab/offset 438213
-target/lab/offset 877112
+target/lab/offset 33437
+target/lab/offset 71983
 ```
 
-Each output row ends with baseline nanoseconds, candidate nanoseconds and their ratio. The page harness checks stable indices. The offset harness compares both algorithms to a sorted reference. Run on idle hardware with release settings. Processor, toolchain and data distribution affect results.
+Each output row ends with baseline nanoseconds, candidate nanoseconds and their ratio. The page harness checks stable indices. The rank harness uses select_nth_unstable on a copy for a single rank and sort_unstable on a copy for multiple ranks. It checks every result against independently sorted values. [Read the baseline notes](BASELINES.md). Run on idle hardware with release settings. Processor, toolchain and data distribution affect results.
 
 ## Dependency patches
 

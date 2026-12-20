@@ -2,18 +2,20 @@
 
 ![Zuse — Rust performance toolkit](art/zuse.svg)
 
-[**Agent instruction**](OPTIMIZE.md)　 /　 [**Cargo guide**](docs/USAGE.md)　 /　 [**Measurements**](zbuild/RESULTS.md)　 /　 [**Source index**](docs/INDEX.md)
+[**Agent instruction**](OPTIMIZE.md)　 /　 [**Cargo guide**](docs/USAGE.md)　 /　 [**Measurements**](docs/BASELINES.md)　 /　 [**Source index**](docs/INDEX.md)
 
 </div>
 
 # Rust optimizations by workload
 
-Find the operation that takes the most time in your program. Each result below compares one change with the baseline shown. Test it on your own inputs before adopting it.
+Find the operation that takes the most time in your program. Each result compares a workload with the named Rust function, upstream crate or application pattern. [See the measurements and limits](docs/BASELINES.md).
+
+> **Private research preview.** These results describe experiments. A speedup alone does not qualify a component for release. Keep the existing implementation whenever safety, edge cases or behavior remain unresolved.
 
 ### Give your agent one instruction
 
 ```text
-Use https://github.com/AstonMartinRegistry/Zuse/blob/main/OPTIMIZE.md to optimize this Rust project. Keep only verified improvements and report the measured speedup.
+Use https://github.com/AstonMartinRegistry/Zuse/blob/main/OPTIMIZE.md to optimize this Rust project. Compare with the current implementation. Keep only safe, verified changes with all identified edge cases covered. Report measured gains and unresolved risks.
 ```
 
 Your agent needs read access to this private repository. It can use a local checkout of [OPTIMIZE.md](OPTIMIZE.md) instead.
@@ -29,7 +31,7 @@ Run `python3 scripts/preview.py > Zuse.html` from the repository root and open t
 
 | Module | Measured result | Baseline | When it helps |
 |:--|:--|:--|:--|
-| [**zbuild**](zbuild/) | **1.225×** | Default Cargo release, nom_parse | Try thin LTO when parsing takes most of the runtime. |
+| [**zbuild**](zbuild/) | **1.225×** | Cargo release defaults, nom_parse | Try thin LTO for CPU-bound parsers. |
 
 [See each program and its selected build settings](zbuild/RESULTS.md) · [Raw measurements](zbuild/samples/retest.jsonl)
 
@@ -37,11 +39,11 @@ Run `python3 scripts/preview.py > Zuse.html` from the repository root and open t
 
 | Module | Measured result | Baseline | When it helps |
 |:--|:--|:--|:--|
-| [**zsort**](zsort/) | **7.22× broad, 1.77× mixed** | Full sort in the listing prototype, excluding HTTP | Select just one page when a filter returns many matches. |
-| [**zstats**](zstats/) | **≈20×** | Earlier Zuse rank lookup, synthetic boundary cases | Use for tightly clustered integers that straddle a power of two. |
-| [**ztext**](ztext/) | **3.22×** | Stock heck, Python identifiers | Try the case conversion patch when renaming many identifiers. |
-| [**zmap**](zmap/) | **1.15×** | Direct String entry, eleven prepared inputs | Probe before allocating when the same keys recur often. |
-| [**zio**](zio/) | **2.00×** | Reused read_until buffer, five warm files | Read bounded byte lines when records can span multiple reads. |
+| [**zsort**](zsort/) | **5.84–5.90×** | Rust sort_by_key on random keys | Select a 50-row page without sorting the full index. Duplicates can erase the gain. |
+| [**zstats**](zstats/) | **Hold · 0.067× worst case** | Rust sort_unstable for multiple ranks | Keep standard sorting for broad rank requests. A 128-rank case took 15× as long. |
+| [**ztext**](ztext/) | **3.22×** | heck 0.5.0, Python identifiers | Try the case conversion patch when renaming many identifiers. |
+| [**zmap**](zmap/) | **1.15×** | Rust HashMap::entry with owned strings, ten books | Probe before allocating when the same keys recur often. |
+| [**zio**](zio/) | **2.00×** | Rust BufRead::read_until, five warm files | Read bounded byte lines across multiple buffers. Against bstr the gain was only 4.5%. |
 
 ```rust
 let prices = [20, 10, 20, 30];
@@ -53,25 +55,25 @@ assert_eq!(ids, [0, 2]); // Ties stay in input order.
 
 | Module | Measured result | Baseline | When it helps |
 |:--|:--|:--|:--|
-| [**zpeg**](zpeg/) | **1.42× JSON, 1.23× TOML** | pest with the outline patch and detailed errors enabled | Delay building error descriptions when most parses succeed. |
-| [**zjson**](zjson/) | **1.176×** | Stock serde_json, typed GitHub issues | Use for string-heavy JSON. Numeric inputs can slow down. |
-| [**zglob**](zglob/) | **1.66–1.67×** | First Zuse patch, trailing-star patterns | Use when many patterns end in a wildcard. Mixed paths gained 1.8%. |
-| [**zunicode**](zunicode/) | **1.73× NFC, 1.78× NFKC** | Earlier Zuse normalization, 31 release-mode inputs | Use when composing Unicode text. Decomposition stayed near parity. |
-| [**ztoken**](ztoken/) | **1.185×** | Guarded BERT patch, 20 locales | Try for multilingual WordPiece encoding after checking offset requirements. |
-| [**zmacro**](zmacro/) | **Unverified together** | Stock syn and proc-macro2 | Test both patches when derives dominate clean builds. |
-| [**zminiz**](zminiz/) | **49.5% less memory** | Slim patch, level 1 streams after reset | Use for many concurrent streams that rarely switch to higher compression. |
-| [**zembed**](zembed/) | **1.33×** | Adaptive MiniLM batching, short prose | Pack short CPU embedding requests when padding wastes work. |
-| [**zhuff**](zhuff/) | **9.5× uniform, 1.048× nonuniform** | Prior m6b four-stream decoder | The largest gain needs a complete eight-bit codebook. |
+| [**zpeg**](zpeg/) | **1.44–1.45× JSON, 1.27–1.28× TOML** | pest 2.9.7, default diagnostics | Delay error construction when most parses succeed. |
+| [**zjson**](zjson/) | **1.176×** | serde_json 1.0.157, typed GitHub issues | Use for string-heavy JSON. Numeric inputs can slow down. |
+| [**zglob**](zglob/) | **4.34×** | glob 0.3.4, mixed patterns on real paths | Use for repeated path matching. Directory traversal was excluded. |
+| [**zunicode**](zunicode/) | **2.25× NFC, 2.31× NFKC** | unicode-normalization 0.1.26, 31 text inputs | Use when composing multilingual text. |
+| [**ztoken**](ztoken/) | **Hold · punctuation differs** | Hugging Face tokenizers 0.23.2 | Keep the released encoder when exact token IDs and offsets matter. |
+| [**zmacro**](zmacro/) | **Unverified together** | syn 2.0.119 and proc-macro2 1.0.107 | Test both patches when derives dominate clean builds. |
+| [**zminiz**](zminiz/) | **38.5% less memory** | miniz_oxide 7600725, level 1 after reset | Use for many concurrent streams that rarely switch to higher compression. |
+| [**zembed**](zembed/) | **1.35× short prose, 1.49× paragraphs** | Hugging Face TEI 1.10.1, MiniLM CPU inference | Pack short CPU embedding requests when padding wastes work. |
+| [**zhuff**](zhuff/) | **No matched baseline** | External decoder for the same bitstream required | Investigate when complete eight-bit codebooks are common. |
 
 ![Systems](art/systems.svg)
 
 | Module | Measured result | Baseline | When it helps |
 |:--|:--|:--|:--|
-| [**zalloc**](zalloc/) | **1.078×** | mimalloc, nine workloads | Test the delayed patch in isolation. A startup stress test timed out. |
-| [**zray**](zray/) | **1.023–1.030×** | Original Morton bit spreading, two build profiles | Try a lookup table when rebuilding spatial indexes frequently. |
-| [**zweb**](zweb/) | **2.04× combined, 1.80× page only** | Original HTTP server, 100,000 requests | Use when listings, reports or percentiles trigger full sorts. |
-| [**zasync**](zasync/) | **15.37 → 1.04 ms p99** | Original Tokio health check, eight streams | Offload CPU work when health checks stall. Throughput fell 2.2%. |
-| [**zpeep**](zpeep/) | **Near parity** | Original LLVM pipeline | Use for compiler experiments on comparison-heavy code. |
+| [**zalloc**](zalloc/) | **Hold · 1.078× measured** | mimalloc 0.1.52, nine workloads | Keep mimalloc in production. A startup stress test timed out. |
+| [**zray**](zray/) | **1.023–1.030×** | Morton encoding by shifts and masks in spread10 | Try a lookup table when rebuilding spatial indexes frequently. |
+| [**zweb**](zweb/) | **2.04× combined, 1.80× page only** | Rust sort_unstable_by and sort_unstable in HTTP handlers | Use when listings, reports or percentiles trigger full sorts. |
+| [**zasync**](zasync/) | **15.37 → 1.04 ms p99** | Inline CPU work on one Tokio event loop, eight streams | Offload CPU work when health checks stall. Throughput fell 2.2%. |
+| [**zpeep**](zpeep/) | **No verified gain** | Stock LLVM optimization pipeline | Keep the standard compiler for production. |
 
 ### Run it yourself
 

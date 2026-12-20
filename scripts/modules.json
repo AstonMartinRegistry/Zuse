@@ -21,7 +21,7 @@
     "Rank queries",
     "Library",
     "Use `nth_many_u32` for repeated ranks, `nth_many_bounded` when a trustworthy small bound is known, and `nth_many_clustered_u32` for tight ranges crossing high bits.",
-    "[Current implementation](../src/stats.rs) · [Control](reference.rs) · [Harness](../scripts/offset.rs). The clustered variant gained about 20× on deliberately constructed power-of-two boundary cases against the earlier Zuse implementation. Aligned controls were near parity. The histogram path uses four 8 KiB arrays. Avoid small thread stacks."
+    "[Implementation](../src/stats.rs) · [Standard-library comparison](../scripts/offset.rs) · [Results](../docs/BASELINES.md). When many ranks fall into a single large bucket the algorithm can repeatedly scan that bucket. The narrow histogram also needs 32 KiB of stack space."
   ],
   [
     2,
@@ -37,7 +37,7 @@
     "String aggregation",
     "Standalone crate",
     "Adapt between probing borrowed keys and the owned entry API. The crate supports owned strings, boxed strings and borrowed strings that cannot outlive the source.",
-    "The String variant measured 1.15× over direct entry on eleven prepared inputs. Borrowed aggregation was close to direct borrowed entry. Test key cardinality, first-insertion cost and memory retention. Run the integration tests from this crate with cargo test --release --locked."
+    "Borrowed aggregation was close to direct borrowed entry. Test key cardinality, first-insertion cost and memory retention. Run the integration tests from this crate with cargo test --release --locked."
   ],
   [
     2,
@@ -53,7 +53,7 @@
     "Parsing expression grammars",
     "Patch",
     "The Zuse PEG project targets pest 2.9.7. It moves diagnostic allocation out of hot paths and defers token descriptions until an error actually retains them.",
-    "Apply 01-outline.patch followed by 02-lazy.patch at the pest workspace root. With detailed errors enabled the second step gave about 1.42× on grammar JSON and 1.23× on TOML. Detail-off JSON lost 2–3%. Compare parse trees, errors and positions. The suite passed 218 tests with 13 ignored."
+    "Apply 01-outline.patch followed by 02-lazy.patch at the pest workspace root. Both patches were measured together. Compare parse trees, errors and positions. The suite passed 218 tests with 13 ignored."
   ],
   [
     3,
@@ -69,7 +69,7 @@
     "Glob matching",
     "Patch",
     "The glob 0.3.4 changes skip unnecessary recursive candidate matches and stop early when a terminal star can consume the remainder.",
-    "Apply 01-match.patch then 02-terminal.patch. Terminal-star stress improved 1.66–1.67× over the first patch. Mixed paths gained 1.8%. The matcher passed 83,951,733 comparisons. Verify Windows separators, leading dots and traversal before adoption."
+    "Apply 01-match.patch then 02-terminal.patch. The matcher passed 83,951,733 comparisons. Verify Windows separators, leading dots and traversal before adoption."
   ],
   [
     3,
@@ -85,7 +85,7 @@
     "BERT WordPiece",
     "Patch",
     "Start with SBrandeis PR 2893 at 7ad599ee6582dd9b27e6982aa3fde94245bbcd75. Apply 01-guarded.patch in the tokenizers directory. Verify base.sha256 after that first step.",
-    "Apply 02-starter.patch and place default.bin in tk-encode/src/normalizers/. Regenerate with generate.rs against the same guarded dependency versions. The table gained 18.5% on 20 locales over guarded. Projected offsets matched on the sampled documents. The development API returns IDs only. Eleven legacy punctuation differences remain inherited from the underlying tokenizer."
+    "Apply 02-starter.patch and place default.bin in tk-encode/src/normalizers/. Regenerate with generate.rs against the same guarded dependency versions. Projected offsets matched on the sampled documents. The development API returns IDs only. Eleven legacy punctuation differences remain inherited from the underlying tokenizer."
   ],
   [
     3,
@@ -101,7 +101,7 @@
     "DEFLATE buffers",
     "Patch",
     "On miniz_oxide source 7600725, 01-slim.patch bounds one-shot storage. The optional 02-stream.patch postpones allocating full links for fast and stored streams.",
-    "Apply in numeric order. At level 1 touched memory dropped from 379.9 to 191.9 KiB per stream after reset against slim. Promotion to level 6 cost about 15% extra. Verify exact output, reset, level changes and wraparound. The separate inflate.patch targets short matches. Keep this research private."
+    "Apply in numeric order. Level 1 resident memory after reset fell from 312.0 to 191.9 KiB per stream. Verify level changes separately. Verify exact output, reset, level changes and wraparound. The separate inflate.patch targets short matches. Keep this research private."
   ],
   [
     3,
@@ -109,7 +109,7 @@
     "CPU embeddings",
     "Patch",
     "Apply patches 01, 02 and 03 in order on text-embeddings-inference e5bae877d23aa17f2f5d44717efb0a7c72e7de44. The candidate packs short f32 CPU BERT mean-pooled requests with a block-diagonal mask.",
-    "The opt-ins are TEI_CPU_UNPAD=1, TEI_CPU_GROUP=1 and TEI_CPU_PACK=2. The cap is 128 total tokens across two to four requests. MiniLM short prose gained about 33% over adaptive batching. Verify isolation, positions and mixed raw outputs. These are CPU inference timings."
+    "The opt-ins are TEI_CPU_UNPAD=1, TEI_CPU_GROUP=1 and TEI_CPU_PACK=2. The cap is 128 total tokens across two to four requests. Verify isolation, positions and mixed raw outputs. These are CPU inference timings."
   ],
   [
     3,
@@ -117,7 +117,7 @@
     "Huffman decoder",
     "Standalone crate",
     "A specialized path decodes complete eight-bit canonical codebooks. Joined lookup changes improve general decoding. The checked-in source already includes decoder.patch.",
-    "Run `cargo test --manifest-path zhuff/Cargo.toml --release --lib` from the root. Eight-bit uniform inputs gained about 9.5×. A fresh nonuniform run gained about 4.8% over the prior m6b implementation. Test malformed frames and compare equivalent formats."
+    "Run `cargo test --manifest-path zhuff/Cargo.toml --release --lib` from the root. Test malformed frames and compare equivalent formats."
   ],
   [
     4,
@@ -125,7 +125,7 @@
     "Thread-local allocator",
     "Experimental crate",
     "The Linux v3 allocator uses thread-local heaps, sharded free lists and abandoned-segment adoption. It is separate from the installed Zuse library. Do not use it as a production default.",
-    "See [historical design notes](NOTES.md). Source snapshot 5e83769. Optional delayed.patch measured 7.83% over mimalloc on nine workloads and an inconclusive 0.57% over v3. A forced startup schedule timed out. Later dense-allocation policies caused sparse-memory regressions. Recheck startup, alignment, cross-thread frees, RSS and long-running stress."
+    "See [historical design notes](NOTES.md). Source snapshot 5e83769. Optional delayed.patch measured 7.83% over mimalloc on nine workloads. A forced startup schedule timed out. Later dense-allocation policies caused sparse-memory regressions. Recheck startup, alignment, cross-thread frees, RSS and long-running stress."
   ],
   [
     4,
@@ -157,6 +157,6 @@
     "LLVM comparisons",
     "Compiler experiment",
     "These LLVM pass sources explore comparisons folded through phi nodes and select instructions. The files need a matching LLVM development build.",
-    "Compare identical bitcode, machine instructions, binary size and workload timings. The root Cargo package never loads plugins. The broader pipeline experiment was near parity and is not a default recommendation."
+    "Compare identical bitcode, machine instructions, binary size and workload timings. The root Cargo package never loads plugins."
   ]
 ]

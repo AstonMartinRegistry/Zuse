@@ -4,9 +4,9 @@
 
 **Cargo tool**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**1.225×** · Baseline — Default Cargo release, nom_parse.
+**1.225×** · Baseline — Cargo release defaults, nom_parse.
 
-Try thin LTO when parsing takes most of the runtime.
+Try thin LTO for CPU-bound parsers.
 
 Compare the current release profile with single-unit, thin and fat LTO builds. Use the tuner on a real job, then check the recommendation against an independent input.
 

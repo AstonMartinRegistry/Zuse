@@ -4,9 +4,9 @@
 
 **Patch**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**1.73× NFC, 1.78× NFKC** · Baseline — Earlier Zuse normalization, 31 release-mode inputs.
+**2.25× NFC, 2.31× NFKC** · Baseline — unicode-normalization 0.1.26, 31 text inputs.
 
-Use when composing Unicode text. Decomposition stayed near parity.
+Use when composing multilingual text.
 
 Fast paths for composable starters, Hangul and cached combining classes target unicode-normalization 0.1.26. The shared bitmap is specific to the tested Unicode 18 data.
 

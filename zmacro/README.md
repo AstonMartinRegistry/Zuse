@@ -4,7 +4,7 @@
 
 **Patch**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**Unverified together** · Baseline — Stock syn and proc-macro2.
+**Unverified together** · Baseline — syn 2.0.119 and proc-macro2 1.0.107.
 
 Test both patches when derives dominate clean builds.
 

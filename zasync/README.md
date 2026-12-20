@@ -4,7 +4,7 @@
 
 **Application diff**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**15.37 → 1.04 ms p99** · Baseline — Original Tokio health check, eight streams.
+**15.37 → 1.04 ms p99** · Baseline — Inline CPU work on one Tokio event loop, eight streams.
 
 Offload CPU work when health checks stall. Throughput fell 2.2%.
 

@@ -4,13 +4,13 @@
 
 **Compiler experiment**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**Near parity** · Baseline — Original LLVM pipeline.
+**No verified gain** · Baseline — Stock LLVM optimization pipeline.
 
-Use for compiler experiments on comparison-heavy code.
+Keep the standard compiler for production.
 
 These LLVM pass sources explore comparisons folded through phi nodes and select instructions. The files need a matching LLVM development build.
 
-Compare identical bitcode, machine instructions, binary size and workload timings. The root Cargo package never loads plugins. The broader pipeline experiment was near parity and is not a default recommendation.
+Compare identical bitcode, machine instructions, binary size and workload timings. The root Cargo package never loads plugins.
 
 ```text
 ░░▒▒▓▓██    ZPEEP

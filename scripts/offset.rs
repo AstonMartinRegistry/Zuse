@@ -1,7 +1,6 @@
 #[path = "../src/stats.rs"]
 mod candidate;
-#[path = "../zstats/reference.rs"]
-mod stats;
+
 use std::{hint::black_box, time::Instant};
 fn main() {
     let mut x = std::env::args().nth(1).unwrap().parse::<u32>().unwrap();
@@ -35,7 +34,13 @@ fn main() {
                     for j in [p % 2, 1 - p % 2] {
                         let s = Instant::now();
                         let got = if j == 0 {
-                            stats::nth_many_u32(black_box(&a), &ks)
+                            let mut copy = black_box(&a).clone();
+                            if ks.len() == 1 {
+                                vec![*copy.select_nth_unstable(ks[0]).1]
+                            } else {
+                                copy.sort_unstable();
+                                ks.iter().map(|&k| copy[k]).collect()
+                            }
                         } else {
                             candidate::nth_many_clustered_u32(black_box(&a), &ks)
                         };
