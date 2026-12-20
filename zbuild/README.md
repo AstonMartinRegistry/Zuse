@@ -6,6 +6,10 @@
 
 **1.225×** · Baseline — Cargo release defaults, nom_parse.
 
+**Real-world example**
+
+A nightly import parses millions of log lines. Try thin LTO if parsing dominates the job.
+
 Try thin LTO for CPU-bound parsers.
 
 Compare the current release profile with single-unit, thin and fat LTO builds. Use the tuner on a real job, then check the recommendation against an independent input.

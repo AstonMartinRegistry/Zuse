@@ -6,6 +6,10 @@
 
 **1.44–1.45× JSON, 1.27–1.28× TOML** · Baseline — pest 2.9.7, default diagnostics.
 
+**Real-world example**
+
+A configuration checker parses hundreds of valid TOML files. Build detailed error messages only when needed.
+
 Delay error construction when most parses succeed.
 
 The Zuse PEG project targets pest 2.9.7. It moves diagnostic allocation out of hot paths and defers token descriptions until an error actually retains them.

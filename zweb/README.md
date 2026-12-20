@@ -6,6 +6,10 @@
 
 **2.04× combined, 1.80× page only** · Baseline — Rust sort_unstable_by and sort_unstable in HTTP handlers.
 
+**Real-world example**
+
+A sales dashboard displays the top ten orders and median sale value. Return just those results without sorting every order.
+
 Use when listings, reports or percentiles trigger full sorts.
 
 The detached server selects page boundaries, truncates reports and computes only requested quantiles. The diff illustrates the experiment against the Zuse benchmark app at dd940a5.

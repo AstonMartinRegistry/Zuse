@@ -6,6 +6,10 @@
 
 **Hold · punctuation differs** · Baseline — Hugging Face tokenizers 0.23.2.
 
+**Real-world example**
+
+A search engine tokenizes multilingual documents for BERT. Keep the released tokenizer when punctuation or highlight offsets matter.
+
 Keep the released encoder when exact token IDs and offsets matter.
 
 Start with SBrandeis PR 2893 at 7ad599ee6582dd9b27e6982aa3fde94245bbcd75. Apply 01-guarded.patch in the tokenizers directory. Verify base.sha256 after that first step.

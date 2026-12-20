@@ -6,6 +6,10 @@
 
 **5.84–5.90×** · Baseline — Rust sort_by_key on random keys.
 
+**Real-world example**
+
+A store shows the 50 cheapest matching products. Select that page and preserve the order of ties.
+
 Select a 50-row page without sorting the full index. Duplicates can erase the gain.
 
 Get a stable page without fully sorting all rows. Call `zuse::sort::page_by(rows, offset, limit, compare)`. It returns original indices and preserves ties by input position.

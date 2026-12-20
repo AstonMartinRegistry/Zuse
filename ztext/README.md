@@ -6,7 +6,13 @@
 
 **3.22×** · Baseline — heck 0.5.0, Python identifiers.
 
+**Real-world example**
+
+An API client generator converts thousands of field names from camelCase to snake_case.
+
 Try the case conversion patch when renaming many identifiers.
+
+When scanning logs, reuse the same finder for each occurrence of a timeout marker. A CSV exporter can reuse one buffer to format every numeric ID. The measured speedup above applies only to the identifier conversion patch.
 
 Build `zuse::find::Finder` once for repeated substring searches. Reuse `zuse::itoa::Buffer` for repeated formatting. These utilities validate text boundaries and formatted UTF-8.
 

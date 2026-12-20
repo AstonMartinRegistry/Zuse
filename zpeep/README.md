@@ -6,6 +6,10 @@
 
 **No verified gain** · Baseline — Stock LLVM optimization pipeline.
 
+**Real-world example**
+
+A compiler engineer checks whether a packet parser repeats a length comparison after two branches merge.
+
 Keep the standard compiler for production.
 
 These LLVM pass sources explore comparisons folded through phi nodes and select instructions. The files need a matching LLVM development build.

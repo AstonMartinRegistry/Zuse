@@ -6,6 +6,10 @@
 
 **No matched baseline** · Baseline — External decoder for the same bitstream required.
 
+**Real-world example**
+
+A telemetry reader decodes blocks with a complete eight-bit Huffman codebook. Check format compatibility first.
+
 Investigate when complete eight-bit codebooks are common.
 
 A specialized path decodes complete eight-bit canonical codebooks. Joined lookup changes improve general decoding. The checked-in source already includes decoder.patch.

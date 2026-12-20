@@ -6,6 +6,10 @@
 
 **1.15×** · Baseline — Rust HashMap::entry with owned strings, ten books.
 
+**Real-world example**
+
+A log analyzer counts requests by route. Look up each route before allocating another copy of its name.
+
 Probe before allocating when the same keys recur often.
 
 Adapt between probing borrowed keys and the owned entry API. The crate supports owned strings, boxed strings and borrowed strings that cannot outlive the source.

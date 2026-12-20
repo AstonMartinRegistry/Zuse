@@ -6,6 +6,10 @@
 
 **38.5% less memory** · Baseline — miniz_oxide 7600725, level 1 after reset.
 
+**Real-world example**
+
+A WebSocket gateway keeps a compression stream per connection. Smaller buffers save memory across thousands of mostly idle clients.
+
 Use for many concurrent streams that rarely switch to higher compression.
 
 On miniz_oxide source 7600725, 01-slim.patch bounds one-shot storage. The optional 02-stream.patch postpones allocating full links for fast and stored streams.

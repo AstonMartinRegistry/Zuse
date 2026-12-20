@@ -20,7 +20,7 @@
     "zstats",
     "Rank queries",
     "Library",
-    "Use `nth_many_u32` for repeated ranks, `nth_many_bounded` when a trustworthy small bound is known, and `nth_many_clustered_u32` for tight ranges crossing high bits.",
+    "A 128-rank case took 15× as long as standard sorting. Both general and clustered rank queries have overflowed small thread stacks. Keep them out of production.",
     "[Implementation](../src/stats.rs) · [Standard-library comparison](../scripts/offset.rs) · [Results](../docs/BASELINES.md). When many ranks fall into a single large bucket the algorithm can repeatedly scan that bucket. The narrow histogram also needs 32 KiB of stack space."
   ],
   [
@@ -125,7 +125,7 @@
     "Thread-local allocator",
     "Experimental crate",
     "The Linux v3 allocator uses thread-local heaps, sharded free lists and abandoned-segment adoption. It is separate from the installed Zuse library. Do not use it as a production default.",
-    "See [historical design notes](NOTES.md). Source snapshot 5e83769. Optional delayed.patch measured 7.83% over mimalloc on nine workloads. A forced startup schedule timed out. Later dense-allocation policies caused sparse-memory regressions. Recheck startup, alignment, cross-thread frees, RSS and long-running stress."
+    "See [historical design notes](NOTES.md). Source snapshot 5e83769. Optional delayed.patch measured 7.83% over mimalloc on nine workloads. A child process hung when a multithreaded parent forked during allocator initialization and the child allocated before exec. Later dense-allocation policies caused sparse-memory regressions. Recheck startup, alignment, cross-thread frees, RSS and long-running stress."
   ],
   [
     4,

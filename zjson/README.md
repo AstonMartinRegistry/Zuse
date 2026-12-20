@@ -6,6 +6,10 @@
 
 **1.176×** · Baseline — serde_json 1.0.157, typed GitHub issues.
 
+**Real-world example**
+
+An issue tracker imports JSON containing long titles, comments and labels. Numeric feeds can be slower.
+
 Use for string-heavy JSON. Numeric inputs can slow down.
 
 The serde_json 1.0.157 patch shares a mask across quote, backslash and control-character searches. ASCII-only spans can skip redundant UTF-8 validation.

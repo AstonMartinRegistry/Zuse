@@ -6,6 +6,10 @@
 
 **2.00×** · Baseline — Rust BufRead::read_until, five warm files.
 
+**Real-world example**
+
+A log collector reads long records split across socket buffers. Resume partial lines after a blocked read.
+
 Read bounded byte lines across multiple buffers. Against bstr the gain was only 4.5%.
 
 Visit byte records with a configurable payload bound while retaining unfinished lines across WouldBlock.

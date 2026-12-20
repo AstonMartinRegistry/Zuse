@@ -8,7 +8,7 @@
 
 # Rust optimizations by workload
 
-Find the operation that takes the most time in your program. Each result compares a workload with the named Rust function, upstream crate or application pattern. [See the measurements and limits](docs/BASELINES.md).
+Find the operation that takes the most time in your program. The examples illustrate where each technique might help. The numbers come from the workloads in the baseline column. [See the measurements and limits](docs/BASELINES.md).
 
 > **Private research preview.** These results describe experiments. A speedup alone does not qualify a component for release. Keep the existing implementation whenever safety, edge cases or behavior remain unresolved.
 
@@ -29,21 +29,21 @@ Run `python3 scripts/preview.py > Zuse.html` from the repository root and open t
 
 ![Build](art/build.svg)
 
-| Module | Measured result | Baseline | When it helps |
+| Module | Measured result | Baseline | Real-world example |
 |:--|:--|:--|:--|
-| [**zbuild**](zbuild/) | **1.225×** | Cargo release defaults, nom_parse | Try thin LTO for CPU-bound parsers. |
+| [**zbuild**](zbuild/) | **1.225×** | Cargo release defaults, nom_parse | A nightly import parses millions of log lines. Try thin LTO if parsing dominates the job. |
 
 [See each program and its selected build settings](zbuild/RESULTS.md) · [Raw measurements](zbuild/samples/retest.jsonl)
 
 ![Algorithms](art/algorithms.svg)
 
-| Module | Measured result | Baseline | When it helps |
+| Module | Measured result | Baseline | Real-world example |
 |:--|:--|:--|:--|
-| [**zsort**](zsort/) | **5.84–5.90×** | Rust sort_by_key on random keys | Select a 50-row page without sorting the full index. Duplicates can erase the gain. |
-| [**zstats**](zstats/) | **Hold · 0.067× worst case** | Rust sort_unstable for multiple ranks | Keep standard sorting for broad rank requests. A 128-rank case took 15× as long. |
-| [**ztext**](ztext/) | **3.22×** | heck 0.5.0, Python identifiers | Try the case conversion patch when renaming many identifiers. |
-| [**zmap**](zmap/) | **1.15×** | Rust HashMap::entry with owned strings, ten books | Probe before allocating when the same keys recur often. |
-| [**zio**](zio/) | **2.00×** | Rust BufRead::read_until, five warm files | Read bounded byte lines across multiple buffers. Against bstr the gain was only 4.5%. |
+| [**zsort**](zsort/) | **5.84–5.90×** | Rust sort_by_key on random keys | A store shows the 50 cheapest matching products. Select that page and preserve the order of ties. |
+| [**zstats**](zstats/) | **Hold · 0.067× worst case** | Rust sort_unstable for multiple ranks | A monitoring dashboard computes p50, p95 and p99 from one latency sample. Keep standard sorting until the rank regressions are resolved. |
+| [**ztext**](ztext/) | **3.22×** | heck 0.5.0, Python identifiers | An API client generator converts thousands of field names from camelCase to snake_case. |
+| [**zmap**](zmap/) | **1.15×** | Rust HashMap::entry with owned strings, ten books | A log analyzer counts requests by route. Look up each route before allocating another copy of its name. |
+| [**zio**](zio/) | **2.00×** | Rust BufRead::read_until, five warm files | A log collector reads long records split across socket buffers. Resume partial lines after a blocked read. |
 
 ```rust
 let prices = [20, 10, 20, 30];
@@ -53,27 +53,27 @@ assert_eq!(ids, [0, 2]); // Ties stay in input order.
 
 ![Crates](art/crates.svg)
 
-| Module | Measured result | Baseline | When it helps |
+| Module | Measured result | Baseline | Real-world example |
 |:--|:--|:--|:--|
-| [**zpeg**](zpeg/) | **1.44–1.45× JSON, 1.27–1.28× TOML** | pest 2.9.7, default diagnostics | Delay error construction when most parses succeed. |
-| [**zjson**](zjson/) | **1.176×** | serde_json 1.0.157, typed GitHub issues | Use for string-heavy JSON. Numeric inputs can slow down. |
-| [**zglob**](zglob/) | **4.34×** | glob 0.3.4, mixed patterns on real paths | Use for repeated path matching. Directory traversal was excluded. |
-| [**zunicode**](zunicode/) | **2.25× NFC, 2.31× NFKC** | unicode-normalization 0.1.26, 31 text inputs | Use when composing multilingual text. |
-| [**ztoken**](ztoken/) | **Hold · punctuation differs** | Hugging Face tokenizers 0.23.2 | Keep the released encoder when exact token IDs and offsets matter. |
-| [**zmacro**](zmacro/) | **Unverified together** | syn 2.0.119 and proc-macro2 1.0.107 | Test both patches when derives dominate clean builds. |
-| [**zminiz**](zminiz/) | **38.5% less memory** | miniz_oxide 7600725, level 1 after reset | Use for many concurrent streams that rarely switch to higher compression. |
-| [**zembed**](zembed/) | **1.35× short prose, 1.49× paragraphs** | Hugging Face TEI 1.10.1, MiniLM CPU inference | Pack short CPU embedding requests when padding wastes work. |
-| [**zhuff**](zhuff/) | **No matched baseline** | External decoder for the same bitstream required | Investigate when complete eight-bit codebooks are common. |
+| [**zpeg**](zpeg/) | **1.44–1.45× JSON, 1.27–1.28× TOML** | pest 2.9.7, default diagnostics | A configuration checker parses hundreds of valid TOML files. Build detailed error messages only when needed. |
+| [**zjson**](zjson/) | **1.176×** | serde_json 1.0.157, typed GitHub issues | An issue tracker imports JSON containing long titles, comments and labels. Numeric feeds can be slower. |
+| [**zglob**](zglob/) | **4.34×** | glob 0.3.4, mixed patterns on real paths | A backup tool filters a manifest of file paths against exclusion patterns before uploading files. |
+| [**zunicode**](zunicode/) | **2.25× NFC, 2.31× NFKC** | unicode-normalization 0.1.26, 31 text inputs | A catalog search matches full-width product codes to ordinary Latin letters and digits using NFKC. |
+| [**ztoken**](ztoken/) | **Hold · punctuation differs** | Hugging Face tokenizers 0.23.2 | A search engine tokenizes multilingual documents for BERT. Keep the released tokenizer when punctuation or highlight offsets matter. |
+| [**zmacro**](zmacro/) | **Unverified together** | syn 2.0.119 and proc-macro2 1.0.107 | A generated Rust SDK derives serialization traits on hundreds of structs. Measure macro expansion during clean builds. |
+| [**zminiz**](zminiz/) | **38.5% less memory** | miniz_oxide 7600725, level 1 after reset | A WebSocket gateway keeps a compression stream per connection. Smaller buffers save memory across thousands of mostly idle clients. |
+| [**zembed**](zembed/) | **1.35× short prose, 1.49× paragraphs** | Hugging Face TEI 1.10.1, MiniLM CPU inference | A help center batches short search queries for CPU embeddings. Grouping them reduces work on padding. |
+| [**zhuff**](zhuff/) | **No matched baseline** | External decoder for the same bitstream required | A telemetry reader decodes blocks with a complete eight-bit Huffman codebook. Check format compatibility first. |
 
 ![Systems](art/systems.svg)
 
-| Module | Measured result | Baseline | When it helps |
+| Module | Measured result | Baseline | Real-world example |
 |:--|:--|:--|:--|
-| [**zalloc**](zalloc/) | **Hold · 1.078× measured** | mimalloc 0.1.52, nine workloads | Keep mimalloc in production. A startup stress test timed out. |
-| [**zray**](zray/) | **1.023–1.030×** | Morton encoding by shifts and masks in spread10 | Try a lookup table when rebuilding spatial indexes frequently. |
-| [**zweb**](zweb/) | **2.04× combined, 1.80× page only** | Rust sort_unstable_by and sort_unstable in HTTP handlers | Use when listings, reports or percentiles trigger full sorts. |
-| [**zasync**](zasync/) | **15.37 → 1.04 ms p99** | Inline CPU work on one Tokio event loop, eight streams | Offload CPU work when health checks stall. Throughput fell 2.2%. |
-| [**zpeep**](zpeep/) | **No verified gain** | Stock LLVM optimization pipeline | Keep the standard compiler for production. |
+| [**zalloc**](zalloc/) | **Hold · 1.078× measured** | mimalloc 0.1.52, nine workloads | A job runner creates many short-lived objects across threads. Keep mimalloc while fork safety remains unresolved. |
+| [**zray**](zray/) | **1.023–1.030×** | Morton encoding by shifts and masks in spread10 | A molecular viewer casts thousands of rays through the same atoms. A spatial index can pay off when many rays share one scene. |
+| [**zweb**](zweb/) | **2.04× combined, 1.80× page only** | Rust sort_unstable_by and sort_unstable in HTTP handlers | A sales dashboard displays the top ten orders and median sale value. Return just those results without sorting every order. |
+| [**zasync**](zasync/) | **15.37 → 1.04 ms p99** | Inline CPU work on one Tokio event loop, eight streams | A large report stalls a service’s health checks. Move the calculation to a bounded worker and monitor throughput. |
+| [**zpeep**](zpeep/) | **No verified gain** | Stock LLVM optimization pipeline | A compiler engineer checks whether a packet parser repeats a length comparison after two branches merge. |
 
 ### Run it yourself
 

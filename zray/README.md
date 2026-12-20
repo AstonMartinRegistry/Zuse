@@ -6,7 +6,11 @@
 
 **1.023–1.030×** · Baseline — Morton encoding by shifts and masks in spread10.
 
-Try a lookup table when rebuilding spatial indexes frequently.
+**Real-world example**
+
+A molecular viewer casts thousands of rays through the same atoms. A spatial index can pay off when many rays share one scene.
+
+When a simulation moves the atoms, a lookup table can speed up rebuilding the spatial index. The measured result above covers the table optimization. For a single click, scanning the atoms can be cheaper than building an index.
 
 The spatial query kernel uses a 4 KiB Morton spreading table to reduce repeated bit manipulation. The source already includes table.patch.
 

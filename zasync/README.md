@@ -6,6 +6,10 @@
 
 **15.37 → 1.04 ms p99** · Baseline — Inline CPU work on one Tokio event loop, eight streams.
 
+**Real-world example**
+
+A large report stalls a service’s health checks. Move the calculation to a bounded worker and monitor throughput.
+
 Offload CPU work when health checks stall. Throughput fell 2.2%.
 
 The Tokio prototype hands CPU-heavy handlers to one bounded Rayon worker. A permit covers execution and one additional request can wait in the worker queue.
