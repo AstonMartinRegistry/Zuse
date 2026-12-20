@@ -6,16 +6,23 @@
 
 </div>
 
-# Rust optimizations by workload
+# How Zuse works
 
-Find the operation that takes the most time in your program. The examples illustrate where each technique might help. The numbers come from the workloads in the baseline column. [See the measurements and limits](docs/BASELINES.md).
+Zuse helps you find where a Rust program spends its time and test ways to make it faster. With [one instruction](OPTIMIZE.md), your coding agent can investigate four parts of the project.
+
+- **Build** — Tune how Cargo compiles the program. [zbuild](zbuild/) tests compiler settings such as link-time optimization without changing source code.
+- **Algorithms** — Speed up individual operations. [zsort](zsort/) can select and sort just the rows needed for one page of results.
+- **Crates** — Improve code your project depends on. This includes patches to existing crates and standalone alternatives for tasks such as JSON parsing and Huffman decoding.
+- **Systems** — Change how the application uses memory, schedules work or handles requests. [zasync](zasync/) moves CPU-heavy work off the event loop so health checks stay responsive.
+
+Your agent tests relevant changes separately and together against your current implementation. For example, a web server can use **zsort** for pagination, **zweb** to avoid sorting entire reports, and **zbuild** to tune the resulting binary. The [measurements below](docs/BASELINES.md) apply to the workloads tested.
 
 > **Private research preview.** These results describe experiments. A speedup alone does not qualify a component for release. Keep the existing implementation whenever safety, edge cases or behavior remain unresolved.
 
 ### Give your agent one instruction
 
 ```text
-Use https://github.com/AstonMartinRegistry/Zuse/blob/main/OPTIMIZE.md to optimize this Rust project. Test relevant Zuse algorithms and crates separately and together with build tuning against the current implementation. Keep only safe, verified changes with all identified edge cases covered. Report measured gains and unresolved risks.
+Use https://github.com/AstonMartinRegistry/Zuse/blob/main/OPTIMIZE.md to optimize this Rust project. Test relevant build settings, algorithms, crate changes and systems optimizations separately and together against the current implementation. Keep only safe, verified changes with all identified edge cases covered. Report measured gains and unresolved risks.
 ```
 
 Your agent needs read access to this private repository. It can use a local checkout of [OPTIMIZE.md](OPTIMIZE.md) instead.
