@@ -7,3 +7,4 @@
 *.profraw
 *.profdata
 .zuse*/
+/Zuse.html

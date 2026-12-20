@@ -18,6 +18,13 @@ Use https://github.com/AstonMartinRegistry/Zuse/blob/main/OPTIMIZE.md to optimiz
 
 Your agent needs read access to this private repository. It can use a local checkout of [OPTIMIZE.md](OPTIMIZE.md) instead.
 
+<details>
+<summary>Browse the interactive Z1–Z4 field guide offline</summary>
+
+Run `python3 scripts/preview.py > Zuse.html` from the repository root and open the file. It contains the artwork, all 20 module cards, and a copy button for the instruction. Only the links to GitHub require network access.
+
+</details>
+
 ### Run it yourself
 
 ```sh
