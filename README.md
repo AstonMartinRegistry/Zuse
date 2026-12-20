@@ -6,6 +6,15 @@
 
 </div>
 
+Zuse is a Rust performance toolkit. The [agent instruction](OPTIMIZE.md) guides your coding agent through four areas and tests which changes work best together on your workload.
+
+- **Build** — Explore how Rust compiles your project. `zbuild` tests Cargo release settings, including link-time optimization, without changing your source code.
+- **Algorithms** — Replace expensive operations in your code with reusable routines for sorting, searching, computing statistics and processing data.
+- **Crates** — Speed up work handled by dependencies. Zuse provides patches for specific versions of existing Rust crates and standalone alternatives for specialized tasks.
+- **Systems** — Improve how an application uses resources and coordinates work, from memory allocation and async scheduling to how a server handles a request.
+
+**Example — a Rust web application**
+
 ```
 ZUSE
  ├── Build        Optimize compilation
