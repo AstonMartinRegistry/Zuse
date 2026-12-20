@@ -16,19 +16,13 @@ function dither(x,y,w,h,pitch,shade,ink="#f5f6f5"){
 }
 const glyph="M0 0H295V58L103 225H295V294H0V234L190 69H0Z";
 let hero=open(1200,428,"Zuse · Rust performance toolkit");
-hero+='<defs><pattern id="pins" width="20" height="20" patternUnits="userSpaceOnUse"><circle r=".95" cx="10" cy="10" fill="#434446"/></pattern><clipPath id="face"><path d="'+glyph+'"/></clipPath></defs>';
-hero+='<rect x="575" y="10" width="608" height="408" fill="url(#pins)"/>';
-hero+=path("M42 49H549M42 374H549M610 49H1150M610 374H1150","#444");
-hero+=label(43,83,"PERFORMANCE LAB",14,"#e6e6e6",2.1)+label(408,83,"RUST   ■■■□",14,"#aaa");
+hero+='<defs><clipPath id="face"><path d="'+glyph+'"/></clipPath></defs>';
 const word=["M0 0H108V24L40 105H108V132H0V108L68 27H0Z","M0 0H31V92Q31 106 46 106H61Q76 106 76 92V0H107V93Q107 132 65 132H42Q0 132 0 93Z","M0 38Q0 0 40 0H105V27H43Q31 27 31 38Q31 48 44 50L74 55Q108 60 108 93Q108 132 68 132H2V105H65Q77 105 77 94Q77 84 65 82L34 77Q0 71 0 38Z","M0 0H103V27H31V52H97V79H31V105H103V132H0Z"];
-hero+='<g transform="translate(43 133) scale(1.054 1.05)" fill="#f3f3f1">'+word.map((p,i)=>`<path transform="translate(${i*125} 0)" d="${p}"/>`).join("")+'</g>';
-hero+=label(43,317,"RUST PERFORMANCE TOOLKIT",19,"#d5d6d4",2.5);
-hero+=dither(43,350,501,12,3,(x)=>1-x,"#c8c8c8");
-hero+=cross(610,49)+cross(610,374)+cross(1150,49)+cross(1150,374);
-hero+=path("M634 64H1126M634 334.48H1126M694 24V404M989 24V404","#525252");
-hero+='<g transform="translate(694 64) scale(1 .92)">';
-for(let i=7;i>0;i--)hero+=`<path d="${glyph}" transform="translate(${i*10} ${i*4})" fill="#171819" stroke="${i===7?'#eee':'#919293'}" stroke-width="1.25"/>`;
-hero+=`<path d="${glyph}" fill="#232526" stroke="#eee" stroke-width="2"/><g clip-path="url(#face)">`;
+hero+='<g transform="translate(520 103) scale(1.24 1.24)" fill="#f3f3f1">'+word.map((p,i)=>`<path transform="translate(${i*125} 0)" d="${p}"/>`).join("")+'</g>';
+hero+=label(520,327,"RUST PERFORMANCE TOOLKIT",32,"#d5d6d4",5.35);
+hero+='<g transform="translate(88 64) scale(1 .92)">';
+for(let i=60;i>0;i--)hero+=`<path d="${glyph}" transform="translate(${i} ${i*.5})" fill="#404245"/>`;
+hero+=`<path d="${glyph}" fill="#232526"/><g clip-path="url(#face)">`;
 hero+=dither(0,0,297,297,3,(x,y)=>1.17-y*.8-.3*x+.15*Math.sin((x+y)*5));
 hero+='</g></g></svg>';
 writeFileSync("art/zuse.svg",hero);
