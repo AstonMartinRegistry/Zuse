@@ -1,0 +1,78 @@
+# Zuse 0.1.0-alpha.3
+
+Zuse helps you test build settings on your Rust project and use faster algorithms where they fit. The Cargo command is optional. The library keeps its small dependency set and forbids unsafe Rust in its own code.
+
+## Try the tuner
+
+Run the install command from the repository root. It builds a local Cargo subcommand. No package has been published.
+
+```sh
+cargo install --path . --locked --features tuner --bin cargo-zuse
+```
+
+From a trusted project with an up-to-date Cargo.lock, list binary targets and dependency-specific suggestions.
+
+```sh
+cargo zuse inspect
+```
+
+Choose a short, deterministic workload that produces a checksum or another stable result on standard output. Replace the package name, binary and flags below with those of your program.
+
+```sh
+cargo zuse tune --package example --bin summarize --out ../zuse-run \
+  --confirm-arg second.csv -- first.csv
+```
+
+Zuse builds the current release profile, one codegen unit, ThinLTO with one codegen unit, and fat LTO with one codegen unit. It rotates the execution order within pairs. With six pairs it requires a median speedup of at least 3% and wins in at least five pairs. The fastest qualifying variant must meet both thresholds again. Repeat `--confirm-arg` for each argument of an independent confirmation workload. Omit it to repeat the original workload. Set `--pairs` to an even count from 4 through 100. Use `--features a,b` to enable the same features for every build and pass the same features to your final test and build. Add `--offline` before `--` for cached projects.
+
+Read `results.json` in the new output directory for build time, executable size and paired elapsed times in nanoseconds. If the winner repeats, try the generated file with your full test suite and build.
+
+```sh
+cargo --config ../zuse-run/recommended.toml test --release --locked
+cargo --config ../zuse-run/recommended.toml build --release --locked
+```
+
+**Limits.** Allow disk space for four separate release builds. Run only programs you trust that terminate on their own and are safe to run repeatedly. With default settings Zuse launches the program up to 54 times. The tuner supplies closed stdin, inherits the environment and working directory, and limits each direct workload process to 60 seconds by default. Set `--timeout SECONDS` for slower programs. Build steps and descendants are outside that limit. Avoid programs that start subprocesses. It checks exact nonblank stdout up to 1 MiB and successful exit codes. It does not compare stderr or files, verify numerical tolerances or check all application behavior. Avoid servers and commands with side effects. Measurements include process startup. Use representative data, quiet hardware and a second workload. The command rejects CARGO_PROFILE_RELEASE_LTO and CARGO_PROFILE_RELEASE_CODEGEN_UNITS overrides. Check other build flags before interpreting results. Build cost and executable size are reported separately from runtime. Zuse writes its results to a new directory and does not rewrite Cargo.toml.
+
+## Library
+
+Add Zuse as a path dependency from a sibling project. Adjust the path for the extracted directory.
+```toml
+[dependencies]
+zuse = { path = "../Zuse" }
+```
+
+```rust
+let values = [30, 10, 20, 20];
+assert_eq!(zuse::stats::nth_many_u32(&values, &[3, 0, 2]), [30, 10, 20]);
+let contains = zuse::find::Finder::new("rust");
+assert!(contains.contains("trust"));
+let mut rows = [(3, "a"), (1, "b"), (3, "c")];
+zuse::sort::by_u64(&mut rows, |r| r.0);
+assert_eq!(rows[1], (3, "a"));
+```
+
+Use `cargo test --locked --release` here. To try whole-program optimization in a consumer, pass `--config /path/to/package/profiles/lto.toml` to Cargo before `build --release`. Measure build time, memory and runtime for your application. The profile leaves CPU targeting alone.
+
+## Choosing an API
+
+- For many ranks on the same input, call `stats::nth_many_u32` once. Ranks are zero-based and may repeat. Invalid ranks panic. Bounded selection allocates one usize per bucket, so reserve it for small trusted bounds.
+- For small records with few varying key bytes, measure `sort::copy_by_u64`. The general `sort::by_u64` keeps indices for non-Copy values. Both have linear scratch costs. Compare against standard stable sorting on your inputs.
+- Build `find::Finder` once per repeated query. Use `ShortFinder` for short patterns only. Repeated prefix matches can make it slow.
+- Reuse `itoa::Buffer` for formatting. A custom Integer implementation must return a valid slice offset and UTF-8 or formatting will panic.
+
+The separate research distribution contains patches, measurements and review notes. The library works without those files. This alpha is for private evaluation. No upstream patches are applied automatically.
+
+### Stable pages and clustered ranks
+
+```rust
+let prices = [20, 10, 20, 30];
+let page = zuse::sort::page_by(&prices, 1, 2, Ord::cmp);
+assert_eq!(page, [0, 2]);
+let timestamps = [65_536, 65_535, 65_534, 65_537];
+assert_eq!(zuse::stats::nth_many_clustered_u32(&timestamps, &[1, 3]), [65_535, 65_537]);
+```
+
+Choose `page_by` for a small page of a large unsorted collection. It returns original indices, breaks ties in input order and leaves the data alone. It can allocate one index per element. Use `nth_many_clustered_u32` for large inputs in an interval of at most 2,048 consecutive values that might cross a high bit. The range is verified before indexing. For broader values use `nth_many_u32`. Neither rank function accepts out-of-bounds ranks.
+
+Check the entire distribution with `cargo test --release --locked --all-features`. See [the measurements](../zbuild/profile-matrix.csv).

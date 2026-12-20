@@ -1,0 +1,410 @@
+--- a/src/ansi.rs
++++ b/src/ansi.rs
+@@ -3,9 +3,65 @@
+ use crate::write::AnyWrite;
+ use core::fmt;
+ 
++/// A small stack buffer that an escape-code prefix is assembled in, so that it
++/// can be handed to the writer in a single call instead of one formatting call
++/// per code.
++///
++/// The longest possible prefix is a reset (4 bytes), `ESC [` (2), eight style
++/// codes with separators (at most 3 bytes each with `gnu_legacy`), two RGB
++/// color codes (`;48;2;255;255;255`, 17 bytes each) and the final `m`:
++/// 4 + 2 + 24 + 17 + 17 + 1 = 65 bytes.
++struct PrefixBuf {
++    buf: [u8; 72],
++    len: usize,
++}
++
++impl PrefixBuf {
++    #[inline]
++    fn new() -> Self {
++        PrefixBuf {
++            buf: [0; 72],
++            len: 0,
++        }
++    }
++
++    #[inline]
++    fn push(&mut self, b: u8) {
++        self.buf[self.len] = b;
++        self.len += 1;
++    }
++
++    #[inline]
++    fn push_str(&mut self, s: &str) {
++        self.buf[self.len..self.len + s.len()].copy_from_slice(s.as_bytes());
++        self.len += s.len();
++    }
++
++    /// Writes `n` in decimal, like `write!(f, "{}", n)` does.
++    #[inline]
++    fn push_u8(&mut self, n: u8) {
++        if n >= 100 {
++            self.push(b'0' + n / 100);
++        }
++        if n >= 10 {
++            self.push(b'0' + n / 10 % 10);
++        }
++        self.push(b'0' + n % 10);
++    }
++
++    #[inline]
++    fn as_str(&self) -> &str {
++        // Only ASCII bytes are ever pushed, so this cannot fail.
++        match core::str::from_utf8(&self.buf[..self.len]) {
++            Ok(s) => s,
++            Err(_) => unreachable!("escape codes are ASCII"),
++        }
++    }
++}
++
+ impl Style {
+     /// Write any bytes that go *before* a piece of text to the given writer.
+-    fn write_prefix<W: AnyWrite + ?Sized>(&self, f: &mut W) -> Result<(), W::Error> {
++    pub(crate) fn write_prefix<W: AnyWrite + ?Sized>(&self, f: &mut W) -> Result<(), W::Error> {
+         // If there are actually no styles here, then don’t write *any* codes
+         // as the prefix. An empty ANSI code may not affect the terminal
+         // output at all, but a user may just want a code-free string.
+@@ -13,51 +69,52 @@
+             return Ok(());
+         }
+ 
++        let mut buf = PrefixBuf::new();
++
+         // Prefix everything with reset characters if needed
+         if self.prefix_with_reset {
+-            write!(f, "\x1B[0m")?
++            buf.push_str("\x1B[0m");
+         }
+ 
+         // Write the codes’ prefix, then write numbers, separated by
+         // semicolons, for each text style we want to apply.
+-        write!(f, "\x1B[")?;
++        buf.push_str("\x1B[");
+         let mut written_anything = false;
+ 
+         {
+-            let mut write_char = |c| {
++            let mut write_char = |buf: &mut PrefixBuf, c: u8| {
+                 if written_anything {
+-                    write!(f, ";")?;
++                    buf.push(b';');
+                 }
+                 written_anything = true;
+                 #[cfg(feature = "gnu_legacy")]
+-                write!(f, "0")?;
+-                write!(f, "{}", c)?;
+-                Ok(())
++                buf.push(b'0');
++                buf.push(c);
+             };
+ 
+             if self.is_bold {
+-                write_char('1')?
++                write_char(&mut buf, b'1')
+             }
+             if self.is_dimmed {
+-                write_char('2')?
++                write_char(&mut buf, b'2')
+             }
+             if self.is_italic {
+-                write_char('3')?
++                write_char(&mut buf, b'3')
+             }
+             if self.is_underline {
+-                write_char('4')?
++                write_char(&mut buf, b'4')
+             }
+             if self.is_blink {
+-                write_char('5')?
++                write_char(&mut buf, b'5')
+             }
+             if self.is_reverse {
+-                write_char('7')?
++                write_char(&mut buf, b'7')
+             }
+             if self.is_hidden {
+-                write_char('8')?
++                write_char(&mut buf, b'8')
+             }
+             if self.is_strikethrough {
+-                write_char('9')?
++                write_char(&mut buf, b'9')
+             }
+         }
+ 
+@@ -70,48 +127,48 @@
+         {
+             if let Some(fg) = self.foreground {
+                 if written_anything {
+-                    write!(f, ";")?;
++                    buf.push(b';');
+                 }
+                 written_anything = true;
+-                fg.write_foreground_code(f)?;
++                fg.write_foreground_code(&mut buf);
+             }
+ 
+             if let Some(bg) = self.background {
+                 if written_anything {
+-                    write!(f, ";")?;
++                    buf.push(b';');
+                 }
+-                bg.write_background_code(f)?;
++                bg.write_background_code(&mut buf);
+             }
+         }
+         #[cfg(not(feature = "gnu_legacy"))]
+         {
+             if let Some(bg) = self.background {
+                 if written_anything {
+-                    write!(f, ";")?;
++                    buf.push(b';');
+                 }
+                 written_anything = true;
+-                bg.write_background_code(f)?;
++                bg.write_background_code(&mut buf);
+             }
+ 
+             if let Some(fg) = self.foreground {
+                 if written_anything {
+-                    write!(f, ";")?;
++                    buf.push(b';');
+                 }
+-                fg.write_foreground_code(f)?;
++                fg.write_foreground_code(&mut buf);
+             }
+         }
+         // All the codes end with an `m`, because reasons.
+-        write!(f, "m")?;
+-
+-        Ok(())
++        buf.push(b'm');
++
++        f.write_ascii(buf.as_str())
+     }
+ 
+     /// Write any bytes that go *after* a piece of text to the given writer.
+-    fn write_suffix<W: AnyWrite + ?Sized>(&self, f: &mut W) -> Result<(), W::Error> {
++    pub(crate) fn write_suffix<W: AnyWrite + ?Sized>(&self, f: &mut W) -> Result<(), W::Error> {
+         if self.is_plain() {
+             Ok(())
+         } else {
+-            write!(f, "{}", RESET)
++            f.write_ascii(RESET)
+         }
+     }
+ }
+@@ -120,55 +177,75 @@
+ pub static RESET: &str = "\x1B[0m";
+ 
+ impl Color {
+-    fn write_foreground_code<W: AnyWrite + ?Sized>(&self, f: &mut W) -> Result<(), W::Error> {
+-        match self {
+-            Color::Black => write!(f, "30"),
+-            Color::Red => write!(f, "31"),
+-            Color::Green => write!(f, "32"),
+-            Color::Yellow => write!(f, "33"),
+-            Color::Blue => write!(f, "34"),
+-            Color::Purple => write!(f, "35"),
+-            Color::Magenta => write!(f, "35"),
+-            Color::Cyan => write!(f, "36"),
+-            Color::White => write!(f, "37"),
+-            Color::Fixed(num) => write!(f, "38;5;{}", num),
+-            Color::Rgb(r, g, b) => write!(f, "38;2;{};{};{}", r, g, b),
+-            Color::Default => write!(f, "39"),
+-            Color::DarkGray => write!(f, "90"),
+-            Color::LightRed => write!(f, "91"),
+-            Color::LightGreen => write!(f, "92"),
+-            Color::LightYellow => write!(f, "93"),
+-            Color::LightBlue => write!(f, "94"),
+-            Color::LightPurple => write!(f, "95"),
+-            Color::LightMagenta => write!(f, "95"),
+-            Color::LightCyan => write!(f, "96"),
+-            Color::LightGray => write!(f, "97"),
+-        }
+-    }
+-
+-    fn write_background_code<W: AnyWrite + ?Sized>(&self, f: &mut W) -> Result<(), W::Error> {
+-        match self {
+-            Color::Black => write!(f, "40"),
+-            Color::Red => write!(f, "41"),
+-            Color::Green => write!(f, "42"),
+-            Color::Yellow => write!(f, "43"),
+-            Color::Blue => write!(f, "44"),
+-            Color::Purple => write!(f, "45"),
+-            Color::Magenta => write!(f, "45"),
+-            Color::Cyan => write!(f, "46"),
+-            Color::White => write!(f, "47"),
+-            Color::Fixed(num) => write!(f, "48;5;{}", num),
+-            Color::Rgb(r, g, b) => write!(f, "48;2;{};{};{}", r, g, b),
+-            Color::Default => write!(f, "49"),
+-            Color::DarkGray => write!(f, "100"),
+-            Color::LightRed => write!(f, "101"),
+-            Color::LightGreen => write!(f, "102"),
+-            Color::LightYellow => write!(f, "103"),
+-            Color::LightBlue => write!(f, "104"),
+-            Color::LightPurple => write!(f, "105"),
+-            Color::LightMagenta => write!(f, "105"),
+-            Color::LightCyan => write!(f, "106"),
+-            Color::LightGray => write!(f, "107"),
++    fn write_foreground_code(&self, buf: &mut PrefixBuf) {
++        match *self {
++            Color::Black => buf.push_str("30"),
++            Color::Red => buf.push_str("31"),
++            Color::Green => buf.push_str("32"),
++            Color::Yellow => buf.push_str("33"),
++            Color::Blue => buf.push_str("34"),
++            Color::Purple => buf.push_str("35"),
++            Color::Magenta => buf.push_str("35"),
++            Color::Cyan => buf.push_str("36"),
++            Color::White => buf.push_str("37"),
++            Color::Fixed(num) => {
++                buf.push_str("38;5;");
++                buf.push_u8(num);
++            }
++            Color::Rgb(r, g, b) => {
++                buf.push_str("38;2;");
++                buf.push_u8(r);
++                buf.push(b';');
++                buf.push_u8(g);
++                buf.push(b';');
++                buf.push_u8(b);
++            }
++            Color::Default => buf.push_str("39"),
++            Color::DarkGray => buf.push_str("90"),
++            Color::LightRed => buf.push_str("91"),
++            Color::LightGreen => buf.push_str("92"),
++            Color::LightYellow => buf.push_str("93"),
++            Color::LightBlue => buf.push_str("94"),
++            Color::LightPurple => buf.push_str("95"),
++            Color::LightMagenta => buf.push_str("95"),
++            Color::LightCyan => buf.push_str("96"),
++            Color::LightGray => buf.push_str("97"),
++        }
++    }
++
++    fn write_background_code(&self, buf: &mut PrefixBuf) {
++        match *self {
++            Color::Black => buf.push_str("40"),
++            Color::Red => buf.push_str("41"),
++            Color::Green => buf.push_str("42"),
++            Color::Yellow => buf.push_str("43"),
++            Color::Blue => buf.push_str("44"),
++            Color::Purple => buf.push_str("45"),
++            Color::Magenta => buf.push_str("45"),
++            Color::Cyan => buf.push_str("46"),
++            Color::White => buf.push_str("47"),
++            Color::Fixed(num) => {
++                buf.push_str("48;5;");
++                buf.push_u8(num);
++            }
++            Color::Rgb(r, g, b) => {
++                buf.push_str("48;2;");
++                buf.push_u8(r);
++                buf.push(b';');
++                buf.push_u8(g);
++                buf.push(b';');
++                buf.push_u8(b);
++            }
++            Color::Default => buf.push_str("49"),
++            Color::DarkGray => buf.push_str("100"),
++            Color::LightRed => buf.push_str("101"),
++            Color::LightGreen => buf.push_str("102"),
++            Color::LightYellow => buf.push_str("103"),
++            Color::LightBlue => buf.push_str("104"),
++            Color::LightPurple => buf.push_str("105"),
++            Color::LightMagenta => buf.push_str("105"),
++            Color::LightCyan => buf.push_str("106"),
++            Color::LightGray => buf.push_str("107"),
+         }
+     }
+ }
+@@ -383,7 +460,8 @@
+             }
+             Difference::Reset => {
+                 let f: &mut dyn fmt::Write = f;
+-                write!(f, "{}{}", RESET, self.1.prefix())
++                f.write_ascii(RESET)?;
++                self.1.write_prefix(f)
+             }
+             Difference::Empty => {
+                 Ok(()) // nothing to write
+--- a/src/display.rs
++++ b/src/display.rs
+@@ -316,9 +316,9 @@
+     }
+ 
+     fn write_to_any<W: AnyWrite<Wstr = S> + ?Sized>(&self, w: &mut W) -> Result<(), W::Error> {
+-        write!(w, "{}", self.style.prefix())?;
++        self.style.write_prefix(w)?;
+         self.write_inner(w)?;
+-        write!(w, "{}", self.style.suffix())
++        self.style.write_suffix(w)
+     }
+ }
+ 
+@@ -355,13 +355,16 @@
+             Some(f) => f,
+         };
+ 
+-        write!(w, "{}", first.style.prefix())?;
++        first.style.write_prefix(w)?;
+         first.write_inner(w)?;
+ 
+         for window in self.0.windows(2) {
+             match Difference::between(&window[0].style, &window[1].style) {
+-                ExtraStyles(style) => write!(w, "{}", style.prefix())?,
+-                Reset => write!(w, "{}{}", RESET, window[1].style.prefix())?,
++                ExtraStyles(style) => style.write_prefix(w)?,
++                Reset => {
++                    w.write_ascii(RESET)?;
++                    window[1].style.write_prefix(w)?;
++                }
+                 Empty => { /* Do nothing! */ }
+             }
+ 
+@@ -373,7 +376,7 @@
+         // have already been written by this point.
+         if let Some(last) = self.0.last() {
+             if !last.style.is_plain() {
+-                write!(w, "{}", RESET)?;
++                w.write_ascii(RESET)?;
+             }
+         }
+ 
+--- a/src/write.rs
++++ b/src/write.rs
+@@ -7,6 +7,10 @@
+     fn write_fmt(&mut self, fmt: fmt::Arguments) -> Result<(), Self::Error>;
+ 
+     fn write_str(&mut self, s: &Self::Wstr) -> Result<(), Self::Error>;
++
++    /// Writes a string made of ASCII escape-code bytes, without going through
++    /// `core::fmt` formatting machinery.
++    fn write_ascii(&mut self, s: &str) -> Result<(), Self::Error>;
+ }
+ 
+ impl<'a> AnyWrite for dyn fmt::Write + 'a {
+@@ -18,6 +22,10 @@
+     }
+ 
+     fn write_str(&mut self, s: &Self::Wstr) -> Result<(), Self::Error> {
++        fmt::Write::write_str(self, s)
++    }
++
++    fn write_ascii(&mut self, s: &str) -> Result<(), Self::Error> {
+         fmt::Write::write_str(self, s)
+     }
+ }
+@@ -34,4 +42,8 @@
+     fn write_str(&mut self, s: &Self::Wstr) -> Result<(), Self::Error> {
+         std::io::Write::write_all(self, s)
+     }
++
++    fn write_ascii(&mut self, s: &str) -> Result<(), Self::Error> {
++        std::io::Write::write_all(self, s.as_bytes())
++    }
+ }

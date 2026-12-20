@@ -1,0 +1,124 @@
+diff --git a/miniz_oxide/src/inflate/core.rs b/miniz_oxide/src/inflate/core.rs
+index b56891f..0d2a232 100644
+--- a/miniz_oxide/src/inflate/core.rs
++++ b/miniz_oxide/src/inflate/core.rs
+@@ -1194,16 +1194,82 @@ fn apply_match(
+         // to check that we are not wrapping here.
+         if source_pos < out_pos {
+             let (from_slice, to_slice) = out_slice.split_at_mut(out_pos);
+-            to_slice[..match_len].copy_from_slice(&from_slice[source_pos..source_pos + match_len]);
++            copy_short_disjoint(
++                &mut to_slice[..match_len],
++                &from_slice[source_pos..source_pos + match_len],
++            );
+         } else {
+             let (to_slice, from_slice) = out_slice.split_at_mut(source_pos);
+-            to_slice[out_pos..out_pos + match_len].copy_from_slice(&from_slice[..match_len]);
++            copy_short_disjoint(
++                &mut to_slice[out_pos..out_pos + match_len],
++                &from_slice[..match_len],
++            );
+         }
++    } else if source_pos < out_pos && dist >= 8 && out_pos + match_len <= out_slice.len() {
++        // Overlapping match that does not wrap (source_pos == out_pos - dist here).
++        // As dist >= 8, every 8-byte block only reads bytes that have already been written.
++        copy_overlapping_dist8(&mut out_slice[source_pos..out_pos + match_len], dist);
+     } else {
+         transfer(out_slice, source_pos, out_pos, match_len, out_buf_size_mask);
+     }
+ }
+ 
++/// Copy `src` to `dst` (equal lengths). Copies of up to 32 bytes, which make up most deflate
++/// matches, are done with two fixed-size (possibly overlapping) moves instead of a
++/// variable-length `memcpy` call, which is relatively costly for such short copies.
++/// This is fine since `dst` and `src` do not overlap: some bytes are just written twice.
++#[inline(always)]
++fn copy_short_disjoint(dst: &mut [u8], src: &[u8]) {
++    let len = dst.len();
++    debug_assert!(len == src.len());
++    if len > 32 {
++        // Long copies are handled well by memcpy.
++        dst.copy_from_slice(src);
++    } else if len >= 16 {
++        let head: [u8; 16] = src[..16].try_into().unwrap();
++        let tail: [u8; 16] = src[len - 16..].try_into().unwrap();
++        dst[..16].copy_from_slice(&head);
++        dst[len - 16..].copy_from_slice(&tail);
++    } else if len >= 8 {
++        let head: [u8; 8] = src[..8].try_into().unwrap();
++        let tail: [u8; 8] = src[len - 8..].try_into().unwrap();
++        dst[..8].copy_from_slice(&head);
++        dst[len - 8..].copy_from_slice(&tail);
++    } else if len >= 4 {
++        let head: [u8; 4] = src[..4].try_into().unwrap();
++        let tail: [u8; 4] = src[len - 4..].try_into().unwrap();
++        dst[..4].copy_from_slice(&head);
++        dst[len - 4..].copy_from_slice(&tail);
++    } else {
++        // Only reached for 3-byte matches; avoid a variable-length memcpy call here as well.
++        for (d, s) in dst.iter_mut().zip(src) {
++            *d = *s;
++        }
++    }
++}
++
++/// Perform an LZ77 copy within `buf`: `buf[dist..]` is filled with the data starting at `buf[0]`,
++/// where the source may overlap the destination, given `dist >= 8`.
++///
++/// Copies 8 bytes at a time; each block only reads bytes that were written before it.
++#[inline(always)]
++fn copy_overlapping_dist8(buf: &mut [u8], dist: usize) {
++    debug_assert!(dist >= 8 && dist < buf.len());
++    let end = buf.len();
++    let mut d = dist;
++    while d + 8 <= end {
++        let block: [u8; 8] = buf[d - dist..d - dist + 8].try_into().unwrap();
++        buf[d..d + 8].copy_from_slice(&block);
++        d += 8;
++    }
++    if d < end {
++        // The source block ends at `end - dist <= end - 8 < d`, so it is fully written already;
++        // the part of the destination block before `d` is rewritten with the same values.
++        let block: [u8; 8] = buf[end - 8 - dist..end - dist].try_into().unwrap();
++        buf[end - 8..].copy_from_slice(&block);
++    }
++}
++
+ /// Fast inner decompression loop which is run  while there is at least
+ /// 259 bytes left in the output buffer, and at least 6 bytes left in the input buffer
+ /// (The maximum one match would need + 1).
+@@ -1341,15 +1407,26 @@ fn decompress_fast(
+                 break TINFLStatus::Failed;
+             }
+ 
+-            apply_match(
+-                out_buf.get_mut(),
+-                position,
+-                l.dist as usize,
+-                l.counter as usize,
+-                out_buf_size_mask,
+-            );
++            let (dist, match_len) = (l.dist as usize, l.counter as usize);
++            if dist >= match_len && position >= dist {
++                // The common case: the source neither overlaps the destination nor wraps
++                // around the start of the buffer, so copy it right here.
++                let (from_slice, to_slice) = out_buf.get_mut().split_at_mut(position);
++                copy_short_disjoint(
++                    &mut to_slice[..match_len],
++                    &from_slice[position - dist..position - dist + match_len],
++                );
++            } else {
++                apply_match(
++                    out_buf.get_mut(),
++                    position,
++                    dist,
++                    match_len,
++                    out_buf_size_mask,
++                );
++            }
+ 
+-            out_buf.set_position(position + l.counter as usize);
++            out_buf.set_position(position + match_len);
+         }
+     };
+ 

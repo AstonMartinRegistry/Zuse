@@ -1,0 +1,24 @@
+"""Check relative documentation links, component index and source artifact list."""
+import json
+import re
+import subprocess
+from pathlib import Path
+from xml.etree import ElementTree
+root=Path(__file__).resolve().parents[1]
+tracked=set(subprocess.check_output(['git','ls-files','-z'],cwd=root).decode().split('\0'))-{''}
+for filename in sorted(tracked):
+    f=root/filename
+    assert not f.is_symlink()
+    assert not set(f.parts).intersection({'.env','target','.aws','.ssh','node_modules'})
+    if f.suffix=='.svg': ElementTree.parse(f)
+    if f.suffix=='.md':
+        for rel in re.findall(r'\]\(([^)]+)\)', f.read_text()):
+            if rel.startswith(('https://','http://','#')): continue
+            p=(f.parent/rel.split('#')[0]).resolve()
+            if p.is_dir(): p=p/'README.md'
+            assert p.relative_to(root).as_posix() in tracked,(filename,rel)
+modules=json.loads((root/'scripts/modules.json').read_text())
+for _,name,*_ in modules:
+    assert name+'/README.md' in tracked
+    assert f']({name}/)' in (root/'README.md').read_text()
+print(len(tracked),'tracked files,',len(modules),'components, local links and SVG markup OK')

@@ -1,0 +1,162 @@
+[
+  [
+    1,
+    "zbuild",
+    "Build profiles",
+    "Cargo tool",
+    "Compare the current release profile with single-unit, thin and fat LTO builds. Use the tuner on a real job, then check the recommendation against an independent input.",
+    "The 24-program matrix uses eight samples per mode and input. Run `python3 scripts/profiles.py` from the root to regenerate the CSV. Inspect [the parser report](parser.json) for raw pairs. For fast edits try `cargo --config profiles/iterate.toml build --profile iterate`. The [balanced profile](../profiles/balanced.toml) keeps local LTO available. Only benchmark shipping settings for release claims."
+  ],
+  [
+    2,
+    "zsort",
+    "Partial selection",
+    "Library",
+    "Get a stable page without fully sorting all rows. Call `zuse::sort::page_by(rows, offset, limit, compare)`. It returns original indices and preserves ties by input position.",
+    "See [the library](../src/sort.rs) and [the benchmark](../scripts/pages.rs). A scan detects ordered input. Otherwise the algorithm partitions near the requested boundaries and sorts only the selected range. Duplicate-heavy inputs can lose speed. The separate nearly_sorted.rs file targets the Rust standard library and is excluded from the crate."
+  ],
+  [
+    2,
+    "zstats",
+    "Rank queries",
+    "Library",
+    "Use `nth_many_u32` for repeated ranks, `nth_many_bounded` when a trustworthy small bound is known, and `nth_many_clustered_u32` for tight ranges crossing high bits.",
+    "[Current implementation](../src/stats.rs) · [Control](reference.rs) · [Harness](../scripts/offset.rs). The clustered variant gained about 20× on deliberately constructed power-of-two boundary cases against the earlier Zuse implementation. Aligned controls were near parity. The histogram path uses four 8 KiB arrays. Avoid small thread stacks."
+  ],
+  [
+    2,
+    "ztext",
+    "Search and formatting",
+    "Library",
+    "Build `zuse::find::Finder` once for repeated substring searches. Reuse `zuse::itoa::Buffer` for repeated formatting. These utilities validate text boundaries and formatted UTF-8.",
+    "[Search](../src/find.rs) · [Formatting](../src/itoa.rs). The two separate patches target heck 0.5.0 and nu-ansi-term 0.50.3. Keep CRLF source endings for the ANSI patch. Check Unicode case boundaries, customized styles and short or failing writers."
+  ],
+  [
+    2,
+    "zmap",
+    "String aggregation",
+    "Standalone crate",
+    "Adapt between probing borrowed keys and the owned entry API. The crate supports owned strings, boxed strings and borrowed strings that cannot outlive the source.",
+    "The String variant measured 1.15× over direct entry on eleven prepared inputs. Borrowed aggregation was close to direct borrowed entry. Test key cardinality, first-insertion cost and memory retention. Run the integration tests from this crate with cargo test --release --locked."
+  ],
+  [
+    2,
+    "zio",
+    "Resumable byte lines",
+    "Standalone crate",
+    "Visit byte records with a configurable payload bound while retaining unfinished lines across WouldBlock.",
+    "Check the precise record and callback behavior below. The component includes exhaustive small-input tests."
+  ],
+  [
+    3,
+    "zpeg",
+    "Parsing expression grammars",
+    "Patch",
+    "The Zuse PEG project targets pest 2.9.7. It moves diagnostic allocation out of hot paths and defers token descriptions until an error actually retains them.",
+    "Apply 01-outline.patch followed by 02-lazy.patch at the pest workspace root. With detailed errors enabled the second step gave about 1.42× on grammar JSON and 1.23× on TOML. Detail-off JSON lost 2–3%. Compare parse trees, errors and positions. The suite passed 218 tests with 13 ignored."
+  ],
+  [
+    3,
+    "zjson",
+    "String scanning",
+    "Patch",
+    "The serde_json 1.0.157 patch shares a mask across quote, backslash and control-character searches. ASCII-only spans can skip redundant UTF-8 validation.",
+    "Apply strings.patch on the matching stock source. Check borrowed and owned strings, escape boundaries, arbitrary invalid bytes and exact offsets. Typed GitHub issues reached 1.176× stock in a fresh process. Numeric data was flat to slower."
+  ],
+  [
+    3,
+    "zglob",
+    "Glob matching",
+    "Patch",
+    "The glob 0.3.4 changes skip unnecessary recursive candidate matches and stop early when a terminal star can consume the remainder.",
+    "Apply 01-match.patch then 02-terminal.patch. Terminal-star stress improved 1.66–1.67× over the first patch. Mixed paths gained 1.8%. The matcher passed 83,951,733 comparisons. Verify Windows separators, leading dots and traversal before adoption."
+  ],
+  [
+    3,
+    "zunicode",
+    "Unicode normalization",
+    "Patch",
+    "Fast paths for composable starters, Hangul and cached combining classes target unicode-normalization 0.1.26. The shared bitmap is specific to the tested Unicode 18 data.",
+    "Check stock.sha256, apply vs-stock.patch, then copy shared.bin to src/. The generator is included for review. Run the conformance suite and check all four normalization forms. Keep ICU for Qwen. The separate unicode-bidi 0.3.18 patch adds an ASCII class table."
+  ],
+  [
+    3,
+    "ztoken",
+    "BERT WordPiece",
+    "Patch",
+    "Start with SBrandeis PR 2893 at 7ad599ee6582dd9b27e6982aa3fde94245bbcd75. Apply 01-guarded.patch in the tokenizers directory. Verify base.sha256 after that first step.",
+    "Apply 02-starter.patch and place default.bin in tk-encode/src/normalizers/. Regenerate with generate.rs against the same guarded dependency versions. The table gained 18.5% on 20 locales over guarded. Projected offsets matched on the sampled documents. The development API returns IDs only. Eleven legacy punctuation differences remain inherited from the underlying tokenizer."
+  ],
+  [
+    3,
+    "zmacro",
+    "Derive expansion",
+    "Patch",
+    "The syn 2.0.119 patch copies unchanged literal runs. The proc-macro2 1.0.107 change avoids avoidable conversions while building token streams.",
+    "Apply syn.patch and pm2.patch to their respective crate roots. Compare downstream expansion, diagnostic spans, clean builds and true incremental edits. Benchmark both changes together before making a combined claim."
+  ],
+  [
+    3,
+    "zminiz",
+    "DEFLATE buffers",
+    "Patch",
+    "On miniz_oxide source 7600725, 01-slim.patch bounds one-shot storage. The optional 02-stream.patch postpones allocating full links for fast and stored streams.",
+    "Apply in numeric order. At level 1 touched memory dropped from 379.9 to 191.9 KiB per stream after reset against slim. Promotion to level 6 cost about 15% extra. Verify exact output, reset, level changes and wraparound. The separate inflate.patch targets short matches. Keep this research private."
+  ],
+  [
+    3,
+    "zembed",
+    "CPU embeddings",
+    "Patch",
+    "Apply patches 01, 02 and 03 in order on text-embeddings-inference e5bae877d23aa17f2f5d44717efb0a7c72e7de44. The candidate packs short f32 CPU BERT mean-pooled requests with a block-diagonal mask.",
+    "The opt-ins are TEI_CPU_UNPAD=1, TEI_CPU_GROUP=1 and TEI_CPU_PACK=2. The cap is 128 total tokens across two to four requests. MiniLM short prose gained about 33% over adaptive batching. Verify isolation, positions and mixed raw outputs. These are CPU inference timings."
+  ],
+  [
+    3,
+    "zhuff",
+    "Huffman decoder",
+    "Standalone crate",
+    "A specialized path decodes complete eight-bit canonical codebooks. Joined lookup changes improve general decoding. The checked-in source already includes decoder.patch.",
+    "Run `cargo test --manifest-path zhuff/Cargo.toml --release --lib` from the root. Eight-bit uniform inputs gained about 9.5×. A fresh nonuniform run gained about 4.8% over the prior m6b implementation. Test malformed frames and compare equivalent formats."
+  ],
+  [
+    4,
+    "zalloc",
+    "Thread-local allocator",
+    "Experimental crate",
+    "The Linux v3 allocator uses thread-local heaps, sharded free lists and abandoned-segment adoption. It is separate from the installed Zuse library. Do not use it as a production default.",
+    "See [historical design notes](NOTES.md). Source snapshot 5e83769. Optional delayed.patch measured 7.83% over mimalloc on nine workloads and an inconclusive 0.57% over v3. A forced startup schedule timed out. Later dense-allocation policies caused sparse-memory regressions. Recheck startup, alignment, cross-thread frees, RSS and long-running stress."
+  ],
+  [
+    4,
+    "zray",
+    "Ray queries",
+    "Standalone crate",
+    "The spatial query kernel uses a 4 KiB Morton spreading table to reduce repeated bit manipulation. The source already includes table.patch.",
+    "The lookup measured 2.3–3.0% overall across two build profiles. The original harness checked 57,344 reference answers and 192,000 adversarial queries per profile. Full oracle fixtures are held separately. Verify build cost and query cost together."
+  ],
+  [
+    4,
+    "zweb",
+    "HTTP handlers",
+    "Application diff",
+    "The detached server selects page boundaries, truncates reports and computes only requested quantiles. The diff illustrates the experiment against the Zuse benchmark app at dd940a5.",
+    "Page selection alone delivered 1.797× throughput, combined changes 2.044×. All 100,000 requests matched the reference digest. Median peak RSS was 22,612 versus 22,646 KiB. The portable [page API](../zsort/) implements the same approach. No frozen benchmark was changed."
+  ],
+  [
+    4,
+    "zasync",
+    "Async responsiveness",
+    "Application diff",
+    "The Tokio prototype hands CPU-heavy handlers to one bounded Rayon worker. A permit covers execution and one additional request can wait in the worker queue.",
+    "On an eight-stream loopback test, health-check p99 fell from 15.37 to 1.04 ms while throughput fell 2.2%. The illustrative diff needs Rayon and application-specific admission control. Bound incoming work and cancellation separately."
+  ],
+  [
+    4,
+    "zpeep",
+    "LLVM comparisons",
+    "Compiler experiment",
+    "These LLVM pass sources explore comparisons folded through phi nodes and select instructions. The files need a matching LLVM development build.",
+    "Compare identical bitcode, machine instructions, binary size and workload timings. The root Cargo package never loads plugins. The broader pipeline experiment was near parity and is not a default recommendation."
+  ]
+]

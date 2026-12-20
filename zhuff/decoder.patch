@@ -1,0 +1,106 @@
+--- a/src/cand.rs
++++ b/src/cand.rs
+@@ -103,6 +103,22 @@
+         return Err(Error::Invalid);
+     }
+     let body = &bytes[hdr..];
++    // A complete eight-bit canonical book assigns every symbol its own
++    // value, packed least-significant bit first. Each stream thus needs
++    // exactly one byte per requested output, independent of the table mode.
++    if lengths == [8; 256] {
++        let mut off = 0;
++        for (i, &len) in lens[..s].iter().enumerate() {
++            let dst = &mut out[start(i, n as usize, s)..start(i+1, n as usize, s)];
++            if len < dst.len() { return Err(Error::Truncated); }
++            let src = &body[off..off + dst.len()];
++            for (to, &from) in dst.iter_mut().zip(src) {
++                *to = from.reverse_bits();
++            }
++            off += len;
++        }
++        return Ok(());
++    }
+     let (kind, counts) = shape(&lengths, B)?;
+     if kind != Kind::Complete {
+         let mut off = 0;
+@@ -216,19 +232,42 @@
+ /// total w-l by appending one code of length l in the higher bits.
+ fn build_m6(lengths: &[u8; 256], counts: &Counts, bits: u32) -> Box<[u64]> {
+     let by_len = ByLength::new(lengths, counts);
+-    let mut seqs: Vec<Seq> = Vec::with_capacity(2 << bits);
++    let mut seqs: Vec<Seq> = Vec::with_capacity(1 << bits);
+     let mut level = [0usize; crate::MAX_LIMIT as usize + 2];
+     let mut t = vec![0u64; 1 << bits];
+     let mut size = 1usize;
+     for w in 1..=bits as usize {
+         t.copy_within(0..size, size);
+         size *= 2;
++        // The last level has no descendants. Store its completed parses
++        // directly, avoiding the sequence log and a second pass over it.
++        if w == bits as usize {
++            for &(s, c) in by_len.of(bits) {
++                t[c as usize] = bits as u64 | (s as u64) << 8 | (1 | (bits as u64) << 3) << 56;
++            }
++            for l in 1..w {
++                let symbols = by_len.of(l as u32);
++                if symbols.is_empty() { continue; }
++                let old = w - l;
++                for q in &seqs[level[old]..level[old + 1]] {
++                    if q.count as u64 >= M6_MAX { continue; }
++                    let base = w as u64 | q.syms << 8
++                        | ((q.count as u64 + 1) | (q.l1 as u64) << 3) << 56;
++                    for &(s, c) in symbols {
++                        let index = q.prefix as usize | (c as usize) << old;
++                        t[index] = base | (s as u64) << (8 * (q.count as u32 + 1));
++                    }
++                }
++            }
++            break;
++        }
+         level[w] = seqs.len();
+         for &(s, c) in by_len.of(w as u32) {
+             seqs.push(Seq { prefix: c as u32, syms: s as u64, count: 1, l1: w as u8 });
+         }
+         for l in 1..w {
+             let old = w - l;
++            if counts[l] == 0 { continue; }
+             for k in level[old]..level[old + 1] {
+                 let q = seqs[k];
+                 if q.count as u64 >= M6_MAX {
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -60,16 +60,18 @@
+ /// DEFLATE-style validity, with all lengths at most `most` bits, in one pass
+ /// over the lengths; also returns the per-length counts.
+ fn shape(lengths: &[u8; 256], most: u32) -> Result<(Kind, Counts), Error> {
+-    let mut all = [0u32; 256];
+-    for &l in lengths.iter() {
+-        all[l as usize] += 1;
+-    }
+     let most = most.min(MAX_LIMIT as u32) as usize;
+-    if all[most + 1..].iter().any(|&c| c != 0) {
+-        return Err(Error::BadLengths);
++    // Four independent counters avoid a serialized increment chain when
++    // many adjacent symbols share a length, including absent symbols.
++    let mut striped = [[0u32; MAX_LIMIT as usize + 1]; 4];
++    for row in lengths.chunks_exact(4) {
++        for lane in 0..4 {
++            let l = row[lane] as usize;
++            if l > most { return Err(Error::BadLengths); }
++            striped[lane][l] += 1;
++        }
+     }
+-    let mut counts: Counts = [0; MAX_LIMIT as usize + 1];
+-    counts[..=most].copy_from_slice(&all[..=most]);
++    let counts: Counts = std::array::from_fn(|i| striped.iter().map(|lane| lane[i]).sum());
+     let used = 256 - counts[0];
+     let kraft: u64 = (1..=most).map(|l| (counts[l] as u64) << (MAX_LIMIT as usize - l)).sum();
+     let kind = match used {
+@@ -328,6 +330,7 @@
+             t[c as usize] = one(s, w);
+         }
+         for a in 1..w {
++            if counts[a as usize] == 0 { continue; }
+             let b = w - a;
+             for &(s2, c2) in by_len.of(b) {
+                 let high = (c2 as usize) << a;

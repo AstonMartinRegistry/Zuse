@@ -1,0 +1,289 @@
+diff --git a/src/kebab.rs b/src/kebab.rs
+index b30b0e4..9c4afdb 100644
+--- a/src/kebab.rs
++++ b/src/kebab.rs
+@@ -1,6 +1,6 @@
+ use core::fmt;
+ 
+-use alloc::{borrow::ToOwned, string::ToString};
++use alloc::borrow::ToOwned;
+ 
+ use crate::{lowercase, transform};
+ 
+@@ -23,7 +23,9 @@ pub trait ToKebabCase: ToOwned {
+ 
+ impl ToKebabCase for str {
+     fn to_kebab_case(&self) -> Self::Owned {
+-        AsKebabCase(self).to_string()
++        let mut out = alloc::string::String::with_capacity(self.len() + self.len() / 4);
++        fmt::write(&mut out, format_args!("{}", AsKebabCase(self))).unwrap();
++        out
+     }
+ }
+ 
+diff --git a/src/lib.rs b/src/lib.rs
+index a7182db..92bb53c 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -67,7 +67,7 @@ pub use upper_camel::{
+     AsUpperCamelCase, AsUpperCamelCase as AsPascalCase, ToPascalCase, ToUpperCamelCase,
+ };
+ 
+-use core::fmt;
++use core::fmt::{self, Write};
+ 
+ fn transform<F, G>(
+     s: &str,
+@@ -162,30 +162,75 @@ where
+ }
+ 
+ fn lowercase(s: &str, f: &mut fmt::Formatter) -> fmt::Result {
+-    let mut chars = s.chars().peekable();
+-    while let Some(c) = chars.next() {
+-        if c == 'Σ' && chars.peek().is_none() {
+-            write!(f, "ς")?;
++    // Runs of characters that are unchanged by lowercasing (ASCII that is not
++    // an uppercase letter) are written as one slice instead of char by char.
++    let bytes = s.as_bytes();
++    let mut start = 0;
++    let mut i = 0;
++    while i < bytes.len() {
++        let b = bytes[i];
++        if b.is_ascii() {
++            if b.is_ascii_uppercase() {
++                f.write_str(&s[start..i])?;
++                f.write_char(b.to_ascii_lowercase() as char)?;
++                start = i + 1;
++            }
++            i += 1;
+         } else {
+-            write!(f, "{}", c.to_lowercase())?;
++            f.write_str(&s[start..i])?;
++            let c = s[i..].chars().next().unwrap();
++            i += c.len_utf8();
++            if c == 'Σ' && i == s.len() {
++                f.write_char('ς')?;
++            } else {
++                for l in c.to_lowercase() {
++                    f.write_char(l)?;
++                }
++            }
++            start = i;
+         }
+     }
+-
+-    Ok(())
++    f.write_str(&s[start..])
+ }
+ 
+ fn uppercase(s: &str, f: &mut fmt::Formatter) -> fmt::Result {
+-    for c in s.chars() {
+-        write!(f, "{}", c.to_uppercase())?;
++    // Runs of characters that are unchanged by uppercasing (ASCII that is not
++    // a lowercase letter) are written as one slice instead of char by char.
++    let bytes = s.as_bytes();
++    let mut start = 0;
++    let mut i = 0;
++    while i < bytes.len() {
++        let b = bytes[i];
++        if b.is_ascii() {
++            if b.is_ascii_lowercase() {
++                f.write_str(&s[start..i])?;
++                f.write_char(b.to_ascii_uppercase() as char)?;
++                start = i + 1;
++            }
++            i += 1;
++        } else {
++            f.write_str(&s[start..i])?;
++            let c = s[i..].chars().next().unwrap();
++            i += c.len_utf8();
++            for u in c.to_uppercase() {
++                f.write_char(u)?;
++            }
++            start = i;
++        }
+     }
+-
+-    Ok(())
++    f.write_str(&s[start..])
+ }
+ 
+ fn capitalize(s: &str, f: &mut fmt::Formatter) -> fmt::Result {
+     let mut char_indices = s.char_indices();
+     if let Some((_, c)) = char_indices.next() {
+-        write!(f, "{}", c.to_uppercase())?;
++        if c.is_ascii() {
++            f.write_char(c.to_ascii_uppercase())?;
++        } else {
++            for u in c.to_uppercase() {
++                f.write_char(u)?;
++            }
++        }
+         if let Some((i, _)) = char_indices.next() {
+             lowercase(&s[i..], f)?;
+         }
+diff --git a/src/lower_camel.rs b/src/lower_camel.rs
+index a31fc33..6ac9df1 100644
+--- a/src/lower_camel.rs
++++ b/src/lower_camel.rs
+@@ -2,7 +2,7 @@ use core::fmt;
+ 
+ use alloc::{
+     borrow::ToOwned,
+-    string::{String, ToString},
++    string::String,
+ };
+ 
+ use crate::{capitalize, lowercase, transform};
+@@ -27,7 +27,9 @@ pub trait ToLowerCamelCase: ToOwned {
+ 
+ impl ToLowerCamelCase for str {
+     fn to_lower_camel_case(&self) -> String {
+-        AsLowerCamelCase(self).to_string()
++        let mut out = alloc::string::String::with_capacity(self.len() + self.len() / 4);
++        fmt::write(&mut out, format_args!("{}", AsLowerCamelCase(self))).unwrap();
++        out
+     }
+ }
+ 
+diff --git a/src/shouty_kebab.rs b/src/shouty_kebab.rs
+index bfa271d..e4922b4 100644
+--- a/src/shouty_kebab.rs
++++ b/src/shouty_kebab.rs
+@@ -1,6 +1,6 @@
+ use core::fmt;
+ 
+-use alloc::{borrow::ToOwned, string::ToString};
++use alloc::borrow::ToOwned;
+ 
+ use crate::{transform, uppercase};
+ 
+@@ -24,7 +24,9 @@ pub trait ToShoutyKebabCase: ToOwned {
+ 
+ impl ToShoutyKebabCase for str {
+     fn to_shouty_kebab_case(&self) -> Self::Owned {
+-        AsShoutyKebabCase(self).to_string()
++        let mut out = alloc::string::String::with_capacity(self.len() + self.len() / 4);
++        fmt::write(&mut out, format_args!("{}", AsShoutyKebabCase(self))).unwrap();
++        out
+     }
+ }
+ 
+diff --git a/src/shouty_snake.rs b/src/shouty_snake.rs
+index 12b074a..a20a2ab 100644
+--- a/src/shouty_snake.rs
++++ b/src/shouty_snake.rs
+@@ -1,6 +1,6 @@
+ use core::fmt;
+ 
+-use alloc::{borrow::ToOwned, string::ToString};
++use alloc::borrow::ToOwned;
+ 
+ use crate::{transform, uppercase};
+ 
+@@ -38,7 +38,9 @@ impl<T: ?Sized + ToShoutySnakeCase> ToShoutySnekCase for T {
+ 
+ impl ToShoutySnakeCase for str {
+     fn to_shouty_snake_case(&self) -> Self::Owned {
+-        AsShoutySnakeCase(self).to_string()
++        let mut out = alloc::string::String::with_capacity(self.len() + self.len() / 4);
++        fmt::write(&mut out, format_args!("{}", AsShoutySnakeCase(self))).unwrap();
++        out
+     }
+ }
+ 
+diff --git a/src/snake.rs b/src/snake.rs
+index 381707d..b4de0ab 100644
+--- a/src/snake.rs
++++ b/src/snake.rs
+@@ -1,7 +1,7 @@
+ use alloc::{
+     borrow::ToOwned,
+     fmt,
+-    string::{String, ToString},
++    string::String,
+ };
+ 
+ use crate::{lowercase, transform};
+@@ -38,7 +38,9 @@ impl<T: ?Sized + ToSnakeCase> ToSnekCase for T {
+ 
+ impl ToSnakeCase for str {
+     fn to_snake_case(&self) -> String {
+-        AsSnakeCase(self).to_string()
++        let mut out = alloc::string::String::with_capacity(self.len() + self.len() / 4);
++        fmt::write(&mut out, format_args!("{}", AsSnakeCase(self))).unwrap();
++        out
+     }
+ }
+ 
+diff --git a/src/title.rs b/src/title.rs
+index 2453430..f38d147 100644
+--- a/src/title.rs
++++ b/src/title.rs
+@@ -2,7 +2,7 @@ use core::fmt;
+ 
+ use alloc::{
+     borrow::ToOwned,
+-    string::{String, ToString},
++    string::String,
+ };
+ 
+ use crate::{capitalize, transform};
+@@ -27,7 +27,9 @@ pub trait ToTitleCase: ToOwned {
+ 
+ impl ToTitleCase for str {
+     fn to_title_case(&self) -> String {
+-        AsTitleCase(self).to_string()
++        let mut out = alloc::string::String::with_capacity(self.len() + self.len() / 4);
++        fmt::write(&mut out, format_args!("{}", AsTitleCase(self))).unwrap();
++        out
+     }
+ }
+ 
+diff --git a/src/train.rs b/src/train.rs
+index 3b975e2..894466f 100644
+--- a/src/train.rs
++++ b/src/train.rs
+@@ -1,6 +1,6 @@
+ use core::fmt;
+ 
+-use alloc::{borrow::ToOwned, string::ToString};
++use alloc::borrow::ToOwned;
+ 
+ use crate::{capitalize, transform};
+ 
+@@ -24,7 +24,9 @@ pub trait ToTrainCase: ToOwned {
+ 
+ impl ToTrainCase for str {
+     fn to_train_case(&self) -> Self::Owned {
+-        AsTrainCase(self).to_string()
++        let mut out = alloc::string::String::with_capacity(self.len() + self.len() / 4);
++        fmt::write(&mut out, format_args!("{}", AsTrainCase(self))).unwrap();
++        out
+     }
+ }
+ 
+diff --git a/src/upper_camel.rs b/src/upper_camel.rs
+index 7b29b0d..521e700 100644
+--- a/src/upper_camel.rs
++++ b/src/upper_camel.rs
+@@ -2,7 +2,7 @@ use core::fmt;
+ 
+ use alloc::{
+     borrow::ToOwned,
+-    string::{String, ToString},
++    string::String,
+ };
+ 
+ use crate::{capitalize, transform};
+@@ -27,7 +27,9 @@ pub trait ToUpperCamelCase: ToOwned {
+ 
+ impl ToUpperCamelCase for str {
+     fn to_upper_camel_case(&self) -> String {
+-        AsUpperCamelCase(self).to_string()
++        let mut out = alloc::string::String::with_capacity(self.len() + self.len() / 4);
++        fmt::write(&mut out, format_args!("{}", AsUpperCamelCase(self))).unwrap();
++        out
+     }
+ }
+ 

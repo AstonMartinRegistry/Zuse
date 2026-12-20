@@ -1,0 +1,16 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -835,6 +835,13 @@
+                         _ => true,
+                     });
+ 
++                    // A terminal star consumes the remainder unless options restrict it.
++                    if i + ti + 1 == self.tokens.len()
++                        && !options.require_literal_leading_dot
++                        && (!options.require_literal_separator || *token == AnyRecursiveSequence)
++                    {
++                        return Match;
++                    }
+                     // If the next token is a literal, a sub-match can only start where the next
+                     // character equals it; elsewhere the recursive call would return
+                     // `SubPatternDoesntMatch` right away, so skip it.

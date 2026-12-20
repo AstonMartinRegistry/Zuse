@@ -1,0 +1,57 @@
+[package]
+publish = false
+name = "zalloc"
+version = "0.1.0"
+edition = "2024"
+description = "A general-purpose global allocator written from scratch: per-thread heaps, sharded page free lists, abandoned-segment adoption"
+license = "Apache-2.0"
+
+[dependencies]
+libc = "0.2"
+# Only the benchmark binaries use these. Build them with `--features bench`.
+mimalloc = { version = "0.1.52", optional = true, default-features = false }
+serde_json = { version = "1", optional = true }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time"] }
+
+[features]
+default = []
+# Canaries after each block, double-free and foreign-pointer detection (aborts with a message).
+debug-checks = []
+bench = ["dep:mimalloc", "dep:serde_json"]
+
+[[bin]]
+name = "bench_mimalloc"
+required-features = ["bench"]
+[[bin]]
+name = "bench_system"
+required-features = ["bench"]
+[[bin]]
+name = "bench_zalloc"
+required-features = ["bench"]
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(zalloc_tsan)'] }
+
+[profile.release]
+debug = 1
+codegen-units = 1
+lto = "thin"
+panic = "unwind"
+
+[profile.test]
+debug-assertions = true
+
+# The RSS-bounded tests run alone (no test harness threads) so that RSS readings mean something.
+[[test]]
+name = "rss_system"
+harness = false
+[[test]]
+name = "rss_zalloc"
+harness = false
+
+# Review repro: the same churn program under mimalloc (needs the mimalloc dependency).
+[[example]]
+name = "leak_churn_mi"
+required-features = ["bench"]

@@ -1,0 +1,33 @@
+--- a/src/zbvh.rs
++++ b/src/zbvh.rs
+@@ -66,8 +66,7 @@
+     s.center.iter().all(|c| c.is_finite()) && r2.is_finite() && r2 > 0.0
+ }
+ 
+-#[inline(always)]
+-fn spread10(v: u32) -> u32 {
++const fn scatter_bits(v: u32) -> u32 {
+     let mut x = v & 0x3ff;
+     x = (x | (x << 16)) & 0x030000FF;
+     x = (x | (x << 8)) & 0x0300F00F;
+@@ -76,6 +75,20 @@
+     x
+ }
+ 
++#[inline(always)]
++fn spread10(v: u32) -> u32 {
++    static LUT: [u32; 1024] = {
++        let mut t = [0; 1024];
++        let mut i = 0;
++        while i < t.len() {
++            t[i] = scatter_bits(i as u32);
++            i += 1;
++        }
++        t
++    };
++    LUT[(v & 1023) as usize]
++}
++
+ /// LSD radix sort of `key<<32 | idx` on the 30 key bits (3 passes of 10 bits). Stable.
+ fn radix_sort(a: &mut Vec<u64>) {
+     let mut b = vec![0u64; a.len()];

@@ -1,0 +1,37 @@
+# Verify the checkout
+
+Run commands from the repository root. The root crate uses Rust 2021. The command and the isolated experimental crates were tested with Rust 1.100 on Linux x86-64. The allocator targets Linux. The declared root minimum Rust version is 1.88 and has not been checked independently.
+
+```sh
+cargo test --locked --release --all-features
+bash scripts/check.sh
+python3 scripts/profiles.py
+```
+
+The script runs the root suite, tests for zio and zmap, library tests for the independent Huffman and ray crates, and a Linux compile check for allocator targets. A compile check is insufficient to approve a global allocator. The CSV script validates the 48 input records and regenerates the scorecard. It requires only Python's standard library.
+
+To exercise the installed command on synthetic data, run `bash zbuild/verify-tuner.sh`. This creates a small temporary project and four builds. It keeps its directory for inspection. Its purpose is to check the CLI and result format. A tiny synthetic program may show no improvement.
+
+## Reproduce the library comparisons
+
+```sh
+mkdir -p target/lab
+rustc --edition 2021 -O scripts/pages.rs -o target/lab/pages
+rustc --edition 2021 -O scripts/offset.rs -o target/lab/offset
+target/lab/pages 33437
+target/lab/pages 71983
+target/lab/offset 438213
+target/lab/offset 877112
+```
+
+Each output row ends with baseline nanoseconds, candidate nanoseconds and their ratio. The page harness checks stable indices. The offset harness compares both algorithms to a sorted reference. Run on idle hardware with release settings. Processor, toolchain and data distribution affect results.
+
+## Dependency patches
+
+Work on a disposable copy of the exact dependency. Read its license and local instructions. Check the base files against [the input hashes](../docs/bases.tsv) when present. For each patch in the component's specified order, run `git apply --check /absolute/path/to/change.patch` and then `git apply /absolute/path/to/change.patch` in the disposable checkout. Stop if the check fails. Do not strip line endings, force application or chain alternatives. Install any generated data listed in the module guide. Rebuild and run the original tests, differential tests and an independent workload before considering use.
+
+## Interpreting the data
+
+The 24-program table is two groups of 12 independent binaries, each built with four Cargo profiles. Each profile ran eight times per input. Order rotated within pairs, and timing used elapsed time on one pinned logical CPU. Other jobs ran on separate cores. Two inputs were used. For the main input each checksum matched a frozen reference. For the training input each checksum matched the ordinary release build. Rayon used its single-worker reference. The raw measurements and aggregates are included. The frozen evaluation harness and source corpora remain in the private lab.
+
+Compare latency with latency, throughput with throughput and RSS with RSS. Larger application numbers come from separate experiments. Do not add the speedups or extrapolate one microbenchmark to the whole application.

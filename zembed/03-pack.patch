@@ -1,0 +1,156 @@
+--- a/backends/candle/src/lib.rs
++++ b/backends/candle/src/lib.rs
+@@ -657,7 +657,71 @@
+         // Padding is avoidable only for mixed lengths. Keep the normal batch
+         // path for uniform inputs and preserve the CPU request limit.
+         static UNPAD: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++        // For dense pooled batches, sorted lengths give the cheapest partitions:
++        // moving a shorter row to the group with the lower maximum never raises cost.
++        static GROUP: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++        let n = batch.len();
+         if matches!(self.device, Device::Cpu)
++            && (2..=4).contains(&n)
++            && *UNPAD.get_or_init(|| std::env::var("TEI_CPU_UNPAD").as_deref() == Ok("1"))
++            && *GROUP.get_or_init(|| std::env::var("TEI_CPU_GROUP").as_deref() == Ok("1"))
++            && self.model.is_padded()
++            && batch.raw_indices.is_empty()
++            && batch.pooled_indices.iter().copied().eq(0..n as u32)
++        {
++            // Approximate one additional forward pass by a fixed token cost.
++            // This lets nearby lengths share a pass while isolating expensive outliers.
++            const PASS: u64 = 6;
++            let offsets = &batch.cumulative_seq_lengths;
++            let length = |i: usize| offsets[i + 1] - offsets[i];
++            let mut ids = [0usize, 1, 2, 3];
++            let ids = &mut ids[..n];
++            ids.sort_unstable_by_key(|&i| length(i));
++            let mut cost = [0u64; 5];
++            let mut prev = [0usize; 5];
++            for end in 1..=n {
++                let width = u64::from(length(ids[end - 1]));
++                cost[end] = width * end as u64 + PASS;
++                for start in 1..end {
++                    let score = cost[start] + width * (end - start) as u64 + PASS;
++                    if score < cost[end] {
++                        cost[end] = score;
++                        prev[end] = start;
++                    }
++                }
++            }
++            if prev[n] != 0 && !self.model.pack_short(&batch) {
++                let mut output = Embeddings::default();
++                let mut end = n;
++                while end > 0 {
++                    let start = prev[end];
++                    let group = &ids[start..end];
++                    let mut sub = Batch {
++                        input_ids: Vec::new(),
++                        token_type_ids: Vec::new(),
++                        position_ids: Vec::new(),
++                        cumulative_seq_lengths: vec![0],
++                        max_length: length(ids[end - 1]),
++                        pooled_indices: (0..group.len() as u32).collect(),
++                        raw_indices: vec![],
++                    };
++                    for &i in group {
++                        let r = offsets[i] as usize..offsets[i + 1] as usize;
++                        sub.input_ids.extend_from_slice(&batch.input_ids[r.clone()]);
++                        sub.token_type_ids
++                            .extend_from_slice(&batch.token_type_ids[r.clone()]);
++                        sub.position_ids.extend_from_slice(&batch.position_ids[r]);
++                        sub.cumulative_seq_lengths.push(sub.input_ids.len() as u32);
++                    }
++                    // Each subbatch is strictly smaller. Its optimal partition is one pass.
++                    for (j, embedding) in self.embed(sub)? {
++                        output.insert(group[j], embedding);
++                    }
++                    end = start;
++                }
++                return Ok(output);
++            }
++        } else if matches!(self.device, Device::Cpu)
+             && batch.len() > 1
+             && *UNPAD.get_or_init(|| std::env::var("TEI_CPU_UNPAD").as_deref() == Ok("1"))
+             && self.model.is_padded()
+--- a/backends/candle/src/models/bert.rs
++++ b/backends/candle/src/models/bert.rs
+@@ -933,11 +933,67 @@
+ }
+ 
+ impl Model for BertModel {
++    fn pack_short(&self, batch: &Batch) -> bool {
++        static LIMIT: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
++        let n = batch.len();
++        let cap = *LIMIT.get_or_init(|| {
++            if std::env::var("TEI_CPU_UNPAD").as_deref() != Ok("1")
++                || std::env::var("TEI_CPU_GROUP").as_deref() != Ok("1")
++            {
++                return 0;
++            }
++            match std::env::var("TEI_CPU_PACK").as_deref() {
++                Ok("1") => 64,
++                Ok("2") => 128,
++                _ => 0,
++            }
++        });
++        cap != 0
++            && matches!(self.device, Device::Cpu)
++            && self.dtype == DType::F32
++            && self.pool == Pool::Mean
++            && self.classifier.is_none()
++            && (2..=4).contains(&n)
++            && batch.input_ids.len() <= cap
++            && (cap == 128 || n * batch.max_length as usize >= batch.input_ids.len() + 6)
++            && batch.raw_indices.is_empty()
++            && batch.pooled_indices.iter().copied().eq(0..n as u32)
++            && batch.cumulative_seq_lengths.windows(2).all(|p| p[1] > p[0])
++    }
++
+     fn is_padded(&self) -> bool {
+         true
+     }
+ 
+     fn embed(&self, batch: Batch) -> Result<(Option<Tensor>, Option<Tensor>)> {
++        // Short pooled CPU batches can share one pass. The block diagonal
++        // bias excludes other requests and original position IDs stay local.
++        if self.pack_short(&batch) {
++            let len = batch.input_ids.len();
++            let mut mask = vec![f32::NEG_INFINITY; len * len];
++            for pair in batch.cumulative_seq_lengths.windows(2) {
++                let (a, b) = (pair[0] as usize, pair[1] as usize);
++                for i in a..b {
++                    mask[i * len + a..i * len + b].fill(0.);
++                }
++            }
++            let bias = Tensor::from_vec(mask, (1, 1, len, len), &self.device)?
++                .broadcast_as((1, self.num_attention_heads, len, len))?
++                .contiguous()?;
++            let input = Tensor::from_vec(batch.input_ids, (1, len), &self.device)?;
++            let types = Tensor::from_vec(batch.token_type_ids, (1, len), &self.device)?;
++            let positions = Tensor::from_vec(batch.position_ids, (1, len), &self.device)?;
++            let h = self.embeddings.forward(&input, &types, &positions)?;
++            let y = self.encoder.forward(&h, Some(&bias))?;
++            let mut rows = Vec::with_capacity(batch.cumulative_seq_lengths.len() - 1);
++            for pair in batch.cumulative_seq_lengths.windows(2) {
++                let n = (pair[1] - pair[0]) as usize;
++                let sum = y.narrow(1, pair[0] as usize, n)?.sum(1)?;
++                let denom = Tensor::from_vec(vec![n as f32], (1, 1), &self.device)?;
++                rows.push(sum.broadcast_div(&denom)?);
++            }
++            return Ok((Some(Tensor::cat(&rows, 0)?), None));
++        }
+         self.forward(batch)
+     }
+ 
+--- a/backends/candle/src/models/mod.rs
++++ b/backends/candle/src/models/mod.rs
+@@ -126,6 +126,9 @@
+ }
+ 
+ pub(crate) trait Model {
++    fn pack_short(&self, _batch: &Batch) -> bool {
++        false
++    }
+     fn is_padded(&self) -> bool;
+ 
+     fn embed(&self, _batch: Batch) -> Result<(Option<Tensor>, Option<Tensor>)> {

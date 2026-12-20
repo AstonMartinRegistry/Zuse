@@ -1,0 +1,69 @@
+--- a/pest/src/parser_state.rs
++++ b/pest/src/parser_state.rs
+@@ -525,7 +525,7 @@
+     #[allow(clippy::comparison_chain)]
+     fn try_add_new_token(
+         &mut self,
+-        token: ParsingToken,
++        token: impl FnOnce() -> ParsingToken,
+         start_position: usize,
+         position: usize,
+         negative_lookahead: bool,
+@@ -536,7 +536,7 @@
+             } else {
+                 &mut attempts.expected_tokens
+             };
+-            target_vec.push(token);
++            target_vec.push(token());
+         };
+ 
+         if position > self.max_position {
+@@ -691,13 +691,14 @@
+     #[cold]
+     #[inline(never)]
+     fn record_literal(&mut self, start: usize, text: &str, sensitive: bool, matched: bool) {
+-        let token = String::from(text);
+-        let token = if sensitive {
+-            ParsingToken::Sensitive { token }
+-        } else {
+-            ParsingToken::Insensitive { token }
+-        };
+-        self.handle_token_parse_result(start, token, matched);
++        self.handle_token_parse_result(start, || {
++            let token = String::from(text);
++            if sensitive {
++                ParsingToken::Sensitive { token }
++            } else {
++                ParsingToken::Insensitive { token }
++            }
++        }, matched);
+     }
+ 
+     /// Allocates a fresh `ParserState` object to the heap and returns the owned `Box`. This `Box`
+@@ -1174,7 +1175,7 @@
+     fn handle_token_parse_result(
+         &mut self,
+         start_position: usize,
+-        token: ParsingToken,
++        token: impl FnOnce() -> ParsingToken,
+         parse_succeeded: bool,
+     ) {
+         // New position after tracked parsed element for case of `parse_succeeded` is true.
+@@ -1227,7 +1228,7 @@
+         let succeeded = self.position.match_char_by(f);
+         if self.parse_attempts.enabled {
+             let token = ParsingToken::BuiltInRule;
+-            self.handle_token_parse_result(start_position, token, succeeded);
++            self.handle_token_parse_result(start_position, || token, succeeded);
+         }
+         if succeeded { Ok(self) } else { Err(self) }
+     }
+@@ -1362,7 +1363,7 @@
+         };
+         let succeeded = self.position.match_range(range);
+         if self.parse_attempts.enabled {
+-            self.handle_token_parse_result(start_position, token, succeeded);
++            self.handle_token_parse_result(start_position, || token, succeeded);
+         }
+         if succeeded { Ok(self) } else { Err(self) }
+     }

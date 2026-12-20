@@ -1,0 +1,41 @@
+# Optimize a Rust project with Zuse
+
+Use this file as the agent instruction. Work in the user's target project. Keep Zuse itself separate. If you have only this URL, use the authorized private checkout or clone `AstonMartinRegistry/Zuse` into a new temporary directory with the user's existing GitHub access. Never upload the target project or its inputs.
+
+## Z1 · Establish the baseline
+
+1. Read the target project's instructions. Identify the package, target platform, lockfile, build profile, current changes and test commands. Preserve user edits. Record the baseline revision, Rust version, CPU, feature set and relevant flags.
+2. Find a real operation the user cares about. Prefer an existing benchmark, fixture or deterministic integration test. Reserve a different input for confirmation. Choose throughput, latency or build time before comparing. Track peak memory, build cost and executable size where practical.
+3. Run the existing test suite and the unmodified workload. Check the result itself, such as output bytes, ordering, error behavior or query results. Record pre-existing failures. When no representative workload exists, build a small local harness from public project behavior. State exactly what it measures.
+4. If the project is a trusted finite CLI with a current lockfile, build the tuner in an isolated prefix. Use an existing installation if compatible. The following shell example assumes the working directory is the target project. Replace paths and arguments with the real ones.
+
+```sh
+ZUSE=/absolute/path/to/Zuse
+RUN="$(mktemp -d)"
+cargo install --path "$ZUSE" --root "$RUN/tool" --locked --features tuner --bin cargo-zuse
+export PATH="$RUN/tool/bin:$PATH"
+cargo zuse inspect
+cargo zuse tune --package my_package --bin my_app --out "$RUN/results" \
+  --confirm-arg input-b.csv -- input-a.csv
+```
+
+The tuner runs programs repeatedly. Use a safe read-only job that prints stable, nonempty stdout. Never benchmark commands that send messages, modify live records or start persistent services. Use the project's own harness for servers, libraries, embedded targets, nondeterministic outputs or builds requiring a cross runner. Do not fabricate a percentage for an unmeasured project.
+
+## Z2 · Locate the bottleneck
+
+Use available profiling or a focused timing experiment. Rank the largest contributors. Measure a single change at a time. Prefer doing less work before micro-optimizing the same loop. Examples include selecting the visible page before sorting it, combining rank queries, reusing a searcher or avoiding repeated allocation. Check stable ordering, empty inputs, duplicates, late outliers, Unicode and error paths.
+
+## Z3 · Match a component
+
+Consult the [source index](docs/INDEX.md). Read the module's own assumptions. Use the standalone Rust library or translate a small, clearly relevant algorithm into the target code when permitted. Keep any dependency change explicit and reproducible for the project's users. Never leave a dependency on an agent's temporary directory. Test version-specific patches in disposable source copies. Require matching versions and feature flags, a clean patch check, upstream tests and a target workload win. Never replace the global allocator, compiler, cryptographic implementation or safety checks automatically.
+
+## Z4 · Prove and deliver
+
+- Compare equal release builds on the same machine. Warm up first, alternate execution order, run at least six pairs per input, then confirm independently on the reserved input. Use separate build targets. Exclude compilation from runtime. For server work compare the same request mix, status codes and response digests. Track tail latency.
+- Use a default retention threshold of 3% median speedup with at least 75% paired wins on both runs. Respect project-specific thresholds. Reject correctness failures, unexplained regressions and unacceptable increases in memory, latency or build cost. If only one fixture exists, label repeats on that fixture and restrict conclusions to it.
+- If the tuner recommends a profile, read its TOML and test it with `cargo --config "$RUN/results/recommended.toml" test --release --locked`. Preserve existing profile settings, build targets, CPU portability and panic semantics. Apply only verified improvements as a minimal reviewable diff to the authorized project. Run the complete tests again and measure the combined result from the original baseline.
+- Remove only your own unsuccessful changes without disturbing other edits. Do not publish, push or change external services unless the user separately requests it. If no candidate survives, leave the project unchanged and report what was learned.
+
+## Return a short performance report
+
+Include the workload and hardware, command, paired median times, measured throughput change, memory and build tradeoffs, tests, files changed and remaining risks. Report the actual combined change. For equal work, throughput gain is `100 × (baseline time / candidate time − 1)` percent. Elapsed-time reduction is `100 × (1 − candidate time / baseline time)` percent. Keep them distinct. Never sum component percentages.

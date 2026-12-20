@@ -1,0 +1,20 @@
+[package]
+name = "zuse"
+version = "0.1.0-alpha.3"
+edition = "2021"
+rust-version = "1.88"
+publish = false
+description = "Private preview of Zuse Rust performance utilities"
+include = ["/src/**", "/tests/**", "/profiles/**", "/README.md", "/docs/USAGE.md", "/OPTIMIZE.md", "/art/*.svg", "/Cargo.toml"]
+
+[dependencies]
+memchr = "2.7"
+serde_json = { version = "1", optional = true }
+
+[features]
+tuner = ["dep:serde_json"]
+
+[[bin]]
+name = "cargo-zuse"
+path = "src/bin/cargo-zuse.rs"
+required-features = ["tuner"]

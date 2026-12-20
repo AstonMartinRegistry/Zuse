@@ -1,0 +1,8 @@
+[package]
+name="zuse-byte-lines"
+version="0.1.0-alpha.0"
+edition="2024"
+publish=false
+description="Bounded, resumable byte lines over BufRead"
+[dependencies]
+memchr="=2.8.4"

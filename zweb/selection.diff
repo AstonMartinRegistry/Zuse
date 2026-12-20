@@ -1,0 +1,57 @@
+diff -ur control/src/logic.rs cutoff/src/logic.rs
+--- control/src/logic.rs	2026-12-20 20:42:48.288412466 +0000
++++ cutoff/src/logic.rs	2026-12-20 20:42:48.293736486 +0000
+@@ -177,10 +177,24 @@
+             idx.push(r.id);
+         }
+     }
+-    idx.sort_unstable_by(|&a, &b| compare(p.key, p.desc, &recs[a as usize], &recs[b as usize]));
+     let total = idx.len();
+     let start = ((p.page - 1) * p.per_page).min(total);
+     let end = (start + p.per_page).min(total);
++    if start < end {
++        if matches!(p.key, SortKey::Id) && idx.is_sorted_by_key(|&i| recs[i as usize].id) {
++            if p.desc {idx.reverse();}
++        } else {
++            let cmp = |&a:&u32, &b:&u32| compare(p.key,p.desc,&recs[a as usize],&recs[b as usize]);
++            if start / 2 > total - end {
++                idx.select_nth_unstable_by(start,cmp);
++                if end < total {idx[start..].select_nth_unstable_by(end-start,cmp);}
++            } else {
++                if end < total {idx.select_nth_unstable_by(end,cmp);}
++                if start > 0 {idx[..end].select_nth_unstable_by(start,cmp);}
++            }
++            idx[start..end].sort_unstable_by(cmp);
++        }
++    }
+     let items: Vec<&Record> = idx[start..end].iter().map(|&i| &recs[i as usize]).collect();
+     let out = PageOut {
+         total,
+@@ -319,8 +333,9 @@
+         }
+     }
+     let total = sel.len();
+-    sel.sort_unstable_by(|&a, &b| by_rating_desc(ds, a, b));
+-    sel.truncate(limit);
++    let cmp = |&a:&u32, &b:&u32| by_rating_desc(ds,a,b);
++    if limit < sel.len() {sel.select_nth_unstable_by(limit,cmp);sel.truncate(limit);}
++    sel.sort_unstable_by(cmp);
+     let mut s = String::new();
+     render_report(&mut s, ds, cat, &sel, total, sum_price);
+     s.into_bytes()
+@@ -401,10 +416,12 @@
+ }
+ 
+ fn finish_compute(seed: u64, rounds: u32, h: u64, prices: &mut [u32], cats: &[(u32, u64, u64)]) -> Vec<u8> {
+-    prices.sort_unstable();
+     let n = prices.len();
+-    let median = if n == 0 { 0 } else { prices[(n - 1) / 2] };
+-    let p90 = if n == 0 { 0 } else { prices[(n - 1) * 9 / 10] };
++    let (median,p90) = if n == 0 {(0,0)} else {
++        let (m,h) = ((n-1)/2,(n-1)*9/10);
++        let (low,hi,_) = prices.select_nth_unstable(h);
++        (if m==h {*hi} else {*low.select_nth_unstable(m).1},*hi)
++    };
+     let stats: Vec<CatStat> = cats
+         .iter()
+         .enumerate()

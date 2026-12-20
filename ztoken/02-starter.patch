@@ -1,0 +1,51 @@
+--- a/tk-encode/src/normalizers/bert.rs
++++ b/tk-encode/src/normalizers/bert.rs
+@@ -216,7 +216,48 @@
+         }
+     }
+ 
++    // Only complete runs with known starter outputs are eligible.
++    // Unsupported scalars force the entire run back through original NFD.
++    fn default_run(text: &str, out: &mut String) -> bool {
++        let table = include_bytes!("default.bin");
++        for c in text.chars() {
++            match c as u32 {
++                i @ 0..=8191 => {
++                    let offset = i as usize * 2;
++                    let mapped = u16::from_le_bytes([table[offset],table[offset+1]]);
++                    match mapped {
++                        0 => (),
++                        65535 => return false,
++                        _ => out.push(char::from_u32(mapped as u32).unwrap()),
++                    }
++                }
++                0x4e00..=0x9fff => {
++                    out.push(' ');
++                    out.push(c);
++                    out.push(' ');
++                }
++                i @ 0xac00..=0xd7a3 => {
++                    let s = i - 0xac00;
++                    out.push(char::from_u32(0x1100 + s / 588).unwrap());
++                    out.push(char::from_u32(0x1161 + s / 28 % 21).unwrap());
++                    if s % 28 != 0 {
++                        out.push(char::from_u32(0x11a7 + s % 28).unwrap());
++                    }
++                }
++                _ => return false,
++            }
++        }
++        true
++    }
++
+     fn push_mixed(&self, text: &str, out: &mut String) {
++        if self.clean_text && self.handle_chinese_chars && self.lowercase && self.strips_accents() {
++            let before = out.len();
++            if Self::default_run(text,out) {
++                return;
++            }
++            out.truncate(before);
++        }
+         // Padding isolates basic Han characters between two NFD starters.
+         // Copy those characters directly and keep all other runs together.
+         if !self.handle_chinese_chars || text.len() < 3 {

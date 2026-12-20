@@ -1,0 +1,74 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -781,7 +781,29 @@
+     /// Return if the given `str` matches this `Pattern` using the specified
+     /// match options.
+     pub fn matches_with(&self, str: &str, options: MatchOptions) -> bool {
+-        self.matches_from(true, str.chars(), 0, options) == Match
++        // Every `Char` token consumes exactly one character and a match must consume the whole
++        // string, so the string has to end with the pattern's trailing literal characters.
++        // Checking them first rejects most non-matching strings without backtracking.
++        let mut rest = str.chars();
++        for (index, token) in self.tokens.iter().enumerate().rev() {
++            match *token {
++                Char(c2) => match rest.next_back() {
++                    Some(c) if chars_eq(c, c2, options.case_sensitive) => {}
++                    _ => return false,
++                },
++                // A leading unrestricted star can consume the entire remaining prefix.
++                // A preceding recursive star can take its empty match.
++                AnySequence if !options.require_literal_separator
++                    && !options.require_literal_leading_dot
++                    && (index == 0 || (index == 1 && self.tokens[0] == AnyRecursiveSequence)) =>
++                {
++                    return true;
++                }
++                _ => return self.matches_from(true, str.chars(), 0, options) == Match,
++            }
++        }
++        // The pattern is only literal characters and all of them matched.
++        rest.next().is_none()
+     }
+ 
+     /// Return if the given `Path`, when converted to a `str`, matches this
+@@ -813,12 +835,26 @@
+                         _ => true,
+                     });
+ 
+-                    // Empty match
+-                    match self.matches_from(follows_separator, file.clone(), i + ti + 1, options) {
+-                        SubPatternDoesntMatch => (), // keep trying
+-                        m => return m,
++                    // If the next token is a literal, a sub-match can only start where the next
++                    // character equals it; elsewhere the recursive call would return
++                    // `SubPatternDoesntMatch` right away, so skip it.
++                    let next_char = match self.tokens.get(i + ti + 1) {
++                        Some(&Char(c2)) => Some(c2),
++                        _ => None,
++                    };
++                    let can_start = |file: &std::str::Chars| match (next_char, file.clone().next()) {
++                        (Some(c2), Some(c)) => chars_eq(c, c2, options.case_sensitive),
++                        _ => true,
+                     };
+ 
++                    // Empty match
++                    if can_start(&file) {
++                        match self.matches_from(follows_separator, file.clone(), i + ti + 1, options) {
++                            SubPatternDoesntMatch => (), // keep trying
++                            m => return m,
++                        };
++                    }
++
+                     while let Some(c) = file.next() {
+                         if follows_separator && options.require_literal_leading_dot && c == '.' {
+                             return SubPatternDoesntMatch;
+@@ -833,6 +869,9 @@
+                             }
+                             _ => (),
+                         }
++                        if !can_start(&file) {
++                            continue;
++                        }
+                         match self.matches_from(
+                             follows_separator,
+                             file.clone(),

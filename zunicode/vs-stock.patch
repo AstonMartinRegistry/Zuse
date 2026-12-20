@@ -1,0 +1,116 @@
+--- a/src/decompose.rs
++++ b/src/decompose.rs
+@@ -115,8 +115,37 @@
+ 
+     #[inline]
+     fn next(&mut self) -> Option<char> {
++        self.next_inner(false).map(|v| v.0)
++    }
++
++    fn size_hint(&self) -> (usize, Option<usize>) {
++        let (lower, _) = self.iter.size_hint();
++        (lower, None)
++    }
++}
++
++impl<I: Iterator<Item = char> + FusedIterator> FusedIterator for Decompositions<I> {}
++
++impl<I: Iterator<Item = char> + Clone> fmt::Display for Decompositions<I> {
++    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
++        for c in self.clone() {
++            f.write_char(c)?;
++        }
++        Ok(())
++    }
++}
++
++impl<I: Iterator<Item = char>> Decompositions<I> {
++    #[inline(always)]
++    pub(crate) fn next_inner(&mut self, recompose: bool) -> Option<(char, Option<u8>)> {
+         while self.ready.end == 0 {
+             match (self.iter.next(), &self.kind) {
++                // A ready starter cannot compose with its predecessor. Hangul
++                // remains intact only in NFC and NFKC. Following Jamo still compose.
++                (Some(ch), _) if (ch.is_ascii() || (recompose && (ch as usize) < 65536 && {
++                        let i = ch as usize;
++                        include_bytes!("shared.bin")[i >> 3] & (1 << (i & 7)) != 0
++                    })) && self.buffer.is_empty() => return Some((ch, None)),
+                 (Some(ch), &DecompositionType::Canonical) => {
+                     super::char::decompose_canonical(ch, |d| self.push_back(d));
+                 }
+@@ -150,24 +179,9 @@
+         // This less-than-obviously-safe implementation is chosen for performance,
+         // minimizing the number & complexity of branches in `next` in the common
+         // case of buffering then unbuffering a single character with each call.
+-        let (_, ch) = self.buffer[self.ready.start];
++        let (class, ch) = self.buffer[self.ready.start];
+         self.increment_next_ready();
+-        Some(ch)
++        Some((ch, Some(class)))
+     }
+ 
+-    fn size_hint(&self) -> (usize, Option<usize>) {
+-        let (lower, _) = self.iter.size_hint();
+-        (lower, None)
+-    }
+ }
+-
+-impl<I: Iterator<Item = char> + FusedIterator> FusedIterator for Decompositions<I> {}
+-
+-impl<I: Iterator<Item = char> + Clone> fmt::Display for Decompositions<I> {
+-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+-        for c in self.clone() {
+-            f.write_char(c)?;
+-        }
+-        Ok(())
+-    }
+-}
+--- a/src/lookups.rs
++++ b/src/lookups.rs
+@@ -17,6 +17,11 @@
+ ///
+ /// The value returned is as defined in the Unicode Character Database.
+ pub fn canonical_combining_class(c: char) -> u8 {
++    // Fast path: every code point below U+0300 (ASCII, Latin-1 and Latin
++    // Extended-A/B, IPA, spacing modifiers) has canonical combining class 0.
++    if c < '\u{300}' {
++        return 0;
++    }
+     mph_lookup(
+         c.into(),
+         CANONICAL_COMBINING_CLASS_SALT,
+--- a/src/normalize.rs
++++ b/src/normalize.rs
+@@ -108,6 +108,12 @@
+ /// See [Unicode Standard Annex #15](http://www.unicode.org/reports/tr15/)
+ /// for more information.
+ pub fn compose(a: char, b: char) -> Option<char> {
++    // Fast path: no canonical composition has a second character below
++    // U+0300 (the first combining mark), so e.g. ASCII never composes onto
++    // the preceding character.
++    if b < '\u{300}' {
++        return None;
++    }
+     compose_hangul(a, b).or_else(|| composition_table(a, b))
+ }
+ 
+--- a/src/recompose.rs
++++ b/src/recompose.rs
+@@ -74,8 +74,15 @@
+         loop {
+             match self.state {
+                 Composing => {
+-                    for ch in self.iter.by_ref() {
+-                        let ch_class = super::char::canonical_combining_class(ch);
++                    while let Some((ch, class)) = self.iter.next_inner(true) {
++                        // Starter that cannot compose onto its predecessor.
++                        if class.is_none() && self.last_ccc.is_none() {
++                            if let Some(prev) = self.composee.replace(ch) {
++                                return Some(prev);
++                            }
++                            continue;
++                        }
++                        let ch_class = class.unwrap_or(0);
+                         let k = match self.composee {
+                             None => {
+                                 if ch_class != 0 {

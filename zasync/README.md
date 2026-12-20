@@ -1,0 +1,13 @@
+![Z4](../art/z4.svg)
+
+# zasync · Async responsiveness
+
+**Application diff**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
+
+The Tokio prototype hands CPU-heavy handlers to one bounded Rayon worker. A permit covers execution and one additional request can wait in the worker queue.
+
+On an eight-stream loopback test, health-check p99 fell from 15.37 to 1.04 ms while throughput fell 2.2%. The illustrative diff needs Rayon and application-specific admission control. Bound incoming work and cancellation separately.
+
+```text
+░░▒▒▓▓██    Z4    /    ZASYNC
+```

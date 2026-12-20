@@ -1,0 +1,226 @@
+--- a/tk-encode/src/normalizers/bert.rs
++++ b/tk-encode/src/normalizers/bert.rs
+@@ -216,6 +216,29 @@
+         }
+     }
+ 
++    fn push_mixed(&self, text: &str, out: &mut String) {
++        // Padding isolates basic Han characters between two NFD starters.
++        // Copy those characters directly and keep all other runs together.
++        if !self.handle_chinese_chars || text.len() < 3 {
++            return self.push_char_by_char(text, out);
++        }
++        let mut start = 0;
++        for (i, c) in text.char_indices() {
++            if ('一'..='鿿').contains(&c) {
++                if start < i {
++                    self.push_char_by_char(&text[start..i], out);
++                }
++                out.push(' ');
++                out.push(c);
++                out.push(' ');
++                start = i + c.len_utf8();
++            }
++        }
++        if start < text.len() {
++            self.push_char_by_char(&text[start..], out);
++        }
++    }
++
+     fn push_char_by_char(&self, text: &str, out: &mut String) {
+         let cleaned = text.chars().filter_map(|c| self.clean(c));
+         let padded = cleaned.flat_map(|c| self.pad_chinese(c));
+@@ -259,6 +282,17 @@
+ 
+ impl pipeline::Normalize for BertNormalizer {
+     fn normalize<'a>(&self, input: &'a str) -> Result<Cow<'a, str>> {
++        // Printable ASCII only needs case mapping. Reduce both tests in one pass.
++        if self.lowercase {
++            let flags = input.bytes().fold(0u8, |flags, b| {
++                flags | u8::from(b.is_ascii_uppercase()) | (u8::from(b.wrapping_sub(32) >= 95) << 1)
++            });
++            match flags {
++                0 => return Ok(Cow::Borrowed(input)),
++                1 => return Ok(Cow::Owned(input.to_ascii_lowercase())),
++                _ => {}
++            }
++        }
+         let unchanged_len = leading_len(input.as_bytes(), |b| self.is_unchanged_ascii(b));
+         let (unchanged, mut rest) = input.split_at(unchanged_len);
+         // ASCII chars are NFD starters, so what follows them can be normalized on its own.
+@@ -276,7 +310,7 @@
+             let other_len = leading_len(after_ascii.as_bytes(), |b| !self.is_bulk_ascii(b));
+             let (other, after_other) = after_ascii.split_at(other_len);
+             if !other.is_empty() {
+-                self.push_char_by_char(other, &mut out);
++                self.push_mixed(other, &mut out);
+             }
+             rest = after_other;
+         }
+@@ -288,6 +322,18 @@
+ mod tests {
+     use super::*;
+ 
++    #[test]
++    fn padded_basic_han_matches_reference() {
++        let text: String = ('一'..='鿿').collect();
++        for normalizer in all_normalizers() {
++            let mut expected = String::new();
++            normalizer.push_char_by_char(&text, &mut expected);
++            let mut actual = String::new();
++            normalizer.push_mixed(&text, &mut actual);
++            assert_eq!(actual, expected);
++        }
++    }
++
+     const INPUTS: &[&str] = &[
+         "Héllo World",
+         "中文字",
+--- a/tk-encode/src/pre_tokenizers/bert.rs
++++ b/tk-encode/src/pre_tokenizers/bert.rs
+@@ -7,7 +7,66 @@
+ #[derive(Copy, Clone, Debug, PartialEq, Eq)]
+ pub struct BertPreTokenizer;
+ 
+-// SAFETY: the spans come from an `bitcannon` fsm, which splits only at character boundaries of `text`.
++#[cfg(all(target_arch = "x86_64", target_feature = "sse2"))]
++fn printable_split(bytes: &[u8], out: &mut Vec<pipeline::Span>) -> bool {
++    use std::arch::x86_64::*;
++    let n = bytes.len();
++    if n < 16 || n > u32::MAX as usize {
++        return false;
++    }
++    // Check the input before emitting spans. A late Unicode scalar would
++    // otherwise force us to roll back and tokenize the entire prefix twice.
++    if !bytes.is_ascii() {
++        return false;
++    }
++    let base = out.len();
++    let mut word = 0;
++    let mut i = 0;
++    while i < n {
++        let at = i.min(n - 16);
++        // SAFETY: The cfg requires SSE2. The last load ends exactly at n.
++        let (invalid, separators, spaces) = unsafe {
++            let x = _mm_loadu_si128(bytes.as_ptr().add(at).cast());
++            let lt = |a| _mm_cmplt_epi8(x, _mm_set1_epi8(a));
++            let invalid = _mm_or_si128(lt(32), _mm_cmpeq_epi8(x, _mm_set1_epi8(127)));
++            let pair = |a, b| _mm_xor_si128(lt(a), lt(b));
++            let sep = _mm_xor_si128(
++                _mm_xor_si128(lt(48), pair(58, 65)),
++                _mm_xor_si128(pair(91, 97), _mm_cmpgt_epi8(x, _mm_set1_epi8(122))),
++            );
++            (
++                _mm_movemask_epi8(invalid),
++                _mm_movemask_epi8(sep) as u32,
++                _mm_movemask_epi8(_mm_cmpeq_epi8(x, _mm_set1_epi8(32))) as u32,
++            )
++        };
++        if invalid != 0 {
++            out.truncate(base);
++            return false;
++        }
++        let mut rest = separators & (u32::MAX << (i - at));
++        while rest != 0 {
++            let bit = rest.trailing_zeros();
++            let end = (at + bit as usize) as u32;
++            if word < end {
++                out.push(pipeline::Span::new(word, end));
++            }
++            if spaces & (1 << bit) == 0 {
++                out.push(pipeline::Span::new(end, end + 1));
++            }
++            word = end + 1;
++            rest &= rest - 1;
++        }
++        i += 16;
++    }
++    if word < n as u32 {
++        out.push(pipeline::Span::new(word, n as u32));
++    }
++    true
++}
++
++// SAFETY: the fast path emits only ASCII spans. The fallback uses the
++// bitcannon FSM, which splits only at character boundaries of text.
+ // See `bitcannon` docs.
+ unsafe impl pipeline::PreTokenize for BertPreTokenizer {
+     #[inline(never)]
+@@ -20,6 +79,10 @@
+         // Bert pre-tokenization = drop whitespace runs, isolate each punctuation char, keep every other
+         // run. One `bitcannon` SIMD classify (bytes → atom tags) + the class-runs FSM, byte-exact with
+         // the legacy `char::is_whitespace` / `is_punc` split above (see the tests).
++        #[cfg(all(target_arch = "x86_64", target_feature = "sse2"))]
++        if printable_split(text.as_bytes(), out) {
++            return Ok(());
++        }
+         scratch.split_on_bits(
+             text.as_bytes(),
+             |b, t, st, fk, _, s| {
+--- a/tk-encode/src/models/wordpiece/mod.rs
++++ b/tk-encode/src/models/wordpiece/mod.rs
+@@ -162,6 +162,7 @@
+         let checkpoint = output.len();
+ 
+         if let Some(max_chars) = self.max_input_chars_per_word
++            && sequence.len() > max_chars
+             && sequence.chars().count() > max_chars
+         {
+             let unk_id = self.unk_token.ok_or(Error::MissingUnkToken)?;
+@@ -179,16 +180,24 @@
+             };
+             let budget = self.max_token_len.saturating_sub(prefix.len());
+ 
+-            candidate.clear();
+-            candidate.extend(prefix.bytes().map(trie_byte));
+-            candidate.extend(sequence.bytes().skip(start).take(budget).map(trie_byte));
++            let remaining = &sequence.as_bytes()[start..];
++            let part = &remaining[..budget.min(remaining.len())];
++            // A first piece with no NUL already has the trie's byte representation.
++            let key = if start == 0 && !part.contains(&0) {
++                part
++            } else {
++                candidate.clear();
++                candidate.extend(prefix.bytes().map(trie_byte));
++                candidate.extend(part.iter().copied().map(trie_byte));
++                candidate.as_slice()
++            };
+ 
+             // Matches must extend past the continuing-subword prefix: the
+             // prefix alone (or a fragment of it) is not a valid subword here,
+             // even if it happens to be in the vocab.
+             let Some((token_id, match_len)) = self
+                 .vocab_trie
+-                .common_prefix_search(&candidate)
++                .common_prefix_search(key)
+                 .filter(|&(_, len)| len > prefix.len())
+                 .last()
+             else {
+@@ -276,6 +285,10 @@
+         } = scratch;
+ 
+         let placement = match word_cache.lookup(sequence.as_bytes()) {
++            Lookup::Hit([id]) => {
++                output.push(Token::from(*id));
++                return Ok(());
++            }
+             Lookup::Hit(ids) => {
+                 output.extend(ids.iter().copied().map(Token::from));
+                 return Ok(());
+--- a/tk-encode/src/utils/word_cache.rs
++++ b/tk-encode/src/utils/word_cache.rs
+@@ -117,7 +117,13 @@
+     // neither of those two features on has no caller.
+     #[allow(dead_code)]
+     pub fn lookup(&'a self, word: &[u8]) -> Lookup<'a> {
+-        self.lookup_placed(make_lookup_key(word, self.placement_mask))
++        let at = make_lookup_key(word, self.placement_mask);
++        // A one-token word in its home slot needs no window scan.
++        let slot = &self.cached_words[at.home];
++        if (slot.ids_len == 1) & (slot.key == at.key) & (self.quick_lookup[at.home] == at.tag) {
++            return Lookup::Hit(&slot.payload[..1]);
++        }
++        self.lookup_placed(at)
+     }
+ 
+     #[inline]

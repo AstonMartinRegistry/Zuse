@@ -1,0 +1,183 @@
+--- a/src/read.rs
++++ b/src/read.rs
+@@ -456,20 +456,28 @@
+         }
+     }
+ 
+-    fn skip_to_escape(&mut self, forbid_control_characters: bool) {
++    /// Advances `self.index` to the next `"`, `\` or (if
++    /// `forbid_control_characters`) control character.
++    ///
++    /// If `TRACK_ASCII`, returns true if every byte skipped over is ASCII
++    /// (without it, the result is meaningless). This lets the caller
++    /// skip UTF-8 validation of the skipped bytes. Returning false is always
++    /// allowed; it only costs a validation pass.
++    fn skip_to_escape<const TRACK_ASCII: bool>(&mut self, forbid_control_characters: bool) -> bool {
+         // Immediately bail-out on empty strings and consecutive escapes (e.g. \u041b\u0435)
+         if self.index == self.slice.len()
+             || is_escape(self.slice[self.index], forbid_control_characters)
+         {
+-            return;
++            return true;
+         }
++        let first = self.slice[self.index];
+         self.index += 1;
+ 
+         let rest = &self.slice[self.index..];
+ 
+         if !forbid_control_characters {
+             self.index += memchr::memchr2(b'"', b'\\', rest).unwrap_or(rest.len());
+-            return;
++            return false;
+         }
+ 
+         // We wish to find the first byte in range 0x00..=0x1F or " or \. Ideally, we'd use
+@@ -486,39 +494,58 @@
+ 
+         const STEP: usize = mem::size_of::<Chunk>();
+         const ONE_BYTES: Chunk = Chunk::MAX / 255; // 0x0101...01
++        const HIGH_BITS: Chunk = ONE_BYTES << 7; // 0x8080...80
+ 
++        // Bitwise OR of all bytes skipped so far; its high bits tell whether
++        // any of them is non-ASCII. This costs one OR per chunk.
++        let mut seen = if TRACK_ASCII { Chunk::from(first) } else { 0 };
+         for chunk in rest.chunks_exact(STEP) {
+             let chars = Chunk::from_le_bytes(chunk.try_into().unwrap());
+-            let contains_ctrl = chars.wrapping_sub(ONE_BYTES * 0x20) & !chars;
++            let contains_ctrl = chars.wrapping_sub(ONE_BYTES * 0x20);
+             let chars_quote = chars ^ (ONE_BYTES * Chunk::from(b'"'));
+-            let contains_quote = chars_quote.wrapping_sub(ONE_BYTES) & !chars_quote;
++            let contains_quote = chars_quote.wrapping_sub(ONE_BYTES);
+             let chars_backslash = chars ^ (ONE_BYTES * Chunk::from(b'\\'));
+-            let contains_backslash = chars_backslash.wrapping_sub(ONE_BYTES) & !chars_backslash;
+-            let masked = (contains_ctrl | contains_quote | contains_backslash) & (ONE_BYTES << 7);
++            let contains_backslash = chars_backslash.wrapping_sub(ONE_BYTES);
++            // ASCII XOR constants leave each high bit unchanged. All three
++            // tests can therefore share the same non-ASCII exclusion mask.
++            let masked = (contains_ctrl | contains_quote | contains_backslash) & !chars & HIGH_BITS;
+             if masked != 0 {
+                 // SAFETY: chunk is in-bounds for slice
+                 self.index = unsafe { chunk.as_ptr().offset_from(self.slice.as_ptr()) } as usize
+                     + masked.trailing_zeros() as usize / 8;
+-                return;
++                // Only the bytes before the escape character were skipped:
++                // keep the bits below the lowest set bit of `masked`.
++                let lowest = masked & masked.wrapping_neg();
++                if TRACK_ASCII {
++                    seen |= chars & (lowest - 1);
++                }
++                return seen & HIGH_BITS == 0;
++            }
++            if TRACK_ASCII {
++                seen |= chars;
+             }
+         }
+ 
+         self.index += rest.len() / STEP * STEP;
+-        self.skip_to_escape_slow();
++        let tail_is_ascii = self.skip_to_escape_slow();
++        seen & HIGH_BITS == 0 && tail_is_ascii
+     }
+ 
+     #[cold]
+     #[inline(never)]
+-    fn skip_to_escape_slow(&mut self) {
++    fn skip_to_escape_slow(&mut self) -> bool {
++        let mut is_ascii = true;
+         while self.index < self.slice.len() && !is_escape(self.slice[self.index], true) {
++            is_ascii &= self.slice[self.index].is_ascii();
+             self.index += 1;
+         }
++        is_ascii
+     }
+ 
+     /// The big optimization here over IoRead is that if the string contains no
+     /// backslash escape sequences, the returned &str is a slice of the raw JSON
+     /// data so we avoid copying into the scratch space.
+-    fn parse_str_bytes<'s, T, F>(
++    fn parse_str_bytes<'s, T, F, const TRACK_ASCII: bool>(
+         &'s mut self,
+         scratch: &'s mut Vec<u8>,
+         validate: bool,
+@@ -526,13 +553,14 @@
+     ) -> Result<Reference<'a, 's, T>>
+     where
+         T: ?Sized + 's,
+-        F: for<'f> FnOnce(&'s Self, &'f [u8]) -> Result<&'f T>,
++        F: for<'f> FnOnce(&'s Self, &'f [u8], bool) -> Result<&'f T>,
+     {
+         // Index of the first byte not yet copied into the scratch space.
+         let mut start = self.index;
+ 
+         loop {
+-            self.skip_to_escape(validate);
++            // Whether self.slice[start..self.index] is known to be ASCII.
++            let is_ascii = self.skip_to_escape::<TRACK_ASCII>(validate);
+             if self.index == self.slice.len() {
+                 return error(self, ErrorCode::EofWhileParsingString);
+             }
+@@ -543,11 +571,11 @@
+                         // copying.
+                         let borrowed = &self.slice[start..self.index];
+                         self.index += 1;
+-                        return result(self, borrowed).map(Reference::Borrowed);
++                        return result(self, borrowed, is_ascii).map(Reference::Borrowed);
+                     } else {
+                         scratch.extend_from_slice(&self.slice[start..self.index]);
+                         self.index += 1;
+-                        return result(self, scratch).map(Reference::Copied);
++                        return result(self, scratch, false).map(Reference::Copied);
+                     }
+                 }
+                 b'\\' => {
+@@ -612,19 +640,27 @@
+     }
+ 
+     fn parse_str<'s>(&'s mut self, scratch: &'s mut Vec<u8>) -> Result<Reference<'a, 's, str>> {
+-        self.parse_str_bytes(scratch, true, as_str)
++        self.parse_str_bytes::<_, _, true>(scratch, true, |read, bytes, is_ascii| {
++            if is_ascii {
++                // SAFETY: skip_to_escape checked that every byte is ASCII,
++                // and ASCII is valid UTF-8.
++                Ok(unsafe { str::from_utf8_unchecked(bytes) })
++            } else {
++                as_str(read, bytes)
++            }
++        })
+     }
+ 
+     fn parse_str_raw<'s>(
+         &'s mut self,
+         scratch: &'s mut Vec<u8>,
+     ) -> Result<Reference<'a, 's, [u8]>> {
+-        self.parse_str_bytes(scratch, false, |_, bytes| Ok(bytes))
++        self.parse_str_bytes::<_, _, false>(scratch, false, |_, bytes, _| Ok(bytes))
+     }
+ 
+     fn ignore_str(&mut self) -> Result<()> {
+         loop {
+-            self.skip_to_escape(true);
++            self.skip_to_escape::<false>(true);
+             if self.index == self.slice.len() {
+                 return error(self, ErrorCode::EofWhileParsingString);
+             }
+@@ -772,12 +808,13 @@
+     }
+ 
+     fn parse_str<'s>(&'s mut self, scratch: &'s mut Vec<u8>) -> Result<Reference<'a, 's, str>> {
+-        self.delegate.parse_str_bytes(scratch, true, |_, bytes| {
+-            // The deserialization input came in as &str with a UTF-8 guarantee,
+-            // and the \u-escapes are checked along the way, so don't need to
+-            // check here.
+-            Ok(unsafe { str::from_utf8_unchecked(bytes) })
+-        })
++        self.delegate
++            .parse_str_bytes::<_, _, false>(scratch, true, |_, bytes, _| {
++                // The deserialization input came in as &str with a UTF-8 guarantee,
++                // and the \u-escapes are checked along the way, so don't need to
++                // check here.
++                Ok(unsafe { str::from_utf8_unchecked(bytes) })
++            })
+     }
+ 
+     fn parse_str_raw<'s>(

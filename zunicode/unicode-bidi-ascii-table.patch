@@ -1,0 +1,44 @@
+diff --git a/src/char_data/mod.rs b/src/char_data/mod.rs
+index 543b0ed..ba9d7b6 100644
+--- a/src/char_data/mod.rs
++++ b/src/char_data/mod.rs
+@@ -32,16 +32,38 @@ pub struct HardcodedBidiData;
+ #[cfg(feature = "hardcoded-data")]
+ impl BidiDataSource for HardcodedBidiData {
+     fn bidi_class(&self, c: char) -> BidiClass {
+-        bsearch_range_value_table(c, bidi_class_table)
++        bidi_class(c)
+     }
+ }
+ 
+ /// Find the `BidiClass` of a single char.
+ #[cfg(feature = "hardcoded-data")]
+ pub fn bidi_class(c: char) -> BidiClass {
++    // Fast path: ASCII is looked up in a small table instead of a binary search.
++    if (c as u32) < 0x80 {
++        return ASCII_BIDI_CLASS[c as usize];
++    }
+     bsearch_range_value_table(c, bidi_class_table)
+ }
+ 
++/// The Bidi_Class of every ASCII code point, computed at compile time from
++/// `bidi_class_table` (code points not listed there are `L`).
++#[cfg(feature = "hardcoded-data")]
++const ASCII_BIDI_CLASS: [BidiClass; 0x80] = {
++    let mut out = [L; 0x80];
++    let mut i = 0;
++    while i < bidi_class_table.len() {
++        let (lo, hi, class) = bidi_class_table[i];
++        let mut c = lo as u32;
++        while c <= hi as u32 && c < 0x80 {
++            out[c as usize] = class;
++            c += 1;
++        }
++        i += 1;
++    }
++    out
++};
++
+ /// If this character is a bracket according to BidiBrackets.txt,
+ /// return the corresponding *normalized* *opening bracket* of the pair,
+ /// and whether or not it itself is an opening bracket.

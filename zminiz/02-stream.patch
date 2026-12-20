@@ -1,0 +1,66 @@
+--- a/miniz_oxide/src/deflate/core.rs
++++ b/miniz_oxide/src/deflate/core.rs
+@@ -390,12 +390,12 @@
+     /// This function may be changed to take different parameters in the future.
+     #[inline]
+     pub fn new(flags: u32) -> Self {
+-        Self::with_links(flags, LZ_NEXT_SIZE)
++        Self::with_links(flags, stream_links(flags, MZ_DEFAULT_WINDOW_BITS as u8))
+     }
+ 
+     // A one-shot stream cannot probe beyond its input. Fast and stored
+-    // encoders do not follow chains at all. Streaming callers may change
+-    // levels between writes, so they keep the full allocation.
++    // encoders do not follow chains at all. Streaming instances grow
++    // their tables when switching to a normal compression level.
+     pub(super) fn for_input(flags: u32, input_len: usize) -> Self {
+         let links = if flags & TDEFL_FORCE_ALL_RAW_BLOCKS != 0
+             || uses_fast(flags, MZ_DEFAULT_WINDOW_BITS as u8)
+@@ -453,7 +453,7 @@
+             lz: LZOxide::new(),
+             params: ParamsOxide::new(flags, window_bits),
+             huff: Box::default(),
+-            dict: DictOxide::new(flags),
++            dict: DictOxide::with_links(flags, stream_links(flags, window_bits)),
+         }
+     }
+ 
+@@ -554,6 +554,14 @@
+         {
+             return;
+         }
++        // Only grow after accepting the new settings. Preserve all existing
++        // hash entries, including when a fast stream changes mode.
++        if self.dict.b.next.is_empty() && stream_links(flags, self.params.window_bits_max) != 0 {
++            let mut hash = alloc::vec![0; LZ_DICT_SIZE].into_boxed_slice();
++            hash[..self.dict.b.hash.len()].copy_from_slice(&self.dict.b.hash);
++            self.dict.b.hash = hash;
++            self.dict.b.next = alloc::vec![0; LZ_NEXT_SIZE].into_boxed_slice();
++        }
+         self.params.update_flags(flags);
+         self.dict.update_flags(flags);
+     }
+@@ -1309,7 +1317,7 @@
+             max_probes: probes_from_flags(flags),
+             b: HashBuffers::with_links(
+                 links,
+-                if links == 0 && uses_fast(flags, MZ_DEFAULT_WINDOW_BITS as u8) {
++                if links == 0 && stream_links(flags, MZ_DEFAULT_WINDOW_BITS as u8) == 0 {
+                     LEVEL1_HASH_SIZE_MASK as usize + 1
+                 } else {
+                     LZ_DICT_SIZE
+@@ -2658,6 +2666,14 @@
+     (res.0, res.1)
+ }
+ 
++fn stream_links(flags: u32, window_bits: u8) -> usize {
++    if flags & TDEFL_FORCE_ALL_RAW_BLOCKS != 0 || uses_fast(flags, window_bits) {
++        0
++    } else {
++        LZ_NEXT_SIZE
++    }
++}
++
+ fn uses_fast(flags: u32, window_bits: u8) -> bool {
+     flags & MAX_PROBES_MASK == 1
+         && flags & TDEFL_GREEDY_PARSING_FLAG != 0

@@ -1,0 +1,209 @@
+--- a/miniz_oxide/src/deflate/buffer.rs
++++ b/miniz_oxide/src/deflate/buffer.rs
+@@ -13,6 +13,15 @@
+ pub const OUT_BUF_SIZE: usize = (LZ_CODE_BUF_SIZE * 13) / 10;
+ pub const LZ_DICT_FULL_SIZE: usize = LZ_DICT_SIZE + MAX_MATCH_LEN - 1 + 1;
+ 
++/// Number of entries in the hash chain links (`HashBuffers::next`).
++///
++/// The links are indexed by the low 16 bits of a position, which is exactly the
++/// value stored in a link, so following a chain needs no masking. Only the 32 KiB
++/// of entries for positions inside the window are ever read, so the part of the
++/// table that is touched (and has to stay in cache) is the same as with a
++/// `LZ_DICT_SIZE`-entry table.
++pub const LZ_NEXT_SIZE: usize = 1 << 16;
++
+ /// Size of hash values in the hash chains.
+ pub const LZ_HASH_BITS: i32 = 15;
+ /// How many bits to shift when updating the current hash value.
+@@ -28,8 +37,8 @@
+ #[derive(Clone)]
+ pub struct HashBuffers {
+     pub dict: Box<[u8; LZ_DICT_FULL_SIZE]>,
+-    pub next: Box<[u16; LZ_DICT_SIZE]>,
+-    pub hash: Box<[u16; LZ_DICT_SIZE]>,
++    pub next: Box<[u16]>,
++    pub hash: Box<[u16]>,
+ }
+ 
+ impl HashBuffers {
+@@ -43,13 +52,19 @@
+ 
+ impl Default for HashBuffers {
+     fn default() -> HashBuffers {
++        Self::with_links(LZ_NEXT_SIZE, LZ_DICT_SIZE)
++    }
++}
++
++impl HashBuffers {
++    pub fn with_links(links: usize, buckets: usize) -> Self {
+         HashBuffers {
+             dict: vec![0; LZ_DICT_FULL_SIZE]
+                 .into_boxed_slice()
+                 .try_into()
+                 .unwrap(),
+-            next: vec![0; LZ_DICT_SIZE].into_boxed_slice().try_into().unwrap(),
+-            hash: vec![0; LZ_DICT_SIZE].into_boxed_slice().try_into().unwrap(),
++            next: vec![0; links].into_boxed_slice(),
++            hash: vec![0; buckets].into_boxed_slice(),
+         }
+     }
+ }
+--- a/miniz_oxide/src/deflate/core.rs
++++ b/miniz_oxide/src/deflate/core.rs
+@@ -11,7 +11,7 @@
+ use super::CompressionLevel;
+ use crate::deflate::buffer::{
+     update_hash, HashBuffers, LocalBuf, LZ_CODE_BUF_MASK, LZ_CODE_BUF_SIZE, LZ_DICT_FULL_SIZE,
+-    LZ_HASH_BITS, LZ_HASH_SHIFT, LZ_HASH_SIZE, OUT_BUF_SIZE,
++    LZ_HASH_BITS, LZ_HASH_SHIFT, LZ_HASH_SIZE, LZ_NEXT_SIZE, OUT_BUF_SIZE,
+ };
+ use crate::deflate::stored::compress_stored;
+ use crate::deflate::zlib;
+@@ -390,11 +390,29 @@
+     /// This function may be changed to take different parameters in the future.
+     #[inline]
+     pub fn new(flags: u32) -> Self {
++        Self::with_links(flags, LZ_NEXT_SIZE)
++    }
++
++    // A one-shot stream cannot probe beyond its input. Fast and stored
++    // encoders do not follow chains at all. Streaming callers may change
++    // levels between writes, so they keep the full allocation.
++    pub(super) fn for_input(flags: u32, input_len: usize) -> Self {
++        let links = if flags & TDEFL_FORCE_ALL_RAW_BLOCKS != 0
++            || uses_fast(flags, MZ_DEFAULT_WINDOW_BITS as u8)
++        {
++            0
++        } else {
++            input_len.min(LZ_NEXT_SIZE)
++        };
++        Self::with_links(flags, links)
++    }
++
++    fn with_links(flags: u32, links: usize) -> Self {
+         CompressorOxide {
+             lz: LZOxide::new(),
+             params: ParamsOxide::new(flags, MZ_DEFAULT_WINDOW_BITS as u8),
+             huff: Box::default(),
+-            dict: DictOxide::new(flags),
++            dict: DictOxide::with_links(flags, links),
+         }
+     }
+ 
+@@ -1283,9 +1301,20 @@
+ 
+ impl DictOxide {
+     fn new(flags: u32) -> Self {
++        Self::with_links(flags, LZ_NEXT_SIZE)
++    }
++
++    fn with_links(flags: u32, links: usize) -> Self {
+         DictOxide {
+             max_probes: probes_from_flags(flags),
+-            b: HashBuffers::default(),
++            b: HashBuffers::with_links(
++                links,
++                if links == 0 && uses_fast(flags, MZ_DEFAULT_WINDOW_BITS as u8) {
++                    LEVEL1_HASH_SIZE_MASK as usize + 1
++                } else {
++                    LZ_DICT_SIZE
++                },
++            ),
+             code_buf_dict_pos: 0,
+             lookahead_size: 0,
+             lookahead_pos: 0,
+@@ -1360,7 +1389,10 @@
+         }
+ 
+         let pos = lookahead_pos & LZ_DICT_SIZE_MASK;
+-        let mut probe_pos = pos;
++        let mut probe_pos;
++        // Index of the current position in the hash chain links: the low 16 bits of the
++        // position, the same value a link stores, so a link can be followed without masking.
++        let mut probe_link = usize::from(lookahead_pos as u16);
+         // Number of probes into the hash chains.
+         let mut num_probes_left = if match_len < 32 {
+             self.max_probes[0]
+@@ -1384,7 +1416,7 @@
+                 }
+ 
+                 for _ in 0..3 {
+-                    let next_probe_pos = self.b.next[probe_pos] as usize;
++                    let next_probe_pos = self.b.next[probe_link] as usize;
+ 
+                     dist = (lookahead_pos - next_probe_pos) & 0xFFFF;
+                     // Optimization: The last condition should never be hit but helps the compiler by avoiding
+@@ -1410,6 +1442,7 @@
+                     // Mask the position value to get the position in the hash chain of the next
+                     // position to match against.
+                     probe_pos = next_probe_pos & LZ_DICT_SIZE_MASK;
++                    probe_link = next_probe_pos;
+ 
+                     if read_u16_le(&self.b.dict, probe_pos + match_len as usize - 1) == c01 {
+                         break 'found;
+@@ -2005,7 +2038,7 @@
+ 
+                 // Generate hash from the current byte,
+                 hash = update_hash(hash, c);
+-                dictb.next[ins_pos & LZ_DICT_SIZE_MASK] = dictb.hash[hash as usize];
++                dictb.next[usize::from(ins_pos as u16)] = dictb.hash[hash as usize];
+                 // and insert it into the hash chain.
+                 dictb.hash[hash as usize] = ins_pos as u16;
+                 dst_pos = (dst_pos + 1) & LZ_DICT_SIZE_MASK;
+@@ -2032,7 +2065,7 @@
+                             ^ u32::from(c)))
+                         & (LZ_HASH_SIZE as u32 - 1);
+ 
+-                    dictb.next[ins_pos & LZ_DICT_SIZE_MASK] = dictb.hash[hash as usize];
++                    dictb.next[usize::from(ins_pos as u16)] = dictb.hash[hash as usize];
+                     dictb.hash[hash as usize] = ins_pos as u16;
+                 }
+             }
+@@ -2625,6 +2658,13 @@
+     (res.0, res.1)
+ }
+ 
++fn uses_fast(flags: u32, window_bits: u8) -> bool {
++    flags & MAX_PROBES_MASK == 1
++        && flags & TDEFL_GREEDY_PARSING_FLAG != 0
++        && flags & (TDEFL_FILTER_MATCHES | TDEFL_FORCE_ALL_RAW_BLOCKS) == 0
++        && window_bits == MZ_DEFAULT_WINDOW_BITS as u8
++}
++
+ fn compress_inner(
+     d: &mut CompressorOxide,
+     callback: &mut CallbackOxide,
+@@ -2656,20 +2696,12 @@
+ 
+     d.params.flush_completed_by = TDEFLFlush::None;
+ 
+-    let one_probe = d.params.flags & MAX_PROBES_MASK == 1;
+-    let greedy = d.params.flags & TDEFL_GREEDY_PARSING_FLAG != 0;
+-    let filter_or_rle = d.params.flags & (TDEFL_FILTER_MATCHES | TDEFL_FORCE_ALL_RAW_BLOCKS) != 0;
+-
+     let raw = d.params.flags & TDEFL_FORCE_ALL_RAW_BLOCKS != 0;
+ 
+     let compress_success = if raw {
+         compress_stored(d, callback, flush)
+         // Don't use compress_fast with lower than def window_bits for now as it's not adapted to it.
+-    } else if one_probe
+-        && greedy
+-        && !filter_or_rle
+-        && d.params.window_bits_max == MZ_DEFAULT_WINDOW_BITS as u8
+-    {
++    } else if uses_fast(d.params.flags, d.params.window_bits_max) {
+         compress_fast(d, callback, flush)
+     } else {
+         compress_normal::<false>(d, callback, 0, flush)
+--- a/miniz_oxide/src/deflate/mod.rs
++++ b/miniz_oxide/src/deflate/mod.rs
+@@ -148,7 +148,7 @@
+ fn compress_to_vec_inner(mut input: &[u8], level: u8, window_bits: i32, strategy: i32) -> Vec<u8> {
+     // The comp flags function sets the zlib flag if the window_bits parameter is > 0.
+     let flags = create_comp_flags_from_zip_params(level.into(), window_bits, strategy);
+-    let mut compressor = CompressorOxide::new(flags);
++    let mut compressor = CompressorOxide::for_input(flags, input.len());
+     let mut output = vec![0; ::core::cmp::max(input.len() / 2, 2)];
+ 
+     let mut out_pos = 0;

@@ -1,0 +1,44 @@
+--- a/backends/candle/src/lib.rs
++++ b/backends/candle/src/lib.rs
+@@ -654,6 +654,41 @@
+     }
+ 
+     fn embed(&self, batch: Batch) -> Result<Embeddings, BackendError> {
++        // Padding is avoidable only for mixed lengths. Keep the normal batch
++        // path for uniform inputs and preserve the CPU request limit.
++        static UNPAD: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++        if matches!(self.device, Device::Cpu)
++            && batch.len() > 1
++            && *UNPAD.get_or_init(|| std::env::var("TEI_CPU_UNPAD").as_deref() == Ok("1"))
++            && self.model.is_padded()
++            && batch.input_ids.len() < batch.len() * batch.max_length as usize
++        {
++            let mut output = Embeddings::default();
++            for (i, bounds) in batch.cumulative_seq_lengths.windows(2).enumerate() {
++                let pooled = batch.pooled_indices.contains(&(i as u32));
++                let raw = batch.raw_indices.contains(&(i as u32));
++                if !pooled && !raw {
++                    continue;
++                }
++                let range = bounds[0] as usize..bounds[1] as usize;
++                let length = bounds[1] - bounds[0];
++                // This is a singleton, so embed takes the normal batch path.
++                let single = Batch {
++                    input_ids: batch.input_ids[range.clone()].to_vec(),
++                    token_type_ids: batch.token_type_ids[range.clone()].to_vec(),
++                    position_ids: batch.position_ids[range].to_vec(),
++                    cumulative_seq_lengths: vec![0, length],
++                    max_length: length,
++                    pooled_indices: if pooled { vec![0] } else { vec![] },
++                    raw_indices: if raw { vec![0] } else { vec![] },
++                };
++                if let Some(embedding) = self.embed(single)?.remove(&0) {
++                    output.insert(i, embedding);
++                }
++            }
++            return Ok(output);
++        }
++
+         let batch_size = batch.len();
+         let pooled_indices = batch.pooled_indices.clone();
+         let raw_indices = batch.raw_indices.clone();

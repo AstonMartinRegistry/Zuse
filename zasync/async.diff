@@ -1,0 +1,60 @@
+--- ../control/src/lib.rs	2026-12-20 20:42:48.288396981 +0000
++++ src/lib.rs	2026-12-20 20:52:23.779866785 +0000
+@@ -106,30 +106,51 @@
+     Json(logic::echo(input))
+ }
+ 
++// Detached latency experiment: no idle blocking on the Tokio driver.
++async fn cpu(f: impl FnOnce() -> Vec<u8> + Send + 'static) -> Vec<u8> {
++    use std::sync::{Arc, OnceLock};
++    static POOL: OnceLock<rayon::ThreadPool> = OnceLock::new();
++    static SLOTS: OnceLock<Arc<tokio::sync::Semaphore>> = OnceLock::new();
++    let pool = POOL.get_or_init(|| rayon::ThreadPoolBuilder::new().num_threads(1).build().unwrap());
++    let permit = SLOTS.get_or_init(|| Arc::new(tokio::sync::Semaphore::new(2)))
++        .clone().acquire_owned().await.unwrap();
++    let (tx, rx) = tokio::sync::oneshot::channel();
++    pool.spawn_fifo(move || {
++        let _slot = permit;
++        if tx.is_closed() {return;}
++        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f));
++        let _ = tx.send(outcome);
++    });
++    match rx.await.expect("worker stopped") {
++        Ok(bytes) => bytes,
++        Err(panic) => std::panic::resume_unwind(panic),
++    }
++}
++
+ async fn items(State(st): State<Shared>, Query(q): Query<logic::ItemsQuery>) -> Response {
+-    let body = if USE_ARENA {
++    let body = cpu(move || if USE_ARENA {
+         with_arena(|b| logic::items_arena(b, &st.dataset, &q))
+     } else {
+         logic::items_std(&st.dataset, &q)
+-    };
++    }).await;
+     bytes(JSON, body)
+ }
+ 
+ async fn report(State(st): State<Shared>, Query(q): Query<logic::ReportQuery>) -> Response {
+-    let body = if USE_ARENA {
++    let body = cpu(move || if USE_ARENA {
+         with_arena(|b| logic::report_arena(b, &st.dataset, &q))
+     } else {
+         logic::report_std(&st.dataset, &q)
+-    };
++    }).await;
+     bytes("text/html; charset=utf-8", body)
+ }
+ 
+ async fn compute(State(st): State<Shared>, Query(q): Query<logic::ComputeQuery>) -> Response {
+-    let body = if USE_ARENA {
++    let body = cpu(move || if USE_ARENA {
+         with_arena(|b| logic::compute_arena(b, &st.dataset, &q))
+     } else {
+         logic::compute_std(&st.dataset, &q)
+-    };
++    }).await;
+     bytes(JSON, body)
+ }
+ 
