@@ -32,8 +32,8 @@ writeFileSync("art/zuse.svg",hero);
 for(const [n,title] of ["BUILD","ALGORITHMS","CRATES","SYSTEMS"].entries()){
  const k=n+1;
  let s=open(1040,91,"Zuse · "+title);
- const inset=20;
- s+=label(inset,54,title,25,"#ddd",3);
- s+=dither(1040-inset-492,19,490,54,3,(x,y)=>x*.95+.15*Math.cos(9*x+3*y+k), "#d3d3d3");
+ const leftInset=34, rightInset=20;
+ s+=label(leftInset,54,title,25,"#ddd",3);
+ s+=dither(1040-rightInset-492,19,490,54,3,(x,y)=>x*.95+.15*Math.cos(9*x+3*y+k), "#d3d3d3");
  writeFileSync("art/"+title.toLowerCase()+".svg",s+"</svg>");
 }
