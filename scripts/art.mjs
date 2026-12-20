@@ -1,10 +1,8 @@
-// Vector type, registration marks and a 4x4 ordered dither. No fonts or images to fetch.
+// Vector type and a 4x4 ordered dither. No fonts or images to fetch.
 import {writeFileSync} from "node:fs";
 const mono="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 const open=(w,h,title)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img"><title>${title}</title><rect width="100%" height="100%" fill="#111213"/>`;
 const label=(x,y,t,size=13,color="#eee",spacing=1.8)=>`<text x="${x}" y="${y}" font-family="${mono}" fill="${color}" font-size="${size}" letter-spacing="${spacing}">${t}</text>`;
-const path=(d,c,w=1)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
-const cross=(x,y)=>path(`M${x-6} ${y}h12m-6 -6v12`,"#888");
 const bayer=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 function dither(x,y,w,h,pitch,shade,ink="#f5f6f5"){
  let d="";
@@ -34,9 +32,7 @@ writeFileSync("art/zuse.svg",hero);
 for(const [n,title] of ["BUILD","ALGORITHMS","CRATES","SYSTEMS"].entries()){
  const k=n+1;
  let s=open(1040,91,"Zuse · "+title);
- s+=cross(30,45);
  s+=label(68,54,title,25,"#ddd",3);
  s+=dither(505,19,490,54,3,(x,y)=>x*.95+.15*Math.cos(9*x+3*y+k), "#d3d3d3");
- s+=cross(1015,45);
  writeFileSync("art/"+title.toLowerCase()+".svg",s+"</svg>");
 }
