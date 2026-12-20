@@ -35,6 +35,21 @@ Use available profiling or a focused timing experiment. Rank the largest contrib
 
 Consult the [source index](docs/INDEX.md). Read the module's own assumptions. Use the standalone Rust library or translate a small, clearly relevant algorithm into the target code when permitted. Keep any dependency change explicit and reproducible for the project's users. Never leave a dependency on an agent's temporary directory. Test version-specific patches in disposable source copies. Require matching versions and feature flags, a clean patch check, upstream tests and a target workload win. Never replace the global allocator, compiler, cryptographic implementation or safety checks automatically.
 
+## Test algorithms and build settings together
+
+For every workload, check the Zuse catalog for applicable algorithms, crates and patches. The Cargo tuner changes build settings only. The agent must implement and test source changes separately.
+
+Build the following variants in isolated directories using the same inputs and correctness checks.
+
+| Variant | Source | Profile |
+| --- | --- | --- |
+| Control | Current implementation | Current release settings |
+| Tuning only | Current implementation | Compatible tuned settings |
+| Algorithm only | Selected Zuse change | Current release settings |
+| Combined | Same Zuse change | Same tuned settings |
+
+Try each relevant change individually before stacking compatible ones. Keep the allocator fixed unless explicitly testing it as a separate variable. Compare each variant directly to the control. Measure the final stack even when the individual changes win. Pick the fastest verified variant within the project's resource limits. Record skipped variants and why, including workloads with no matching algorithm. Keep the original if none qualifies.
+
 ## Prove and deliver
 
 - Compare equal release builds on the same machine. Warm up first, alternate execution order, run at least six pairs per input, then confirm independently on the reserved input. Use separate build targets. Exclude compilation from runtime. For server work compare the same request mix, status codes and response digests. Track tail latency.

@@ -15,7 +15,7 @@ Find the operation that takes the most time in your program. The examples illust
 ### Give your agent one instruction
 
 ```text
-Use https://github.com/AstonMartinRegistry/Zuse/blob/main/OPTIMIZE.md to optimize this Rust project. Compare with the current implementation. Keep only safe, verified changes with all identified edge cases covered. Report measured gains and unresolved risks.
+Use https://github.com/AstonMartinRegistry/Zuse/blob/main/OPTIMIZE.md to optimize this Rust project. Test relevant Zuse algorithms and crates separately and together with build tuning against the current implementation. Keep only safe, verified changes with all identified edge cases covered. Report measured gains and unresolved risks.
 ```
 
 Your agent needs read access to this private repository. It can use a local checkout of [OPTIMIZE.md](OPTIMIZE.md) instead.
@@ -71,7 +71,7 @@ assert_eq!(ids, [0, 2]); // Ties stay in input order.
 |:--|:--|:--|:--|
 | [**zalloc**](zalloc/) | **Hold · 1.078× measured** | mimalloc 0.1.52, nine workloads | A job runner creates many short-lived objects across threads. Keep mimalloc while fork safety remains unresolved. |
 | [**zray**](zray/) | **1.023–1.030×** | Morton encoding by shifts and masks in spread10 | A molecular viewer casts thousands of rays through the same atoms. A spatial index can pay off when many rays share one scene. |
-| [**zweb**](zweb/) | **2.04× combined, 1.80× page only** | Rust sort_unstable_by and sort_unstable in HTTP handlers | A sales dashboard displays the top ten orders and median sale value. Return just those results without sorting every order. |
+| [**zweb**](zweb/) | **2.04× all three handler changes, 1.80× page only** | Rust sort_unstable_by and sort_unstable in HTTP handlers | A sales dashboard displays the top ten orders and median sale value. Return just those results without sorting every order. |
 | [**zasync**](zasync/) | **15.37 → 1.04 ms p99** | Inline CPU work on one Tokio event loop, eight streams | A large report stalls a service’s health checks. Move the calculation to a bounded worker and monitor throughput. |
 | [**zpeep**](zpeep/) | **No verified gain** | Stock LLVM optimization pipeline | A compiler engineer checks whether a packet parser repeats a length comparison after two branches merge. |
 
