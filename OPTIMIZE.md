@@ -31,6 +31,12 @@ The tuner runs programs repeatedly. Use a safe read-only job that prints stable,
 
 Use available profiling or a focused timing experiment. Rank the largest contributors. Measure a single change at a time. Prefer doing less work before micro-optimizing the same loop. Examples include selecting the visible page before sorting it, combining rank queries, reusing a searcher or avoiding repeated allocation. Check stable ordering, empty inputs, duplicates, late outliers, Unicode and error paths.
 
+## Compare established options
+
+Check [existing options](docs/CHOICES.md) and current upstream implementations before adding code. Record the installed version, the strongest compatible alternative and the proposed Zuse change. Benchmark all three on the same inputs, including the application's current path. Skip duplicate builds when two paths are identical. Test established options even when no Zuse replacement is ready.
+
+Recommend the fastest safe choice within the project's limits, credit its source and explain how to adopt it. If an existing library wins, keep that recommendation visible. Report gains against the user's original implementation and separately compare Zuse with the strongest alternative. Never attribute an upstream win to Zuse. Treat held components as research only.
+
 ## Match a component
 
 Consult the [source index](docs/INDEX.md). Read the module's own assumptions. Use the standalone Rust library or translate a small, clearly relevant algorithm into the target code when permitted. Keep any dependency change explicit and reproducible for the project's users. Never leave a dependency on an agent's temporary directory. Test version-specific patches in disposable source copies. Require matching versions and feature flags, a clean patch check, upstream tests and a target workload win. Never replace the global allocator, compiler, cryptographic implementation or safety checks automatically.

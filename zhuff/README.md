@@ -6,6 +6,8 @@
 
 **No matched baseline** · Baseline — External decoder for the same bitstream required.
 
+[Compare established options and Zuse results](../docs/CHOICES.md#huffman-decoding)
+
 **Real-world example**
 
 A telemetry reader decodes blocks with a complete eight-bit Huffman codebook. Check format compatibility first.

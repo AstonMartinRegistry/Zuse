@@ -6,6 +6,8 @@
 
 **Hold · punctuation differs** · Baseline — Hugging Face tokenizers 0.23.2.
 
+[Compare established options and Zuse results](../docs/CHOICES.md#bert-tokenization)
+
 **Real-world example**
 
 A search engine tokenizes multilingual documents for BERT. Keep the released tokenizer when punctuation or highlight offsets matter.

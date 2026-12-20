@@ -28,10 +28,21 @@ ZUSE
 
 > **Private research preview.** These results describe experiments. A speedup alone does not qualify a component for release. Keep the existing implementation whenever safety, edge cases or behavior remain unresolved.
 
+### What to try first
+
+| Workload | Established option | Zuse alternative |
+|:--|:--|:--|
+| Frequent allocation of response buffers | [Test mimalloc against Rust System](docs/CHOICES.md#memory-allocation) | [zalloc](zalloc/) is on hold for safety and inconsistent gains. |
+| BERT tokenization | [Reuse a released Hugging Face tokenizer](docs/CHOICES.md#bert-tokenization) | [ztoken](ztoken/) still differs on punctuation. |
+| Small, fragmented reads | [Preallocate a BytesMut buffer](docs/CHOICES.md#fragmented-network-reads) | The existing crate delivered 2.91–3.15× vs an empty buffer in our fragment tests. |
+| Huffman decoding | [Check format compatibility and compare optimized decoders](docs/CHOICES.md#huffman-decoding) | [zhuff](zhuff/) trailed Zstandard HUF on real files. |
+
+[Compare measurements, trade-offs and setup steps](docs/CHOICES.md)
+
 ### Give your agent one instruction
 
 ```text
-Use https://github.com/AstonMartinRegistry/Zuse/blob/main/OPTIMIZE.md to optimize this Rust project. Test relevant build settings, algorithms, crate changes and systems optimizations separately and together against the current implementation. Keep only safe, verified changes with all identified edge cases covered. Report measured gains and unresolved risks.
+Use https://github.com/AstonMartinRegistry/Zuse/blob/main/OPTIMIZE.md to optimize this Rust project. Compare my current code, established libraries and relevant Zuse optimizations. Test changes separately and together with build tuning. Keep only safe, verified changes with all identified edge cases covered. Report measured gains and unresolved risks.
 ```
 
 Your agent needs read access to this private repository. It can use a local checkout of [OPTIMIZE.md](OPTIMIZE.md) instead.

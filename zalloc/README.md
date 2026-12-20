@@ -6,6 +6,8 @@
 
 **Hold · 1.078× measured** · Baseline — mimalloc 0.1.52, nine workloads.
 
+[Compare established options and Zuse results](../docs/CHOICES.md#memory-allocation)
+
 **Real-world example**
 
 A job runner creates many short-lived objects across threads. Keep mimalloc while fork safety remains unresolved.
