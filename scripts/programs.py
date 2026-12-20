@@ -1,7 +1,7 @@
-"""Recompute the Zuse build-profile headline from the archived measurements."""
+"""Recompute the Zuse per-program speedups from the archived measurements."""
 import json
 from pathlib import Path
-from statistics import geometric_mean, median
+from statistics import median
 
 samples = Path(__file__).resolve().parents[1] / 'zbuild' / 'samples'
 matrix = {}
@@ -20,7 +20,6 @@ def score(ns, mode, n=8):
 
 
 choices = {}
-holdout = []
 for name, phases in matrix.items():
     peak, choice = 1, 'base'
     for mode in ('single', 'thin', 'fat'):
@@ -28,7 +27,6 @@ for name, phases in matrix.items():
         if passed and speed > peak:
             peak, choice = speed, mode
     speed, passed = score(phases['main'], choice)
-    holdout.append(speed)
     if passed:
         choices[name] = choice
 
@@ -42,7 +40,3 @@ for line in (samples / 'retest.jsonl').read_text().splitlines():
 assert len(matrix) == 24 and fresh.keys() == choices.keys()
 for name in sorted(matrix):
     print(f"{name:20} {choices.get(name, 'base'):7} {fresh.get(name, 1):.5f}x")
-all_runs = [fresh.get(name, 1) for name in matrix]
-print('Before confirmation', geometric_mean(holdout))
-print('Fresh, all', geometric_mean(all_runs), 'median', median(all_runs))
-print('Fresh, changed', geometric_mean(fresh.values()), 'faster', sum(r > 1 for r in all_runs))

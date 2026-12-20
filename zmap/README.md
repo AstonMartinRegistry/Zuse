@@ -1,8 +1,12 @@
-![Z2](../art/z2.svg)
+![Algorithms](../art/algorithms.svg)
 
 # zmap · String aggregation
 
 **Standalone crate**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
+
+**1.15×** · Baseline — Direct String entry, eleven prepared inputs.
+
+Probe before allocating when the same keys recur often.
 
 Adapt between probing borrowed keys and the owned entry API. The crate supports owned strings, boxed strings and borrowed strings that cannot outlive the source.
 
