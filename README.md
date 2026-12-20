@@ -6,7 +6,11 @@
 
 </div>
 
-# Find the faster version of your Rust code.
+# +4.0% throughput across 24 Rust programs
+
+**Up to +22.5% on the parser.** Zuse selected new Cargo settings for 12 programs. All 12 ran faster in a fresh retest, averaging **+8.2%**. The other 12 kept their original builds. No Rust source edits.
+
+These are geometric means against default release builds on Linux x86-64. The median gain across all 24 was **1.1%**. [See the method and reproduce the numbers](zbuild/RESULTS.md).
 
 Zuse runs your workload against several builds, checks the result, and measures the winner again. When the bottleneck is a function, the library and patch collection give your agent targeted alternatives to test.
 
