@@ -25,8 +25,11 @@ for(let i=7;i>0;i--)hero+=`<path d="${glyph}" transform="translate(${i*10} ${i*4
 hero+=`<path d="${glyph}" fill="#232526" stroke="#eee" stroke-width="1.5"/><g clip-path="url(#face)">`;
 hero+=dither(0,0,297,297,3,(x,y)=>1.17-y*.8-.3*x+.15*Math.sin((x+y)*5));
 hero+='</g></g>';
-hero+=dither(520,326,594,54,3,(x,y)=>x*.95+.15*Math.cos(9*x+3*y+1),"#d3d3d3");
-hero+='</svg>';
+// Align the strip with the lowest rear stroke of the Z.
+const zBottom=64+.92*(294+7*4+1.25/2);
+hero+=`<g transform="translate(1114 ${zBottom-54}) scale(-1 1)">`;
+hero+=dither(0,0,594,54,3,(x,y)=>x*.95+.15*Math.cos(9*x+3*y+1),"#d3d3d3");
+hero+='</g></svg>';
 writeFileSync("art/zuse.svg",hero);
 for(const [n,title] of ["BUILD","ALGORITHMS","CRATES","SYSTEMS"].entries()){
  const k=n+1;
