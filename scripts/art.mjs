@@ -25,7 +25,6 @@ for(let i=7;i>0;i--)hero+=`<path d="${glyph}" transform="translate(${i*10} ${i*4
 hero+=`<path d="${glyph}" fill="#232526" stroke="#eee" stroke-width="1.5"/><g clip-path="url(#face)">`;
 hero+=dither(0,0,297,297,3,(x,y)=>1.17-y*.8-.3*x+.15*Math.sin((x+y)*5));
 hero+='</g></g>';
-hero+=path("M520 314H1113M520 392H1113","#454647",2);
 hero+=dither(520,326,594,54,3,(x,y)=>x*.95+.15*Math.cos(9*x+3*y+1),"#d3d3d3");
 hero+='</svg>';
 writeFileSync("art/zuse.svg",hero);
