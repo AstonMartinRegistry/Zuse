@@ -95,7 +95,7 @@ Improve memory use, I/O and request latency by changing how the application mana
 
 | Module | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|
-| [**zsystem**](docs/samples/record-reuse/) | [**1.317×** full allocation workload](docs/samples/record-reuse/alloc/) · **3.27–3.35×** numbered records | Stock Rust with fresh strings and owned map keys per lookup on Apple Silicon | Reuse field buffers and count recurring keys when formatting many short records. |
+| [**zsystem**](zsystem/) | [**1.317×** full allocation workload](docs/samples/record-reuse/alloc/) · **3.27–3.35×** numbered records | Stock Rust with fresh strings and owned map keys per lookup on Apple Silicon | Reuse field buffers and count recurring keys when formatting many short records. |
 | [**mimalloc**](mimalloc/) | **3.52×** on one warm file-serving workload | Rust System vs mimalloc 0.1.52 on Linux, 35.43 → 10.06 ms | Test mimalloc when large response buffers are allocated and freed frequently. Check peak memory as well as latency. |
 | [**bytes**](bytes/) | **2.91–3.15×** with 4 KiB preallocated | bytes 1.12.2, initially empty BytesMut buffer | Preallocate a BytesMut buffer when messages arrive in small fragments and the buffer repeatedly grows. |
 | [**zray**](zray/) | **1.023–1.030×** | Morton encoding by shifts and masks in spread10 | Try the lookup table when rebuilding a spatial index requires repeated Morton encoding. Include index construction in the timing. |

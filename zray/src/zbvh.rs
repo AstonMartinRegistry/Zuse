@@ -20,10 +20,6 @@ pub mod stats {
     #[inline(always)]
     pub fn add(i: usize, v: u64) { C[i].fetch_add(v, Relaxed); }
 }
-#[cfg(zstats)]
-macro_rules! zs { ($i:expr, $v:expr) => { stats::add($i, $v as u64) }; }
-#[cfg(not(zstats))]
-macro_rules! zs { ($i:expr, $v:expr) => {}; }
 pub fn stats_reset() {
     #[cfg(zstats)]
     for c in &stats::C { c.store(0, std::sync::atomic::Ordering::Relaxed); }
@@ -425,6 +421,10 @@ mod simd {
     use super::{Bvh, PAD_K};
     #[cfg(zstats)]
     use super::stats;
+    #[cfg(zstats)]
+    macro_rules! zs { ($i:expr, $v:expr) => { stats::add($i, $v as u64) }; }
+    #[cfg(not(zstats))]
+    macro_rules! zs { ($i:expr, $v:expr) => {}; }
     use crate::{reduce, Hit, Ray, GRAZE};
     use std::arch::x86_64::*;
     use std::mem::MaybeUninit;

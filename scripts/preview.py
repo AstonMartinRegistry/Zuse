@@ -19,10 +19,10 @@ results={}
 for line in (root/'README.md').read_text().splitlines():
  if line.startswith('| [**'):
   key,result,base,use=[v.strip() for v in line.strip('|').split('|')]
-  results.setdefault(key.split('**')[1], []).append((result.strip('*'),base,use))
+  results.setdefault(key.split('**')[1], []).append((re.sub(r'\[([^]]+)\]\([^)]+\)', r'\1', result).replace('**',''),base,use))
 assert len(results)==len(mods)
 cats=['Build','Algorithms','Crates','Systems']
-out+=title+'''<h1>Rust optimizations by workload</h1><p><a href="https://github.com/dkkgto/Zuse/blob/main/docs/ROUTING.md">Intelligent routing ↗</a> · 51 comparisons · 92 measured profiles. Calibrate on two local batches and keep the original path when inputs change.</p><p>Research preview. Choose a module based on the work that takes time in your application. Measurements apply to the named baselines. Keep the original whenever safety or edge cases remain unresolved.</p>
+out+=title+'''<h1>Rust optimizations by workload</h1><p><a href="https://github.com/dkkgto/Zuse/blob/main/docs/ROUTING.md">Intelligent routing ↗</a> · 51 comparisons · 92 measured profiles. Start with a <a href="https://github.com/dkkgto/Zuse/blob/main/docs/USAGE.md#run-the-demo">local demo</a> or scan your project before comparing release builds.</p><p>Research preview. Choose a module based on the work that takes time in your application. Measurements apply to the named baselines. Keep the original whenever safety or edge cases remain unresolved.</p>
 <div class="row"><span>One agent instruction</span><button id="copy">Copy ↗</button></div><div class="prompt" id="instruction">'''+q(instruction)+'''</div>
 '''
 out+='<nav id="modules">'+''.join(f'<a href="#{t.lower()}">{t}</a>' for t in cats)+'</nav>'

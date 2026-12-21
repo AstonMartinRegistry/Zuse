@@ -113,6 +113,14 @@
   ],
   [
     4,
+    "zsystem",
+    "Reusable buffers and key counts",
+    "Cargo feature",
+    "Enable zsystem to reuse byte or text storage and count repeated strings without allocating a key on each hit.",
+    "Measure peak memory and key cardinality. Check the [record formatter](../docs/samples/record-reuse/README.md) and [allocation workload](../docs/samples/record-reuse/alloc/README.md)."
+  ],
+  [
+    4,
     "mimalloc",
     "Response buffer allocation",
     "Third-party crate",
