@@ -1048,24 +1048,24 @@
       "verify": "Verify capacity limits and malformed blocks. Keep frame and dictionary handling separate."
     },
     {
-      "workload": "Compression · Canonical Huffman",
+      "workload": "Compression · Zstandard frames",
       "crates": [
-        "bitstream-io"
+        "zstd"
       ],
-      "try_first": "zhuff",
-      "evidence": "8.23–10.03× vs bitstream-io on six slices",
-      "check": "Require identical framing. Keep Zstandard HUF for Zstandard.",
-      "source": "https://github.com/dkkgto/Zuse/blob/main/zhuff/README.md",
+      "try_first": "zstd",
+      "evidence": "Zstandard HUF reached 1.12–1.26× the experimental decoder on six slices in separate formats",
+      "check": "Measure complete frames. Other Huffman formats require their own decoders.",
+      "source": "https://github.com/dkkgto/Zuse/blob/main/zstd/README.md",
       "bundle": null,
-      "area": "algorithms",
-      "method": "standalone",
+      "area": "crates",
+      "method": "dependency",
       "operation": "huffman",
       "signals": [
-        "bitstream_io",
-        "Huffman"
+        "zstd::",
+        "Zstandard"
       ],
-      "change": "Try zhuff only for compatible canonical codebooks. Keep the format-specific decoder for Zstandard.",
-      "verify": "Compare the same compressed bytes, output, bit consumption, truncated input and table setup cost."
+      "change": "Use the zstd crate for Zstandard frames. Preserve other formats and their compatible decoders.",
+      "verify": "Check round trips, dictionaries, truncated input, size limits, memory and full-frame throughput."
     },
     {
       "profiles": {

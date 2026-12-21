@@ -105,11 +105,11 @@
   ],
   [
     3,
-    "zhuff",
-    "Huffman decoder",
-    "Standalone crate",
-    "Match the encoded bytes, bit order, stream boundaries and codebook before comparing decoding times.",
-    "The control uses an adapter around the released bitstream-io 2.6.0 reader. Zstandard HUF still leads on the six files in its own format. Retain it for Zstandard frames."
+    "zstd",
+    "Zstandard compression",
+    "Third-party crate",
+    "Use the Rust zstd crate to read and write Zstandard frames.",
+    "The comparison measured only the Huffman decoding stage. Test full frames with representative data, including compression time, size and memory."
   ],
   [
     4,

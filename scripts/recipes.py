@@ -179,10 +179,10 @@ add("crates", "existing-api", "lz4", "lz4_flex:: decompress_into",
     "For raw blocks with known output limits reuse an output slice with lz4_flex::block::decompress_into and honor the returned length.",
     "Verify capacity limits and malformed blocks. Keep frame and dictionary handling separate.",
     "Compression · Warm raw LZ4 blocks")
-add("algorithms", "standalone", "huffman", "bitstream_io Huffman",
-    "Try zhuff only for compatible canonical codebooks. Keep the format-specific decoder for Zstandard.",
-    "Compare the same compressed bytes, output, bit consumption, truncated input and table setup cost.",
-    "Compression · Canonical Huffman")
+add("crates", "dependency", "huffman", "zstd:: Zstandard",
+    "Use the zstd crate for Zstandard frames. Preserve other formats and their compatible decoders.",
+    "Check round trips, dictionaries, truncated input, size limits, memory and full-frame throughput.",
+    "Compression · Zstandard frames")
 
 add("algorithms", "zuse-feature", "byte-sort", "sort_unstable .sort( radix_sort voracious_sort",
     "Compare append_sorted_bytes against a copied sorted row and the fastest compatible radix sorter. Reuse the destination.",

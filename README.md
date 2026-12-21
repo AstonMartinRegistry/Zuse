@@ -89,7 +89,7 @@ Choose a dependency, enable a Cargo feature or apply a version-specific patch. [
 | [**ztoken**](ztoken/) | **3.609× BERT, 2.892× MiniLM** | Hugging Face tokenizers 1.0.0, warm IDs, full stack | Try it when a loaded WordPiece model repeatedly produces token IDs. Keep the existing encoder if you need byte offsets. |
 | [**zminiz**](zminiz/) | **38.5% less memory** | miniz_oxide 7600725, level 1 after reset | Reduce memory use when many compression streams stay open at level 1 and rarely switch to higher levels. |
 | [**zembed**](zembed/) | **1.371× short prose, 1.483× paragraphs** | Hugging Face TEI 1.10.1, MiniLM CPU inference | Pack short CPU embedding requests when they vary in length and padding wastes computation. |
-| [**zhuff**](zhuff/) | **8.23–10.03× · six file slices** | bitstream-io 2.6.0, prebuilt tree, identical compressed streams | Decode compatible canonical Huffman streams with variable code lengths. Keep Zstandard HUF for Zstandard frames. |
+| [**zstd**](zstd/) | **1.12–1.26× · Huffman decoding only** | Zstandard 1.5.7 HUF vs our experimental decoder on six file slices, each using its own format | Use the zstd crate for Zstandard frames. Keep the matching decoder for other formats. |
 
 ![Systems](art/systems.svg)
 
