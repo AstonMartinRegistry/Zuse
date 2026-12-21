@@ -10,7 +10,7 @@
 
 Convert large batches of identifiers between naming conventions when case conversion dominates processing time.
 
-When scanning logs, reuse the same finder for each occurrence of a timeout marker. The measured speedup above applies only to the identifier conversion patch.
+Apply [heck-ascii-runs.patch](heck-ascii-runs.patch) to heck 0.5.0 for the identifier benchmark. The Cargo feature exposes separate search and formatting APIs.
 
 Build `zuse::find::Finder` once for repeated substring searches. Reuse `zuse::itoa::Buffer` for repeated formatting. These utilities validate text boundaries and formatted UTF-8.
 

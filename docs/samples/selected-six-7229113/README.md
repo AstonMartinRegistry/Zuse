@@ -21,6 +21,8 @@ The automatic build gained 2.51% against static Zuse and 1.34% against forced ro
 
 ## Component measurements
 
+This table preserves the results for candidate 7229113. For subsequent measurements see [BERT and MiniLM with 1.0.0 punctuation](../../../ztoken/#comparison-with-tokenizers-100) and [hashbrown and zio on Apple Silicon](../router/matched-f5a22f8/). Those component tests are separate from the six-application score.
+
 **RC** means fresh measurements using the checked-out candidate code or its patch. **Replay** means fresh timing of an existing external or research binary, without proof it was rebuilt from this commit. **Archive** means recomputation of historical data only. These distinctions apply to the individual rows, even where timings agree. No universal thresholds were assumed.
 
 | Optimization and comparison | Previous | Sweep | Evidence and limits |

@@ -75,4 +75,4 @@ Keep the standalone 0.23.2 patch separate from this three-patch experiment.
 
 </details>
 
-[Benchmark details](../docs/samples/selected-six-7229113/#component-measurements)
+[Current benchmark method](LANGUAGES.md#method) · [Earlier legacy punctuation run](../docs/samples/selected-six-7229113/#component-measurements)

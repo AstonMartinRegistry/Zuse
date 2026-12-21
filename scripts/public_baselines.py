@@ -14,7 +14,7 @@ def rows(file):
 
 
 def paired(data, base, trial, expected=24):
-    assert len(data) == expected and len({v["round"] for v in data}) == expected
+    assert len(data) == expected and len({(v.get("input"), v["round"]) for v in data}) == expected
     assert all(min(int(v[base]), int(v[trial])) > 0 for v in data)
     return median(int(v[base]) / int(v[trial]) for v in data)
 
@@ -39,8 +39,14 @@ for run in ["forward", "reverse"]:
 check("Warm raw LZ4 blocks", lz4, 8)
 
 repeated, unique, first_page = [], [], []
-for run in ["results", "repeat"]:
-    data = rows(f"maps/{run}.csv")
+read_until, bstr = [], []
+for index, run in enumerate(["results", "repeat"], 1):
+    data = rows(f"matched-f5a22f8/read{index}.csv")
+    inputs = {v["input"] for v in data}
+    assert len(inputs) == 5 and all(sum(v["input"] == name for v in data) == 24 for name in inputs)
+    read_until.append(paired(data, "std_ns", "zio_ns", 120))
+    bstr.append(paired(data, "bstr_ns", "zio_ns", 120))
+    data = rows(f"matched-f5a22f8/map{index}.csv")
     for n in ["128", "4096", "65536"]:
         case = [v for v in data if v["distinct"] == n]
         target = unique if n == "65536" else repeated
@@ -49,6 +55,10 @@ for run in ["results", "repeat"]:
     for kind in ["wide", "ties"]:
         case = [v for v in data if v["offset"] == "0" and v["keys"] == kind]
         first_page.append(paired(case, "prefix_ns", "itertools_ns"))
+check("Warm lines, 64 KiB buffer", read_until, 2)
+reader_row, = [s for s in catalog.splitlines() if "· Warm lines, 64 KiB buffer]" in s]
+for ratio in bstr:
+    assert f"{ratio:.2f}× vs bstr" in reader_row
 check("Repeated string keys", repeated, 4)
 check("Repeated string keys", unique, 2)
 check("First 50 of 50,000 u64 keys", first_page, 4)

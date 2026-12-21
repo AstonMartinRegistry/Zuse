@@ -35,6 +35,8 @@ The root Cargo crate installs the portable library and optional tuner. Patch fol
 | Crates | [zembed](../zembed/) | CPU embeddings | Patch |
 | Crates | [hashbrown](../hashbrown/) | Repeated string keys | Third-party crate |
 | Crates | [zstd](../zstd/) | Zstandard compression and decompression | Third-party crate |
+| Research | [zalloc](../zalloc/) | Experimental Linux allocator | Keep disabled by default due to fork risk |
+| Research | [zpeep](../zpeep/) | LLVM pass experiments | Disabled after a verification failure |
 | Research | [zhuff](../zhuff/) | Custom Huffman frames | Standalone experiment |
 | Systems | [mimalloc](../mimalloc/) | Response buffer allocation | Third-party crate |
 | Systems | [zsystem](../zsystem/) | Record buffers and recurring string keys | Cargo feature `zsystem` |
