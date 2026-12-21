@@ -18,9 +18,26 @@ For the full development stack, start with SBrandeis PR 2893 at 7ad599ee6582dd9b
 
 Apply 02-starter.patch and place default.bin in tk-encode/src/normalizers/. Regenerate with generate.rs against the same guarded dependency versions. Projected offsets matched on the sampled documents. The development API returns IDs only. The original fallback had 142 scalar classification differences. The third patch restores the older model’s punctuation rules when explicitly enabled.
 
+## Zuse gain over upstream
+
+The two Zuse patches together delivered **29.8–29.9% more throughput** than [SBrandeis’s PR 2893](https://github.com/huggingface/tokenizers/pull/2893) alone. Both sides include upstream bulk normalization. Zuse adds fast paths for word splitting and WordPiece lookup, plus a normalization table. These two runs used the same 36 files as the [released tokenizer comparison](#historical-bert-ids-only).
+
+**Real-world example**
+
+An indexer already using the upstream development code needs BERT IDs for multilingual text. The two Zuse patches won on 35 of 36 files in each run.
+
+| Input | Files | Forward | Reverse |
+|:--|--:|--:|--:|
+| Locale text | 20 | 1.211× | 1.211× |
+| Wikipedia text | 11 | 1.503× | 1.506× |
+| Books | 5 | 1.239× | 1.245× |
+| All files | 36 | **1.298×** | **1.299×** |
+
+Every token ID and row length matched the pinned PR. The slowest file reached 0.988× in the first run and the minimum was 0.997× in the repeat. We used the same ID-only timing procedure described below. [Paired samples](../docs/samples/bert-pr.csv) include separate development timings for this comparison. Run `python3 scripts/bert_ids.py` to recalculate both tables. Neither table includes the third punctuation patch or measures native offsets.
+
 ## Historical BERT IDs only
 
-**20.31–20.46×** the throughput of Hugging Face tokenizers 0.23.2 `encode_fast` for BERT-base-uncased on 36 files. This figure covers the full development stack, including upstream PR 2893 and the first two Zuse patches. It cannot isolate the contribution of Zuse alone.
+**20.31–20.46×** the throughput of Hugging Face tokenizers 0.23.2 `encode_fast` for BERT-base-uncased on 36 files. This figure covers the full development stack, including upstream PR 2893 and the first two Zuse patches. The [direct comparison](#zuse-gain-over-upstream) measures how much the two patches added.
 
 **Real-world example**
 

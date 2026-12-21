@@ -4,7 +4,7 @@
 
 **Patch**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**Tested together · mixed timings** · Baseline — syn 2.0.119 and proc-macro2 1.0.107.
+**Hold · inconsistent build gains** · Baseline — syn 2.0.119 and proc-macro2 1.0.107.
 
 **Real-world example**
 
@@ -25,6 +25,27 @@ Clean downstream rebuilds used prebuilt dependencies and reversed order on repea
 ```text
 ░░▒▒▓▓██    ZMACRO
 ```
+
+## Generated SDK stress test on Linux
+
+The patches passed the targeted correctness checks. **Keep stock dependencies.** The generated SDK builds showed no consistent advantage across sizes.
+
+We compared unmodified syn 2.0.119 and proc-macro2 1.0.107 with both patches together on Linux x86-64 using rustc 1.100.1. Each generated model derived serialization and deserialization via serde_derive 1.0.228. Every linked executable round-tripped all its models, rejected missing required fields and emitted matching JSON. The fixtures exercised Unicode, escaped names, raw identifiers, optional fields and lists.
+
+| Models | Compilation | Median stock time / patched time | Patch wins |
+|--:|:--|--:|--:|
+| 64 | metadata | 0.9988× | 3/8 |
+| 256 | metadata | 0.9967× | 3/8 |
+| 512 | metadata | 1.0133× | 6/8 |
+| 64 | linked | 0.9976× | 3/8 |
+| 256 | linked | 1.0115× | 5/8 |
+| 512 | linked | 1.0101× | 5/8 |
+
+[Paired wall times](../docs/samples/zmacro-sdk.csv) exclude the first warmup pair and alternate build order. Each rustc invocation ran on one pinned logical CPU with its sibling reserved, opt-level 0, debug info off and no incremental compilation. Dependencies were prebuilt. Metadata checks skip code generation and linking. Linked builds include both. We ran the executables outside the timer.
+
+An additional compiler-backed macro checked 16,384 generated combinations of token streams, identifier comparisons and string literal round trips. All outputs matched stock. The Linux diagnostic rerun covered all 48 fixtures, including the nine previously skipped cases with anyhow 1.0.105. There were 47 expected compilation failures and one expected success. In 43 cases diagnostic output matched byte for byte. Five differed only in generated filenames for long types. The files had identical contents and all five matched byte for byte when rustc printed expanded types.
+
+These checks leave other compilers, feature combinations and the complete upstream suites unverified. The patches target syn 2 only.
 
 ## Clean builds on Linux
 
