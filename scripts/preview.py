@@ -15,11 +15,14 @@ summary{grid-template-columns:22% 47% 1fr 20px;gap:8px}summary strong{overflow-w
 @media(max-width:730px){summary{grid-template-columns:1fr 20px;padding:14px 6px;gap:0}summary strong{font-size:17px}summary:after{grid-row:1;grid-column:2}.measure{grid-row:2;grid-column:1/3;padding-bottom:0}.content{padding-left:6px}}
 summary .measure .guidance{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;margin-right:4px;color:#eee}
 </style><main><header><div>▨　 ZUSE <span>　/　α.03</span></div><div class="links"><a href="#modules">MODULE_COUNT modules</a><a class="button" href="REPO">GitHub ↗</a></div></header>""".replace('REPO',url).replace('MODULE_COUNT',str(len(mods)))
+module_names={m[1] for m in mods}
 results={}
 for line in (root/'README.md').read_text().splitlines():
- if line.startswith('| [**'):
+ if line.startswith('| ['):
   key,origin,result,base,use=[v.strip() for v in line.strip('|').split('|')]
-  results.setdefault(key.split('**')[1], []).append((re.sub(r'\[([^]]+)\]\([^)]+\)', r'\1', result).replace('**',''),origin,base,use))
+  name=key.split('](')[0][1:]
+  if name not in module_names: continue
+  results.setdefault(name, []).append((re.sub(r'\[([^]]+)\]\([^)]+\)', r'\1', result).replace('**',''),origin,base,use))
 assert len(results)==len(mods)
 cats=['Build','Algorithms','Crates','Systems']
 out+=title+'''<h1>Rust optimizations by workload</h1><p>Automatic selection cut elapsed time by 33.1% across six Rust applications in a private benchmark. Measure your own workload before adopting a change.</p><p><a href="https://github.com/dkkgto/Zuse/blob/main/docs/USAGE.md">Quick start</a> · <a href="https://github.com/dkkgto/Zuse/blob/main/docs/ROUTER.md">Crate Map</a> · <a href="https://github.com/dkkgto/Zuse/tree/main/docs/samples/selected-six-7229113">Benchmarks</a></p>

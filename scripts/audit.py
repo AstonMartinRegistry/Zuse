@@ -32,7 +32,7 @@ assert (root/'README.md').read_text().count('| Module | Origin | Measured result
 for _,name,*_ in modules:
     assert name+'/README.md' in tracked
     assert f']({name}/)' in (root/'README.md').read_text()
-    rows=[line for line in (root/'README.md').read_text().splitlines() if line.startswith(f'| [**{name}**]')]
+    rows=[line for line in (root/'README.md').read_text().splitlines() if line.startswith(f'| [{name}]')]
     assert rows, name
     for row in rows:
         guidance=row.strip('|').split('|')[-1].strip()
