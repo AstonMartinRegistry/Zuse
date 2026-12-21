@@ -1050,11 +1050,12 @@
     {
       "workload": "Compression · Zstandard frames",
       "crates": [
-        "zstd"
+        "zstd",
+        "ruzstd"
       ],
       "try_first": "zstd",
-      "evidence": "Zstandard HUF reached 1.12–1.26× the experimental decoder on six slices in separate formats",
-      "check": "Measure complete frames. Other Huffman formats require their own decoders.",
+      "evidence": "3.46–3.50× vs ruzstd 0.9.1 on five small frames on Apple Silicon",
+      "check": "Check native dependency constraints, dictionaries and complete frame output.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zstd/README.md",
       "bundle": null,
       "area": "crates",
@@ -1064,7 +1065,7 @@
         "zstd::",
         "Zstandard"
       ],
-      "change": "Use the zstd crate for Zstandard frames. Preserve other formats and their compatible decoders.",
+      "change": "Compare zstd with ruzstd on identical Zstandard frames if native dependencies are acceptable. Preserve the existing wire format.",
       "verify": "Check round trips, dictionaries, truncated input, size limits, memory and full-frame throughput."
     },
     {

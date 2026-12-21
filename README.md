@@ -89,7 +89,7 @@ Choose a dependency, enable a Cargo feature or apply a version-specific patch. [
 | [**ztoken**](ztoken/) | **3.609× BERT, 2.892× MiniLM** | Hugging Face tokenizers 1.0.0, warm IDs, full stack | Try it when a loaded WordPiece model repeatedly produces token IDs. Keep the existing encoder if you need byte offsets. |
 | [**zminiz**](zminiz/) | **38.5% less memory** | miniz_oxide 7600725, level 1 after reset | Reduce memory use when many compression streams stay open at level 1 and rarely switch to higher levels. |
 | [**zembed**](zembed/) | **1.371× short prose, 1.483× paragraphs** | Hugging Face TEI 1.10.1, MiniLM CPU inference | Pack short CPU embedding requests when they vary in length and padding wastes computation. |
-| [**zstd**](zstd/) | **1.12–1.26× · Huffman decoding only** | Zstandard 1.5.7 HUF vs our experimental decoder on six file slices, each using its own format | Use the zstd crate for Zstandard frames. Keep the matching decoder for other formats. |
+| [**zstd**](zstd/) | **3.46–3.50× · full-frame decoding** | zstd 0.14.5 vs ruzstd 0.9.1 on five identical Zstandard frames, Apple Silicon | Test zstd when decoding many small Zstandard frames and native dependencies are acceptable. Keep ruzstd when pure Rust is required. |
 
 ![Systems](art/systems.svg)
 

@@ -180,7 +180,7 @@ add("crates", "existing-api", "lz4", "lz4_flex:: decompress_into",
     "Verify capacity limits and malformed blocks. Keep frame and dictionary handling separate.",
     "Compression · Warm raw LZ4 blocks")
 add("crates", "dependency", "huffman", "zstd:: Zstandard",
-    "Use the zstd crate for Zstandard frames. Preserve other formats and their compatible decoders.",
+    "Compare zstd with ruzstd on identical Zstandard frames if native dependencies are acceptable. Preserve the existing wire format.",
     "Check round trips, dictionaries, truncated input, size limits, memory and full-frame throughput.",
     "Compression · Zstandard frames")
 

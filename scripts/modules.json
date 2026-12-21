@@ -108,8 +108,8 @@
     "zstd",
     "Zstandard compression",
     "Third-party crate",
-    "Use the Rust zstd crate to read and write Zstandard frames.",
-    "The comparison measured only the Huffman decoding stage. Test full frames with representative data, including compression time, size and memory."
+    "The third-party zstd crate uses native Zstandard bindings. The baseline is the pure Rust ruzstd decoder.",
+    "Both decoded the same five complete frames. Compare decoder setup and output on your own workload before switching."
   ],
   [
     4,
