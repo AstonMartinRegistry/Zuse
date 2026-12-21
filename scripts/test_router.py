@@ -1,0 +1,64 @@
+"""Exercise the GitHub catalog and the local read-only matcher."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def run(*args):
+    return subprocess.check_output([sys.executable, "-B", ROOT / "scripts/router.py", *args])
+
+
+class RouterTest(unittest.TestCase):
+    def test_export(self):
+        self.assertEqual(run("--catalog"), (ROOT / "optimizations.json").read_bytes())
+        data = json.loads(run("--catalog"))
+        self.assertFalse(data["policy"]["auto_apply"])
+        rows = data["optimizations"]
+        self.assertEqual(rows, json.loads(run("--json")))
+        self.assertEqual({r["area"] for r in rows}, {"algorithms", "build", "crates", "systems"})
+        for row in rows:
+            for key in ("operation", "change", "verify", "source", "signals", "check", "evidence"):
+                self.assertTrue(row[key])
+            path = row["source"].split("/blob/main/")[1].split("#")[0]
+            self.assertTrue((ROOT / path).is_file(), path)
+
+    def test_project(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            (project / "Cargo.toml").write_text('[package]\nname="example"\nversion="0.1.0"\n')
+            (project / "src").mkdir()
+            code = project / "src/lib.rs"
+            code.write_text("""pub fn first(mut rows: Vec<u64>) -> Vec<u64> {
+    rows.sort_by_key(|v| *v);
+    rows.into_iter().take(10).collect()
+}
+""")
+            (project / "target").mkdir()
+            skipped = project / "target/private.rs"
+            skipped.write_text("serde_json::from_slice(hidden_data)")
+            if sys.platform != "win32":
+                (project / "src/link.rs").symlink_to(skipped)
+            before = code.read_bytes()
+            result = json.loads(run("--project", project, "--json"))
+            self.assertEqual(before, code.read_bytes())
+            self.assertFalse((project / "Cargo.lock").exists())
+            self.assertFalse(any(r["operation"] == "typed-json" for r in result))
+            self.assertTrue(any(r["area"] == "build" for r in result))
+            page = [r for r in result if r["operation"] == "pagination"]
+            self.assertTrue({"std", "dependency", "zuse"} <= {r["method"] for r in page})
+            self.assertTrue(any(h["line"] == 2 and h["file"] == "src/lib.rs"
+                                for row in page for h in row["locations"]))
+            (project / "Cargo.lock").write_text('[[package]]\nname="serde_json"\nversion="1.0.157"\n')
+            paths = json.loads(run("--project", project, "--query", "typed-json", "--json"))
+            self.assertEqual({r["method"] for r in paths}, {"keep", "zuse-feature"})
+            self.assertTrue(all(r["locked_versions"] == {"serde_json": ["1.0.157"]} for r in paths))
+            self.assertEqual(json.loads(run("--query", "no-such-workload", "--json")), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,5 +1,6 @@
 """Check relative documentation links, component index and source artifact list."""
 import json
+import sys
 import re
 import subprocess
 from pathlib import Path
@@ -27,4 +28,7 @@ for _,name,*_ in modules:
     for row in rows:
         guidance=row.strip('|').split('|')[-1].strip()
         assert guidance and f'**When to use it**\n\n{guidance}' in (root/name/'README.md').read_text(),name
+export = subprocess.check_output([sys.executable, '-B', 'scripts/router.py', '--catalog'], cwd=root)
+assert export == (root/'optimizations.json').read_bytes(), 'Regenerate optimizations.json with scripts/router.py --catalog'
+assert f"Browse all {len(json.loads(export)['optimizations'])} workload comparisons" in (root/'README.md').read_text()
 print(len(tracked),'tracked files,',len(modules),'components, local links and SVG markup OK')

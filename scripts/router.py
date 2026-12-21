@@ -7,6 +7,13 @@ import re
 import tomllib
 from urllib.parse import urljoin
 
+if __package__:
+    from .recipes import RECIPES
+    from .project_hints import project_hints
+else:
+    from recipes import RECIPES
+    from project_hints import project_hints
+
 BASE = "https://github.com/dkkgto/Zuse/blob/main/docs/"
 MAP = Path(__file__).resolve().parents[1] / "docs/ROUTER.md"
 
@@ -21,8 +28,22 @@ def routes():
         if page.endswith("/"):
             page += "README.md"
         source = urljoin(BASE, page) + sep + anchor
-        yield dict(workload=name, crates=crates.split(", "), try_first=first,
-                   evidence=result, check=caveat, source=source)
+        yield dict(workload=name, crates=[] if crates == "—" else crates.split(", "), try_first=first,
+                   evidence=result, check=caveat, source=source, **RECIPES[name])
+
+
+def catalog():
+    rows = list(routes())
+    if len(rows) != len(RECIPES) or {r["workload"] for r in rows} != RECIPES.keys():
+        raise ValueError("Each measured workload needs exactly one matching recipe")
+    return dict(schema_version=1, instructions="https://github.com/dkkgto/Zuse/blob/main/OPTIMIZE.md",
+                policy=dict(status="research", auto_apply=False,
+                            baseline="Measure the current implementation on the target project.",
+                            validation="Preserve behavior. Test each change alone and in combination.",
+                            default_min_pairs_per_input=6, default_min_throughput_gain_percent=3,
+                            default_min_win_fraction=0.75, independent_confirmation=True,
+                            fallback="Keep the original on mismatch, insufficient evidence or material regression."),
+                optimizations=rows)
 
 
 def render(rows):
@@ -67,18 +88,34 @@ input.oninput=filter;filter();
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--lock", type=Path)
+    inputs = parser.add_mutually_exclusive_group()
+    inputs.add_argument("--lock", type=Path)
+    inputs.add_argument("--project", type=Path, help="Read Cargo.lock and Rust source for clues only")
+    parser.add_argument("--area", choices=sorted({r["area"] for r in RECIPES.values()}))
+    parser.add_argument("--catalog", action="store_true", help="Export the complete GitHub JSON catalog")
     parser.add_argument("--query", default="")
     fmt = parser.add_mutually_exclusive_group()
     fmt.add_argument("--html", action="store_true")
     fmt.add_argument("--json", action="store_true")
     args = parser.parse_args()
+    if args.catalog:
+        if args.project or args.lock or args.area or args.query or args.json or args.html:
+            parser.error("--catalog exports the full catalog and cannot take filters or another format")
+        print(json.dumps(catalog(), ensure_ascii=False, indent=2))
+        return
+    pool = list(routes())
+    if args.project:
+        try:
+            pool = project_hints(args.project, pool)
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
     names = None
     if args.lock:
         with args.lock.open("rb") as stream:
             names = {pkg["name"] for pkg in tomllib.load(stream).get("package", [])}
-    rows = [r for r in routes()
-            if (names is None or names.intersection(r["crates"]))
+    rows = [r for r in pool
+            if (args.area is None or args.area == r["area"])
+            and (names is None or names.intersection(r["crates"]))
             and args.query.casefold() in " ".join(str(v) for k, v in r.items() if k != "source").casefold()]
     if args.html:
         render(rows)
@@ -88,7 +125,10 @@ def main():
         print("No comparisons matched. Try a workload search without --lock.")
     else:
         for r in rows:
-            print(f"{r['workload']} → test {r['try_first']}\n  {r['evidence']}\n  {r['check']}\n  {r['source']}")
+            if r.get("locations"):
+                hit = r["locations"][0]
+                print(f"{hit['file']}:{hit['line']} ({hit['signal']})")
+            print(f"{r['workload']} → test {r['try_first']}\n  {r['evidence']}\n  {r['change']}\n  {r['check']}\n  {r['verify']}\n  {r['source']}")
 
 
 if __name__ == "__main__":

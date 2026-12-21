@@ -2,7 +2,7 @@ from pathlib import Path
 import html,json,re
 root=Path(__file__).resolve().parents[1]
 q=html.escape
-url='https://github.com/AstonMartinRegistry/Zuse'
+url='https://github.com/dkkgto/Zuse'
 title=(root/'art/zuse.svg').read_text()
 mods=json.loads((root/'scripts/modules.json').read_text())
 instruction=(root/'README.md').read_text().split('```text\n')[1].split('\n```')[0]

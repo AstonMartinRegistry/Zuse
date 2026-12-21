@@ -4,6 +4,10 @@ Start with the operation you measured. Each row suggests the first comparison to
 
 | Workload | Crates to match | Try first | Evidence | Check before switching |
 |:--|:--|:--|:--|:--|
+| [Build · Release profile for parsing](../zbuild/) | — | ThinLTO trial | 1.225× vs Cargo release defaults on nom_parse | Measure clean build time and binary size. Keep portable CPU settings. |
+| [Memory · Reuse response buffers](CHOICES.md#memory-allocation) | — | Reuse existing buffers | 3.12× with Rust System vs fresh allocation in the response buffer study | Bound retained capacity and check peak memory during bursts. |
+| [Memory · Level 1 DEFLATE streams](../zminiz/) | miniz_oxide | zminiz experimental patch | 38.5% less resident memory per stream after reset vs miniz_oxide 7600725 | Memory metric only. Check level changes and reset behavior. |
+| [Spatial · Morton encoding](../zray/) | — | zray lookup table | 1.023–1.030× vs shifts and masks in spread10 | Include index construction and compare a direct scan for few rays. |
 | [I/O · Warm lines, 64 KiB buffer](samples/router/#byte-lines) | bstr, linereader, zuse-byte-lines | zio | Preliminary 1.065× vs bstr, 1.421× vs linereader and 1.992× vs read_until | All lines fit. Excludes disk and network. |
 | [I/O · Registry lines, 128-byte buffer](COVERAGE.md) | bstr, zuse-byte-lines | zio | 1.12 ms vs bstr 1.51 ms | Test long lines and interrupted reads. |
 | [I/O · Registry lines, 7-byte buffer](COVERAGE.md) | bstr, zuse-byte-lines | bstr | 6.59 ms vs zio 8.36 ms | Verify line limits and recovery after a stall. |
@@ -50,15 +54,23 @@ The [Base64](samples/router/base64/), [short-field](samples/router/valid/), [dec
 
 ## Search locally
 
+Agents with GitHub access can read the [JSON catalog](../optimizations.json) without installing anything. It includes implementation steps and correctness checks for every row above. Group by `operation` to compare alternatives. A dash means the recipe has no dependency name filter.
+
 From a Zuse checkout with Python 3.11 or later, run any of these commands. The script reads local files only. A lockfile includes optional and transitive packages and misses opportunities in standard library code. Search by workload too.
 
 ```sh
+python3 scripts/router.py --project /path/to/project --json
+python3 scripts/router.py --area algorithms --query pagination --json
 python3 scripts/router.py --lock /path/to/Cargo.lock
 python3 scripts/router.py --query json --json
 python3 scripts/router.py --html > crate-map.html
 ```
 
+The project scan returns candidate locations and versions from the root lockfile when present. It reads Rust files locally and skips symlinks, hidden paths, target, vendor and node_modules. It looks for literal text. Strings and comments can cause false positives, and aliases, generated code and wrappers can hide relevant operations. It cannot determine which code runs or costs time. Confirm each hint with a profile.
+
 ## How agents extend the map
+
+When changing a comparison, update this table and the matching entry in [recipes.py](../scripts/recipes.py). Regenerate the root catalog with `python3 scripts/router.py --catalog > optimizations.json` and run `python3 scripts/audit.py` from the checkout.
 
 1. Profile the application. Scout alternatives in the [registry](https://crates.io/) and check current upstream implementations. Prioritize costly operations and compatible alternatives that could change the decision.
 2. Compare the deployed code, idiomatic Rust, optimized released crates and relevant Zuse variants. Match output, ownership, validation, resource limits, CPU features and setup costs. Reject mismatches before timing.

@@ -6,15 +6,15 @@
 
 </div>
 
-Zuse is a Rust performance toolkit. The [agent instruction](OPTIMIZE.md) guides your coding agent through four areas and tests which changes work best together on your workload.
+Zuse helps a coding agent find and test faster ways to run your Rust code. The [optimization catalog](optimizations.json) covers standard Rust, build settings, third-party crates and Zuse implementations. Your project's benchmarks decide which changes to keep.
 
 ### Give your agent one instruction
 
 ```text
-Use https://github.com/AstonMartinRegistry/Zuse/blob/main/OPTIMIZE.md to optimize this Rust project. Benchmark the current code and dependency versions first. Test relevant Zuse changes, library upgrades and build settings separately, then together. Keep only safe, repeatable wins that preserve behavior. Report measurements and remaining risks.
+Follow https://github.com/dkkgto/Zuse/blob/main/OPTIMIZE.md to profile this Rust project, implement relevant optimizations, and keep only safe, repeatable gains. Report before-and-after measurements and remaining risks.
 ```
 
-Any coding agent with repository access can read [OPTIMIZE.md](OPTIMIZE.md) directly. With a local Zuse checkout, substitute the path to that file for the URL. The Cargo tuner is optional.
+The agent can read the [instructions](OPTIMIZE.md) and [raw JSON catalog](https://raw.githubusercontent.com/dkkgto/Zuse/main/optimizations.json) directly from GitHub. No installation is required. For example, if a handler sorts every order to return ten, the agent can compare partial selection, a released crate and Zuse on the same requests, checking that ties stay in order.
 
 ### Where Zuse looks for gains
 
@@ -52,7 +52,7 @@ With [position-independent executables](docs/COMBINED.md#position-independent-ex
 
 ### Crate Map
 
-[Browse all 41 workload comparisons](docs/ROUTER.md) or [search by Cargo.lock](docs/ROUTER.md#search-locally). Start with the row closest to your workload. The fastest option can change with buffer size, ownership or key distribution.
+[Browse all 45 workload comparisons](docs/ROUTER.md) or [search by code or Cargo.lock](docs/ROUTER.md#search-locally). Start with the row closest to your workload. The fastest option can change with buffer size, ownership or key distribution.
 
 | Category | Try first | Measured result |
 |:--|:--|:--|
