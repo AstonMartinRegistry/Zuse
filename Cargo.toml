@@ -5,16 +5,39 @@ edition = "2021"
 rust-version = "1.88"
 publish = false
 description = "Research preview of Zuse Rust performance utilities"
-include = ["/src/**", "/tests/**", "/profiles/**", "/README.md", "/docs/USAGE.md", "/OPTIMIZE.md", "/art/*.svg", "/Cargo.toml"]
+include = [
+    "/src/**",
+    "/zjson/pointer.rs",
+    "/zjson/check_pointer.rs",
+    "/zjson/bench.rs",
+    "/tests/**",
+    "/profiles/**",
+    "/README.md",
+    "/docs/USAGE.md",
+    "/OPTIMIZE.md",
+    "/art/*.svg",
+    "/Cargo.toml",
+]
 
 [dependencies]
 memchr = "2.7"
 serde_json = { version = "1", optional = true }
 
 [features]
+zjson = ["dep:serde_json"]
 tuner = ["dep:serde_json"]
 
 [[bin]]
 name = "cargo-zuse"
 path = "src/bin/cargo-zuse.rs"
 required-features = ["tuner"]
+
+[[test]]
+name = "check_pointer"
+path = "zjson/check_pointer.rs"
+required-features = ["zjson"]
+
+[[example]]
+name = "zjson"
+path = "zjson/bench.rs"
+required-features = ["zjson"]

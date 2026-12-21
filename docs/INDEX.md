@@ -11,7 +11,7 @@ The root Cargo crate installs the portable library and optional tuner. Patch fol
 | Algorithms | [zmap](../zmap/) | String aggregation | Standalone crate |
 | Algorithms | [zio](../zio/) | Resumable byte lines | Standalone crate |
 | Crates | [zpeg](../zpeg/) | Parsing expression grammars | Patch |
-| Crates | [zjson](../zjson/) | String scanning | Patch |
+| Crates | [zjson](../zjson/) | Dynamic JSON Pointer reads and edits, string scanning | Optional library feature and separate parser patch |
 | Crates | [zglob](../zglob/) | Glob matching | Patch |
 | Crates | [zunicode](../zunicode/) | Unicode normalization | Patch |
 | Crates | [ztoken](../ztoken/) | BERT WordPiece | Patch |

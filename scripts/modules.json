@@ -58,10 +58,10 @@
   [
     3,
     "zjson",
-    "String scanning",
-    "Patch",
-    "The serde_json 1.0.157 patch shares a mask across quote, backslash and control-character searches. ASCII-only spans can skip redundant UTF-8 validation.",
-    "Apply strings.patch on the matching stock source. Check borrowed and owned strings, escape boundaries, arbitrary invalid bytes and exact offsets. Typed GitHub issues reached 1.176× stock in a fresh process. Numeric data was flat to slower."
+    "Dynamic JSON fields",
+    "Optional feature and patch",
+    "Enable the zjson feature for dynamic JSON Pointer reads and edits on serde_json values. The feature leaves the parser unchanged.",
+    "Use zuse::zjson::resolve and resolve_mut. For recurring paths, benchmark a prepared plan. The separate strings.patch targets serde_json 1.0.157 and can regress on numeric inputs."
   ],
   [
     3,

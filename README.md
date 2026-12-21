@@ -42,12 +42,12 @@ With [position-independent executables](docs/COMBINED.md#position-independent-ex
 
 ### New experiments
 
-Both prototypes are separate from the default Cargo library. The linked studies include slower cases and alternatives.
+The JSON lookup helper is available with the optional [`zjson` feature](docs/USAGE.md#optional-json-lookups). The parser patch and CSV writer remain separate experiments.
 
 | Operation | Measured speedup | When it helps |
 |:--|:--|:--|
 | [CSV output](ztext/#two-integer-columns) | **1.29–1.35×** owned text vs itoap or lexical-write-integer. **1.005–1.075×** with reuse on separate traces | Export 12,288 pairs of unsigned 32-bit request IDs and latencies. Keep a simpler writer for small batches. |
-| [Dynamic JSON fields](zjson/#reading-or-changing-many-fields-at-once) | **1.83–1.84×** vs serde_json 1.0.157 with standard field lookup | Parse an owned document and visit 521–4,096 paths. This combines a parser patch and a lookup helper. For borrowed reads, simd-json won. |
+| [Dynamic JSON fields](zjson/#packaged-benchmark) | **1.50–1.53×** with the feature, **1.72–1.75×** with the parser patch too, vs serde_json 1.0.157 | Parse an owned document and visit 521–4,096 paths. For a single field the helper was near even. |
 
 ### What to try first
 
@@ -104,7 +104,7 @@ assert_eq!(ids, [0, 2]); // Ties stay in input order.
 | Module | Measured result | Baseline | Real-world example |
 |:--|:--|:--|:--|
 | [**zpeg**](zpeg/) | **1.44–1.45× JSON, 1.27–1.28× TOML** | pest 2.9.7, default diagnostics | A configuration checker parses hundreds of valid TOML files. Build detailed error messages only when needed. |
-| [**zjson**](zjson/) | **1.176×** | serde_json 1.0.157, typed GitHub issues | An issue tracker imports JSON containing long titles, comments and labels. Numeric feeds can be slower. |
+| [**zjson**](zjson/) | **1.50–1.53×** with the optional feature | serde_json 1.0.157 with pointer or pointer_mut, nine documents | An analytics service reads or updates hundreds of fields chosen by a customer. Prepare the paths once if they recur. |
 | [**zglob**](zglob/) | **4.34×** | glob 0.3.4, mixed patterns on real paths | A backup tool filters a manifest of file paths against exclusion patterns before uploading files. |
 | [**zunicode**](zunicode/) | **2.25× NFC, 2.31× NFKC** | unicode-normalization 0.1.26, 31 text inputs | A catalog search matches full-width product codes to ordinary Latin letters and digits using NFKC. |
 | [**ztoken**](ztoken/) | **2.13–2.26× · selective highlighting** | Faster of tokenizers 0.23.2 encode and encode_fast plus replay | A search indexer collects BERT token IDs for every document and highlights only matching rows. Use the released encoder when most rows need offsets. |

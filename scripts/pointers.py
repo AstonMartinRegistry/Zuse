@@ -56,6 +56,38 @@ def prepared_paths(order):
             print(order, count, batch, *(round(v, 4) for v in ratios))
 
 
+def packaged(profile, order):
+    rows = {}
+    for parser in ("stock", "patch"):
+        path = ROOT / f"{profile}-{order}-{parser}.txt"
+        for line in path.read_text().splitlines():
+            name, op, n, trial, reps, standard, helper = line.split()
+            assert op in ("read", "edit") and min(int(reps), int(n), int(standard), int(helper)) > 0
+            group = rows.setdefault((name, op, int(n), int(reps)), {})
+            arm = group.setdefault(parser, {})
+            assert int(trial) not in arm
+            arm[int(trial)] = (int(standard), int(helper))
+    assert len(rows) == 36
+    for op in ("read", "edit"):
+        for many in (False, True):
+            samples = {}
+            for (name, mode, count, reps), group in rows.items():
+                if op != mode or (count > 1) != many:
+                    continue
+                assert name not in samples and set(group) == {"stock", "patch"}
+                assert all(set(v) == set(range(1, 9)) for v in group.values())
+                samples[name] = [median(v[i] for v in group[k].values()) / reps
+                                 for k in ("stock", "patch") for i in (0, 1)]
+            assert len(samples) == 9
+            ratios = [geometric_mean(a[0] / a[i] for a in samples.values()) for i in (1, 2, 3)]
+            ms = [sum(col) / 1e6 for col in zip(*samples.values())]
+            print(profile, order, op, "many" if many else "one",
+                  *(round(v, 4) for v in ratios + ms))
+            if many:
+                for name, (a, b, c, d) in sorted(samples.items()):
+                    print(name, *(round(v, 4) for v in (a / b, a / c, a / d)))
+
+
 if __name__ == "__main__":
     print("operation run paths helper parser combined combined_over_helper")
     for operation in ["read", "edit"]:
@@ -64,3 +96,7 @@ if __name__ == "__main__":
     print("order paths documents helper_vs_stock helper_vs_setup helper_vs_warm")
     for order in ("forward", "reverse"):
         prepared_paths(order)
+    print("profile order operation paths helper parser combined stock_ms helper_ms parser_ms combined_ms")
+    for profile in ("matched", "unit"):
+        for order in ("forward", "reverse"):
+            packaged(profile, order)

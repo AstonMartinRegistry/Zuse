@@ -54,6 +54,39 @@ assert_eq!(rows[1], (3, "a"));
 
 Use `cargo test --locked --release` here. To try whole-program optimization in a consumer, pass `--config /path/to/package/profiles/lto.toml` to Cargo before `build --release`. Measure build time, memory and runtime for your application. The profile leaves CPU targeting alone.
 
+## Optional JSON lookups
+
+Enable `zjson` when your application already parses JSON into a `serde_json::Value` and reads or edits many paths that change per request. This feature works independently of the Cargo tuner.
+
+```toml
+[dependencies]
+zuse = { path = "../Zuse", features = ["zjson"] }
+serde_json = "1"
+```
+
+```rust
+use serde_json::json;
+use zuse::zjson::{resolve, resolve_mut};
+
+let mut order = json!({"items": [{"price": 42}]});
+let path = "/items/0/price";
+assert_eq!(resolve(&order, path), Some(&json!(42)));
+if let Some(price) = resolve_mut(&mut order, path) {
+    *price = json!(39);
+}
+assert_eq!(order["items"][0]["price"], 39);
+```
+
+Both functions borrow the document. Missing paths return `None`. An empty path selects the root. In a key, encode a slash as `~1` and a tilde as `~0`. The helper follows serde_json 1.0.157 lookup semantics for malformed escapes. Validate strict syntax separately. For a few stable paths, compare direct access or preparing the paths once.
+
+The feature keeps the installed parser unchanged. The independent string-scanning patch is an experiment in the repository. The package includes an example that compares standard lookup with the helper on your own inputs. From this checkout, provide a JSON document and a second file containing an array of pointer strings such as `["/items/0/price"]`.
+
+```sh
+cargo run --release --locked --features zjson --example zjson -- order.json paths.json 10
+```
+
+The example reads both files and edits only in memory. Each line gives operation, path count, round, repetitions, standard elapsed ns and helper elapsed ns. It includes parsing and dropping the document.
+
 ## Choosing an API
 
 - For many ranks on the same input, call `stats::nth_many_u32` once. Ranks are zero-based and may repeat. Invalid ranks panic. Bounded selection uses one usize per bucket up to 2²⁰ bins. Larger bounds use the general algorithm after validation.

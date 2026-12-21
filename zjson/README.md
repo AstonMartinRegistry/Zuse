@@ -1,28 +1,89 @@
 ![Crates](../art/crates.svg)
 
-# zjson · String scanning
+# zjson · Dynamic JSON fields
 
-**Patch**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
+**Optional Cargo feature**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**1.176×** · Baseline — serde_json 1.0.157, typed GitHub issues.
+**1.50–1.53×** for batches of dynamic reads or edits, including parsing, against serde_json 1.0.157 on nine documents.
 
 **Real-world example**
 
-An issue tracker imports JSON containing long titles, comments and labels. Numeric feeds can be slower.
+An analytics service reads or updates hundreds of fields chosen by a customer. Prepare the paths once if they recur.
 
-Use for string-heavy JSON. Numeric inputs can slow down.
+## Enable the feature
 
-The serde_json 1.0.157 patch shares a mask across quote, backslash and control-character searches. ASCII-only spans can skip redundant UTF-8 validation.
+Add the feature to your existing Zuse dependency or use a sibling checkout.
 
-Apply strings.patch on the matching stock source. Check borrowed and owned strings, escape boundaries, arbitrary invalid bytes and exact offsets. Typed GitHub issues reached 1.176× stock in a fresh process. Numeric data was flat to slower.
-
-```text
-░░▒▒▓▓██    ZJSON
+```toml
+[dependencies]
+zuse = { path = "../Zuse", features = ["zjson"] }
+serde_json = "1"
 ```
 
-### Reading or changing many fields at once
+```rust
+use serde_json::json;
+use zuse::zjson::{resolve, resolve_mut};
 
-An analytics service reads hundreds of nested values from each API response. For dynamic JSON Pointer paths, [pointer.rs](pointer.rs) borrows ordinary keys and decodes escaped keys only when necessary. It works with stock serde_json 1.0.157 and adds no dependency. Copy it as an isolated module and compare `pointer::resolve(&value, path)` or `pointer::resolve_mut(&mut value, path)` to the matching stock method. It follows that library’s handling of invalid tilde escapes. Use a separate validator if strict syntax is required.
+let mut data = json!({"orders": [{"total/usd": 75}]});
+let path = "/orders/0/total~1usd";
+assert_eq!(resolve(&data, path), Some(&json!(75)));
+*resolve_mut(&mut data, path).unwrap() = json!(80);
+assert_eq!(data["orders"][0]["total/usd"], 80);
+```
+
+The feature uses your installed serde_json parser. It works independently of the tuner. Missing keys and out-of-range indexes return `None`. An empty pointer selects the root. Use `~1` for a slash and `~0` for a tilde in a key.
+
+## Packaged benchmark
+
+We ran the same [example program](bench.rs) from the Cargo archive against the released and patched parsers. With each parser the program measured standard and Zuse lookups on owned documents. Each cell compares with the released parser and standard lookup in the corresponding build profile.
+
+| Cargo release, 521–4,096 paths per document | Read | Edit |
+|:--|--:|--:|
+| Optional feature with stock parser | **1.511–1.526×** | **1.495–1.500×** |
+| Experimental parser with standard lookup | 1.096–1.101× | 1.090–1.092× |
+| Optional feature and experimental parser | **1.715–1.735×** | **1.736–1.752×** |
+
+The combined build beat stock on all nine documents in both orders for these batches. The parser patch alone fell to 0.91× on one ticket-catalog read. For one path the optional helper alone measured 1.002–1.023× across the runs. Changing to one code generation unit gave combined results of 1.750–1.773× on reads and 1.677–1.757× on edits. Keep the default profile unless your workload benefits.
+
+**Elapsed time.** Adding the per-document medians for one pass over all nine inputs gave 30.85–31.33 ms for stock reads, 23.55–23.74 ms for the feature and about 20.97 ms for both changes. This sum weights larger jobs more heavily than the geometric means above.
+
+**Method.** Linux x86-64, Rust 1.100.1, one pinned thread per run on a shared machine. Document order reversed between runs. Parser builds alternated by case. Standard and Zuse calls alternated over eight measured pairs after warmup. Each timed call parsed the bytes, visited the supplied paths and dropped the document. Edits replaced selected values with null. Path generation and file access were outside timing. The driver checked reference identity for reads and equality after edits. The two builds also produced byte-identical serialized documents before and after edits.
+
+Run `python3 scripts/pointers.py` to recompute the figures. It takes the median time for each method on each document and the geometric mean of the nine ratios. Each [measurement file](../docs/samples/pointers/matched-forward-stock.txt) records document, operation, path count, round, repetitions, standard ns and helper ns. The `matched` files use default release settings. The `unit` files use one code generation unit. The original input files are private.
+
+### Try your own document
+
+Run this from the repository root. Use a JSON document and a second file containing an array of pointer strings such as `["/orders/0/total~1usd"]`.
+
+```sh
+cargo run --release --locked --features zjson --example zjson -- orders.json paths.json 10
+```
+
+Each output row gives operation, path count, round, repetitions and elapsed nanoseconds for standard and Zuse lookup. The example edits only in memory. Append `reverse` after the repeat count to reverse the order.
+
+### Compare both changes
+
+The separate [string-scanning patch](strings.patch) targets serde_json 1.0.157. It searches for quotes, backslashes and control bytes together. In a separate typed GitHub issues workload it reached 1.176× stock. Numeric feeds can slow down.
+
+To reproduce the combined build, work in a disposable checkout. Apply the patch to a private copy of the matching dependency, then point the top-level Cargo workspace at the patched copy. Keep the registry cache unchanged.
+
+```sh
+git -C ../serde_json-1.0.157 apply --check "$PWD/zjson/strings.patch"
+git -C ../serde_json-1.0.157 apply "$PWD/zjson/strings.patch"
+```
+
+```toml
+[patch.crates-io]
+serde_json = { path = "../serde_json-1.0.157" }
+```
+
+Run `cargo update -p serde_json --precise 1.0.157`, verify the path with `cargo tree --features zjson` and repeat the example. Check the lockfile for unrelated changes. Before considering the patch for an application, test its parser features, invalid input, escape boundaries and error offsets.
+
+## Reading or changing many fields at once
+
+An analytics service reads hundreds of nested values from each API response. For dynamic JSON Pointer paths, [pointer.rs](pointer.rs) borrows ordinary keys and decodes escaped keys only when necessary. Compare `zuse::zjson::resolve(&value, path)` or `zuse::zjson::resolve_mut(&mut value, path)` with the matching stock method. It follows that library’s handling of invalid tilde escapes. Use a separate validator if strict syntax is required.
+
+The original standalone experiment used a different build and benchmark driver. Its 1.83–1.84× combined result did not repeat in the packaged benchmark above.
 
 | Parse plus 521–4,096 field operations | Reads | Edits |
 |:--|--:|--:|
@@ -56,4 +117,4 @@ These are [forward](../docs/samples/pointers/plan-forward.txt) and [reverse](../
 
 For each of three documents covering maps, GitHub events and Apache builds, we took the median paired ratio over eight rotations, then the geometric mean across documents. The log columns give input, paths, batch size, round, method and nanoseconds. Methods 0–3 are stock, helper, prepare once and already prepared. The script above prints all three comparisons. File reads and query generation are excluded.
 
-[An additional test](check_pointer.rs) matched the stock reader and editor on 3,780 cases with each of the default and preserve_order maps. It checks object keys, array indices, Unicode, escapes, missing values, reference identity and serialized mutations. To rerun, place check_pointer.rs and pointer.rs together under tests in a scratch crate with serde_json pinned to 1.0.157. Run `cargo test --test check_pointer` and repeat with `--features serde_json/preserve_order`.
+[An additional test](check_pointer.rs) matched the stock reader and editor on 3,780 cases with each of the default and preserve_order maps. It checks object keys, array indices, Unicode, escapes, missing values, reference identity and serialized mutations. The test now imports the public Zuse API. Run `cargo test --locked --features zjson --test check_pointer` and repeat with `--features zjson,serde_json/preserve_order`.

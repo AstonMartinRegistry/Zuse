@@ -81,7 +81,7 @@ fn inspect(offline: bool) -> Result<()> {
             println!("Review duplicate packages: {name} {} (check cargo tree -d before changing versions)",versions.join(", "));
         }
         let note = match name.as_str() {
-   "serde_json"=>"Profile string-heavy parsing separately from numbers. See the shared-mask candidate.",
+   "serde_json"=>"For many changing JSON Pointer paths, compare the optional zjson feature with standard lookups. Prepare repeated paths once.",
    "miniz_oxide"=>"Measure one-shot and streaming buffers separately. Track peak RSS and level changes.",
    "unicode-normalization"=>"Match Unicode tables exactly and measure NFC/NFKC on your languages.",
    "tokenizers"=>"Check original byte offsets and IDs before timing WordPiece changes.",

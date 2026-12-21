@@ -1,5 +1,20 @@
-//! Resolve dynamic JSON Pointers with serde_json's 1.0.157 lookup semantics.
-//! Invalid tilde escapes are retained. This is not a syntax validator.
+//! Read or edit dynamic JSON Pointer paths in a [`serde_json::Value`].
+//!
+//! Enable the `zjson` feature to use these functions. The parser stays unchanged.
+//! Lookup follows `serde_json` 1.0.157, including retaining unknown tilde escapes.
+//! Use a separate validator if you need strict JSON Pointer syntax.
+//!
+//! ```
+//! use serde_json::json;
+//! use zuse::zjson::{resolve, resolve_mut};
+//!
+//! let mut data = json!({"orders": [{"total/usd": 75}]});
+//! let path = "/orders/0/total~1usd";
+//! assert_eq!(resolve(&data, path), Some(&json!(75)));
+//! *resolve_mut(&mut data, path).unwrap() = json!(80);
+//! assert_eq!(data["orders"][0]["total/usd"], 80);
+//! assert!(resolve(&data, "/orders/1").is_none());
+//! ```
 use serde_json::Value;
 
 fn index(s: &str) -> Option<usize> {

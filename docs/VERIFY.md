@@ -4,6 +4,9 @@ Run commands from the repository root. The root crate uses Rust 2021. The comman
 
 ```sh
 cargo test --locked --release --all-features
+cargo test --release --locked --no-default-features
+cargo test --release --locked --features zjson
+cargo test --release --locked --features zjson,serde_json/preserve_order --test check_pointer
 bash scripts/check.sh
 python3 scripts/profiles.py
 ```

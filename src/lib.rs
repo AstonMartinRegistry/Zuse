@@ -10,3 +10,7 @@ pub mod find;
 pub mod itoa;
 pub mod sort;
 pub mod stats;
+
+#[cfg(feature = "zjson")]
+#[path = "../zjson/pointer.rs"]
+pub mod zjson;

@@ -1,7 +1,6 @@
 #![forbid(unsafe_code)]
-mod pointer;
-use pointer::{resolve, resolve_mut};
 use serde_json::{json, Value};
+use zuse::zjson::{resolve, resolve_mut};
 #[test]
 fn compare_stock() {
     let mut keys = vec![String::new()];
