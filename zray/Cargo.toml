@@ -1,4 +1,5 @@
 [package]
+license = "MIT"
 publish = false
 name = "aosoa"
 version = "0.2.0"

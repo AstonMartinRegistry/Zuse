@@ -1,6 +1,6 @@
 # Zuse 0.1.0-alpha.3 · Source preview
 
-Use the complete Git checkout. The root package depends on local crates and has registry publication disabled. Read the [usage terms and upstream notices](../NOTICE.md) before copying or redistributing code. The repository has no blanket open-source license.
+Use the complete Git checkout. The root package depends on local crates and has registry publication disabled. The [MIT License](../LICENSE) covers Zuse’s original code and documentation. Review the [separate terms and upstream notices](../NOTICE.md) before redistribution.
 
 ## Start with your workload
 

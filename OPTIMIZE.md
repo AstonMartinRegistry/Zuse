@@ -21,7 +21,7 @@ The scan reads files without executing the target. If Python is unavailable, rea
 
 - Group by `operation`. Use `locations`, `signals`, `crates` and `locked_versions` as clues. Match input sizes, distribution, ownership, platform and failure behavior. Follow the measured bottleneck even if there is no catalog match.
 - Read `origin`, `baseline`, `source`, `method`, `change`, `check` and `verify`. Compare the deployed code with the strongest compatible released dependency or standard Rust option and any applicable Zuse implementation. Credit the provider. Isolate upstream upgrades from Zuse changes.
-- A `bundle` names an optional Cargo feature. Check `bundles` for actual dependencies and APIs. Prefer existing dependencies. Preserve `keep` entries as controls. For measured profiles, test `benchmark_candidate` against the strongest control. Start with the controls for `prefer_control`. Without a match, retain the original until local measurements qualify a change.
+- A `bundle` names an optional Cargo feature. If it is null, follow the linked source instructions. Never infer a feature from a folder name. The ztext, zglob and ztoken patch benchmarks require separate upstream changes. Check `bundles` for actual dependencies and APIs. Prefer existing dependencies. Preserve `keep` entries as controls. For measured profiles, test `benchmark_candidate` against the strongest control. Start with the controls for `prefer_control`. Without a match, retain the original until local measurements qualify a change.
 
 ## Implement and measure
 

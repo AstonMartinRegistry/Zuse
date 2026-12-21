@@ -2,7 +2,7 @@
 
 **Zuse finds faster ways to run your Rust code.** Profile a workload, compare implementations and keep the changes that preserve output and win on a second input.
 
-[Quick start](docs/USAGE.md#run-the-demo) · [Crate Map](docs/ROUTER.md) · [Benchmarks](docs/samples/selected-six-7229113/)
+**Source preview** · [Quick start](docs/USAGE.md#run-the-demo) · [Crate Map](docs/ROUTER.md) · [Benchmarks](docs/samples/selected-six-7229113/)
 
 ### 1.496× across six Rust workloads
 
@@ -23,13 +23,15 @@ For example, a storefront can use `zsort` to select the 20 products a shopper se
 
 ### Start here
 
+Use the full Git checkout with Rust 1.88 or newer. Zuse includes local dependencies and is unavailable on crates.io. Zuse’s original code and documentation use the [MIT License](LICENSE). See [separate terms](NOTICE.md#separate-terms) for zalloc and third-party material.
+
 **With an agent**, paste this into your project chat.
 
 ```text
 Follow https://github.com/dkkgto/Zuse/blob/main/OPTIMIZE.md to profile this Rust project, test matching optimizations and keep only verified, repeatable gains. Report before and after timings and any trade-offs.
 ```
 
-**On your own**, scan a local project with Git and Python 3.11+. Replace `../my-rust-project` with your project directory. The scanner reads files without running or editing your code.
+**On your own**, scan a local project with Git and Python 3.11+. Run these commands from the directory containing your Rust project. Replace `../my-rust-project` with your project directory. The scanner reads files without running or editing your code.
 
 ```sh
 git clone https://github.com/dkkgto/Zuse.git
@@ -38,6 +40,8 @@ python3 scripts/router.py --project ../my-rust-project --summary
 ```
 
 ### Choose a workload
+
+Open a module for setup instructions. **Zuse patch** means the benchmark used modified upstream code. The ztext, zglob and ztoken results require separate patches even if you enable the Cargo features with those names. The typed JSON patches ship with `zjson-parse`.
 
 **Origin** distinguishes Zuse code and patches from standard tools and third-party crates. Some measurements used previously compiled binaries. Speedups apply to individual workloads and cannot be multiplied together.
 
@@ -94,4 +98,4 @@ python3 scripts/router.py --project ../my-rust-project --summary
     ██████  ██████  ██████  ██████      ░░▒▒▓▓████
 ```
 
-**0.1.0-alpha.3 · Source preview** · [Project guide](docs/INDEX.md) · [Usage terms](NOTICE.md)
+**0.1.0-alpha.3 · Source preview** · [Project guide](docs/INDEX.md)

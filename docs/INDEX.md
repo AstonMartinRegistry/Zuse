@@ -23,7 +23,7 @@ The root Cargo crate installs the portable library and optional tuner. Patch fol
 | Build | [zbuild](../zbuild/) | Build profiles | Cargo tool |
 | Algorithms | [zsort](../zsort/) | Partial selection | Library |
 | Algorithms | [zstats](../zstats/) | Rank queries | Library |
-| Algorithms | [ztext](../ztext/) | Search and formatting | Library |
+| Algorithms | [ztext](../ztext/) | Identifier conversion, search and formatting | Separate heck patch and library APIs |
 | Algorithms | [zmap](../zmap/) | String aggregation | Standalone crate |
 | Algorithms | [zio](../zio/) | Resumable byte lines | Standalone crate |
 | Crates | [zpeg](../zpeg/) | Parsing expression grammars | Patch |

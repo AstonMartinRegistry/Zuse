@@ -4,9 +4,27 @@ import sys
 import re
 import subprocess
 from pathlib import Path
+from urllib.parse import unquote
+from functools import lru_cache
 from xml.etree import ElementTree
 root=Path(__file__).resolve().parents[1]
 tracked=set(subprocess.check_output(['git','ls-files','-z'],cwd=root).decode().split('\0'))-{''}
+@lru_cache(maxsize=None)
+def headings(path):
+    # The project uses ATX headings. GitHub removes punctuation from their IDs.
+    anchors = set()
+    for title in re.findall(r"^#+ (.*)", path.read_text(), re.M):
+        title = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", title.lower())
+        base = re.sub(r"[^\w -]", "", title).replace(" ", "-")
+        anchor = base
+        n = 0
+        while anchor in anchors:
+            n += 1
+            anchor = f"{base}-{n}"
+        anchors.add(anchor)
+    return anchors
+
+
 for filename in sorted(tracked):
     f=root/filename
     assert not f.is_symlink()
@@ -14,8 +32,13 @@ for filename in sorted(tracked):
     if f.suffix=='.svg': ElementTree.parse(f)
     if f.suffix=='.md':
         for rel in re.findall(r'\]\(([^)]+)\)', f.read_text()):
-            if rel.startswith(('https://','http://','#')): continue
-            p=(f.parent/rel.split('#')[0]).resolve()
+            if rel.startswith(('https://','http://')): continue
+            path, _, anchor = rel.partition('#')
+            p = (f.parent / unquote(path)).resolve() if path else f
+            if anchor:
+                document = p / 'README.md' if p.is_dir() else p
+                if document.suffix == '.md':
+                    assert unquote(anchor) in headings(document), (filename, rel)
             target = p.relative_to(root).as_posix()
             if p.is_dir():
                 # GitHub links to raw sample directories need tracked contents.
@@ -37,6 +60,8 @@ for _,name,*_ in modules:
     for row in rows:
         guidance=row.strip('|').split('|')[-1].strip()
         assert guidance and f'**When to use it**\n\n{guidance}' in (root/name/'README.md').read_text(),name
+subprocess.run([sys.executable, '-B', root / 'scripts/bert_languages.py', '--check'], check=True)
+subprocess.run([sys.executable, '-B', root / 'scripts/bert_ids.py'], check=True)
 preview = subprocess.check_output([sys.executable, '-B', 'scripts/preview.py'], cwd=root)
 assert preview.count(b'<details>') == len(modules)
 export = subprocess.check_output([sys.executable, '-B', 'scripts/router.py', '--catalog'], cwd=root)

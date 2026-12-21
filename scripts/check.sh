@@ -6,7 +6,13 @@ python3 -B scripts/test_router.py
 python3 -B docs/samples/routing/report.py
 python3 -B docs/samples/phase-three/report.py | cmp - docs/samples/phase-three/results.csv
 python3 -B docs/samples/phase-three/report.py docs/samples/phase-three/repeat | cmp - docs/samples/phase-three/repeat/results.csv
+# An all-features build can hide dependencies on unrelated features.
+features=$(python3 -c 'import tomllib; print(" ".join(tomllib.load(open("Cargo.toml", "rb"))["features"]))')
+for feature in $features; do
+  cargo check --locked --all-targets --no-default-features --features "$feature"
+done
 cargo test --locked --release --no-default-features
+cargo test --locked --release --features zjson
 cargo test --locked --release --features zjson-parse
 cargo test --locked --release --features zjson-parse,zjson --test typed_json
 cargo test --locked --release --features zjson,serde_json/preserve_order --test check_pointer

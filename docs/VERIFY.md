@@ -2,7 +2,7 @@
 
 [Review the latest measurements](samples/selected-six-7229113/) and run `python3 -B scripts/audit.py` to validate the published records. Timing a new build requires the corresponding benchmark fixtures.
 
-For the complete release check, run `bash scripts/verify-release.sh` from a clean Git checkout. Use a current stable Rust toolchain, Git and Python 3.11+. The script validates the catalog, benchmark records, parser sources, tests, package metadata and extracted source bundle. The standalone Cargo archive needs local overrides for zio, zmap and the JSON parser. Distribute the full source tree for this preview. Review [the usage terms](../NOTICE.md) before sharing it.
+For the complete release check, run `bash scripts/verify-release.sh` from a clean Git checkout. Use a current stable Rust toolchain, Git and Python 3.11+. The script validates the catalog, benchmark records, parser sources, tests, package metadata and extracted source bundle. The upstream JSON stream test opens a temporary listener on `localhost:20000`. The standalone Cargo archive needs local overrides for zio, zmap and the JSON parser. Distribute the full source tree for this preview. Review [the usage terms](../NOTICE.md) before sharing it.
 
 Run `bash scripts/check.sh` to verify the routing profiles against both sets of recorded results, the local matcher, default features and optional batch routes. Follow the [held-out benchmark](samples/routing/) to test the routing decision on this CPU. The selected implementation can vary. Run `bash scripts/package-source.sh` to verify the catalog and tests from the extracted archive.
 
@@ -19,7 +19,7 @@ bash scripts/check.sh
 python3 scripts/profiles.py
 ```
 
-The script runs the root suite, tests for zio and zmap, library tests for the independent Huffman and ray crates, and a Linux compile check for allocator targets. A compile check is insufficient to approve a global allocator. The CSV script validates the 48 input records and regenerates the scorecard. It requires only Python's standard library.
+The script checks each feature independently across all targets, then runs the root suite, tests for zio and zmap, library tests for the independent Huffman and ray crates, and a Linux compile check for allocator targets. A compile check is insufficient to approve a global allocator. The CSV script validates the 48 input records and regenerates the scorecard. It requires only Python's standard library.
 
 To exercise the installed command on synthetic data, run `bash zbuild/verify-tuner.sh`. This creates a small temporary project and four builds. It keeps its directory for inspection. Its purpose is to check the CLI and result format. A tiny synthetic program may show no improvement.
 

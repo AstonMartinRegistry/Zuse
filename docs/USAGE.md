@@ -22,6 +22,17 @@ From a fresh checkout, try the included record formatter. These commands for mac
 
 Look for **Selected candidate-1** or **Selected baseline**. The first means buffer reuse won twice. The second keeps the original implementation. Either outcome is valid. The tool prints the measured binary and report paths. A changed output or failed job stops selection. [Read the example](samples/record-reuse/).
 
+## Match a benchmark to the code
+
+The homepage includes both packaged APIs and separate upstream patches. Check the implementation before comparing timings.
+
+| Benchmark | What to test | What the same-named Cargo feature provides |
+|---|---|---|
+| Identifier conversion | [ztext patches for heck](../ztext/) | Search and number formatting |
+| Glob matching | [zglob patches for glob](../zglob/) | A pattern matcher with specialized paths |
+| BERT and MiniLM | [ztoken development stack](../ztoken/) | Whitespace-based WordPiece segmentation only |
+| Typed JSON | [zjson-parse](../zjson/) | The patched parser, available through the explicit API |
+
 ## Choose a tool
 
 | Goal | Start with | Result |
