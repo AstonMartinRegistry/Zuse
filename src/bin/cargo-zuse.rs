@@ -9,7 +9,10 @@ use std::{
     time::{Duration, Instant},
 };
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+#[path = "cargo-zuse/select.rs"]
+mod select;
 const HELP: &str = "cargo zuse inspect [--offline]
+cargo zuse select --bin NAME --out NEW_DIRECTORY --candidate FEATURE[,FEATURE]... --confirm-arg ARG [other tune options] -- ARGS...
 cargo zuse tune --bin NAME --out NEW_DIRECTORY [--package NAME] [--features A,B] [--offline] [--pairs 6] [--timeout 60] [--confirm-arg ARG]... [-- ARGS...]
 Run from your project. Cargo.lock is required. Use only trusted finite commands that can
 be run repeatedly without side effects. Standard input is closed. Standard output must
@@ -108,7 +111,9 @@ fn inspect(offline: bool) -> Result<()> {
     }
     Ok(())
 }
+#[derive(Clone)]
 struct Options {
+    candidates: Vec<String>,
     bin: String,
     package: Option<String>,
     features: Option<String>,
@@ -119,8 +124,9 @@ struct Options {
     args: Vec<String>,
     confirm_args: Vec<String>,
 }
-fn parse(input: Vec<String>) -> Result<Options> {
+fn parse(input: Vec<String>, selecting: bool) -> Result<Options> {
     let mut x = Options {
+        candidates: vec![],
         bin: String::new(),
         package: None,
         features: None,
@@ -134,6 +140,7 @@ fn parse(input: Vec<String>) -> Result<Options> {
     let mut it = input.into_iter();
     while let Some(s) = it.next() {
         match s.as_str() {
+            "--candidate" if selecting => x.candidates.push(it.next().ok_or("missing candidate")?),
             "--bin" => x.bin = it.next().ok_or("missing --bin value")?,
             "--features" => x.features = Some(it.next().ok_or("missing feature names")?),
             "--package" => x.package = Some(it.next().ok_or("missing package")?),
@@ -278,6 +285,24 @@ fn run(
     }
     Ok(ns.max(1))
 }
+fn measure(
+    x: &Options,
+    bins: [&Path; 2],
+    args: &[String],
+    expected: &mut Option<Vec<u8>>,
+    round: usize,
+) -> Result<Vec<[u64; 2]>> {
+    let mut pairs = vec![];
+    for i in 0..x.pairs {
+        let mut t = [0; 2];
+        let first = (i + round) % 2;
+        for j in [first, 1 - first] {
+            t[j] = run(bins[j], args, expected, x.timeout)?;
+        }
+        pairs.push(t);
+    }
+    Ok(pairs)
+}
 fn score(pairs: &[[u64; 2]]) -> (f64, usize) {
     let mut r: Vec<_> = pairs.iter().map(|[a, b]| *a as f64 / *b as f64).collect();
     r.sort_by(f64::total_cmp);
@@ -331,20 +356,7 @@ fn tune(mut x: Options) -> Result<()> {
         } else {
             &x.args
         };
-        let mut pairs = vec![];
-        for i in 0..x.pairs {
-            let mut t = [0; 2];
-            let first = (i + round) % 2;
-            for j in [first, 1 - first] {
-                t[j] = run(
-                    &bins[if j == 0 { 0 } else { idx }],
-                    args,
-                    &mut expected,
-                    x.timeout,
-                )?;
-            }
-            pairs.push(t);
-        }
+        let pairs = measure(&x, [&bins[0], &bins[idx]], args, &mut expected, round)?;
         let (speed, wins) = score(&pairs);
         let pass = passes(speed, wins, x.pairs);
         println!(
@@ -400,7 +412,8 @@ fn main() -> Result<()> {
             Ok(())
         }
         Some("inspect") if a[1..].iter().all(|s| s == "--offline") => inspect(a.len() > 1),
-        Some("tune") => tune(parse(a.split_off(1))?),
+        Some("tune") => tune(parse(a.split_off(1), false)?),
+        Some("select") => select::select(parse(a.split_off(1), true)?),
         _ => Err(HELP.into()),
     }
 }
@@ -432,7 +445,7 @@ mod tests {
     }
     #[test]
     fn arguments() {
-        let p = |s: &str| parse(s.split_whitespace().map(str::to_owned).collect());
+        let p = |s: &str| parse(s.split_whitespace().map(str::to_owned).collect(), false);
         assert!(p("--bin a --out b --pairs 5").is_err());
         assert_eq!(
             p("--bin a --out b -- --out d").unwrap().args,

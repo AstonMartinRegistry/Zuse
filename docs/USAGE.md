@@ -62,6 +62,8 @@ Enabling a feature alone leaves existing calls unchanged. Prefer a direct upstre
 
 ## Try the tuner
 
+Use [cargo zuse select](ROUTING.md#build-time-selection) for feature-gated implementations and `cargo zuse tune` for compiler profiles. Both use the same installation.
+
 Run the install command from the repository root. It builds a local Cargo subcommand. No package has been published.
 
 ```sh

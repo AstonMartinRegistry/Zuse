@@ -1,6 +1,26 @@
 # Intelligent routing
 
-Use the [Crate Map](ROUTER.md) to choose comparisons and the [Rust router](../src/route.rs) to select a path on your machine. These are separate decisions. A recorded win sets a testing priority. Only local measurements can switch the Rust route.
+Use the [Crate Map](ROUTER.md) to shortlist compatible alternatives. For a stable workload, measure them before deployment. The [runtime router](../src/route.rs) remains available when the workload changes enough to justify dispatch.
+
+## Build-time selection
+
+1. Profile a representative release job on the deployment hardware. Use a sampling profiler or focused timings to identify expensive operations. Record input sizes, distributions, output semantics and memory limits. The scanner below suggests candidates. The agent must confirm the bottleneck.
+2. Put each compatible alternative behind a local Cargo feature. Use mutually exclusive `#[cfg]` implementations so the original remains the default and the selected call is direct. Test each configuration, including outliers, errors and any supported fallback. Check feature unification and the default feature set with Cargo. See the [runnable example](samples/build-select/).
+3. [Install the tuner](USAGE.md#try-the-tuner). From a trusted target with a current lockfile, use a new output directory and two independent, deterministic read-only jobs.
+
+```sh
+cargo zuse select --bin format-records --out ../select-run \
+  --candidate buffer --candidate direct --pairs 10 \
+  --confirm-arg holdout -- train
+```
+
+`--features` supplies common features. Each repeated `--candidate` adds a separate feature set to that baseline. To evaluate two compatible changes together, add a third option such as `--candidate fast_sort,fast_parse`. Combinations are explicit. Use `--package` for a workspace. Repeat `--confirm-arg` for each held-out argument. Different arguments are required. Verify they exercise genuinely different data.
+
+Each arm builds once with Cargo release and a separate target directory. The selector warms each executable and compares whole-process elapsed times in alternating pairs, including startup. It requires a median paired speed ratio of at least 1.03× and wins in at least 75% of pairs. The fastest qualifying candidate must repeat both thresholds against baseline on the held-out job. A failed confirmation keeps baseline. Build errors, timeouts or inconsistent stdout abort selection. The [tuner limits](USAGE.md#try-the-tuner) on stdout, subprocesses and side effects apply. This measures the tested choices only. Close results between alternatives require further testing.
+
+Read `results.json` in the output directory. `selected` indexes `builds` with zero for baseline. `executable` is relative to that directory and points to the exact measured binary. `features` lists explicit Cargo features, with null for defaults alone. Raw pairs are baseline and candidate nanoseconds. The selector leaves the source and manifest alone. No production startup code is needed.
+
+Run the application's release checks on the selected configuration. Preserve common features and compiler settings when incorporating the winning flags into CI. Verify the final packaged binary again and repeat selection if the target machine, data or dependencies change. Never distribute benchmark inputs or build directories.
 
 ## Find a comparison
 

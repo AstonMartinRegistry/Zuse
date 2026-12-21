@@ -1,0 +1,15 @@
+[package]
+name = "format-records"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[features]
+direct = ["dep:zuse"]
+buffer = ["dep:itoa"]
+
+[dependencies]
+zuse = { path = "../../..", optional = true, features = ["phase3"] }
+itoa = { version = "=1.0.19", optional = true }

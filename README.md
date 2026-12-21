@@ -6,7 +6,7 @@
 
 </div>
 
-**Zuse is a Rust performance toolkit for developers and coding agents.** It helps you compare standard Rust, released crates and Zuse algorithms on your hardware. The optional router can switch implementations as inputs change.
+**Zuse is a Rust performance toolkit for developers and coding agents.** It helps you compare standard Rust, released crates and Zuse algorithms on your hardware. For stable workloads, [build-time selection](docs/ROUTING.md#build-time-selection) compares release binaries and keeps the fastest confirmed implementation without runtime calibration.
 
 ### 1.46–1.47× overall speedup across six Rust workloads
 
