@@ -23,7 +23,7 @@ Reuse field buffers and count recurring keys when formatting many short records.
 For a sibling checkout, add the following line under `[dependencies]` in your Cargo.toml.
 
 ```toml
-zuse = { path = "../Zuse", features = ["zsystem"] }
+zuse = { path = "../zuse", features = ["zsystem"] }
 ```
 
 ```rust

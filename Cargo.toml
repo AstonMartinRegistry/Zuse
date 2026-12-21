@@ -5,8 +5,8 @@ version = "0.1.0-alpha.3"
 edition = "2021"
 rust-version = "1.88"
 publish = false
-repository = "https://github.com/dkkgto/Zuse"
-documentation = "https://github.com/dkkgto/Zuse/blob/main/docs/USAGE.md"
+repository = "https://github.com/dkkgto/zuse"
+documentation = "https://github.com/dkkgto/zuse/blob/main/docs/USAGE.md"
 description = "Research preview of Zuse Rust performance utilities"
 include = [
     "/src/**",

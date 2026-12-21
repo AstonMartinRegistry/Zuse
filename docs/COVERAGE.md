@@ -2,7 +2,7 @@
 
 [Source index](INDEX.md) · [Original baselines](BASELINES.md) · [Raw measurements](samples/coverage/) · [Recalculate](../scripts/coverage.py)
 
-We audited the toolkit at [523f335](https://github.com/dkkgto/Zuse/tree/523f335). We filled gaps in the published measurements and checked several faster alternatives. Results below apply to individual workloads on a shared Linux x86-64 machine. They do not certify safety, portability or a gain across an application.
+We audited the toolkit at [523f335](https://github.com/dkkgto/zuse/tree/523f335). We filled gaps in the published measurements and checked several faster alternatives. Results below apply to individual workloads on a shared Linux x86-64 machine. They do not certify safety, portability or a gain across an application.
 
 ## Where the choice changes
 

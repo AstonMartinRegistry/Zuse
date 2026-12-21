@@ -63,7 +63,7 @@ Enable only the groups you use. For a checkout next to your project, add this de
 
 ```toml
 [dependencies]
-zuse = { path = "../Zuse", features = ["ztext", "zio", "zsort"] }
+zuse = { path = "../zuse", features = ["ztext", "zio", "zsort"] }
 ```
 
 | Feature and module | APIs | When to try it |
@@ -162,7 +162,7 @@ cargo --config ../zuse-run/recommended.toml build --release --locked
 Add Zuse as a path dependency from a sibling project. Adjust the path for the extracted directory.
 ```toml
 [dependencies]
-zuse = { path = "../Zuse" }
+zuse = { path = "../zuse" }
 ```
 
 ```rust
@@ -188,7 +188,7 @@ Use a sibling Zuse checkout or the extracted source bundle. For a Git dependency
 
 ```toml
 [dependencies]
-zuse = { path = "../Zuse", features = ["zjson-parse"] }
+zuse = { path = "../zuse", features = ["zjson-parse"] }
 serde = { version = "1", features = ["derive"] }
 ```
 
@@ -220,7 +220,7 @@ Enable `zjson` when your application already parses JSON into a `serde_json::Val
 
 ```toml
 [dependencies]
-zuse = { path = "../Zuse", features = ["zjson"] }
+zuse = { path = "../zuse", features = ["zjson"] }
 serde_json = "1"
 ```
 

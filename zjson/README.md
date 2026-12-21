@@ -24,7 +24,7 @@ Add the feature to your existing Zuse dependency or use a sibling checkout.
 
 ```toml
 [dependencies]
-zuse = { path = "../Zuse", features = ["zjson"] }
+zuse = { path = "../zuse", features = ["zjson"] }
 serde_json = "1"
 ```
 

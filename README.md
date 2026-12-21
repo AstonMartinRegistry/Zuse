@@ -28,14 +28,14 @@ Use the full Git checkout with Rust 1.88 or newer. Zuse includes local dependenc
 **With an agent**, paste this into your project chat.
 
 ```text
-Follow https://github.com/dkkgto/Zuse/blob/main/OPTIMIZE.md to profile this Rust project, test matching optimizations and keep only verified, repeatable gains. Report before and after timings and any trade-offs.
+Follow https://github.com/dkkgto/zuse/blob/main/OPTIMIZE.md to profile this Rust project, test matching optimizations and keep only verified, repeatable gains. Report before and after timings and any trade-offs.
 ```
 
 **On your own**, scan a local project with Git and Python 3.11+. Run these commands from the directory containing your Rust project. Replace `../my-rust-project` with your project directory. The scanner reads files without running or editing your code.
 
 ```sh
-git clone https://github.com/dkkgto/Zuse.git
-cd Zuse
+git clone https://github.com/dkkgto/zuse.git
+cd zuse
 python3 scripts/router.py --project ../my-rust-project --summary
 ```
 

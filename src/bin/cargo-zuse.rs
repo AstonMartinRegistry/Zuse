@@ -113,7 +113,7 @@ fn inspect(offline: bool) -> Result<()> {
                 println!("  tokenizers {version} — {}", tokenizer_advice(version));
             }
             println!("  Trace the active dependency with cargo tree --locked. Compare every token ID, special token and required offset before timing.");
-            println!("  Guide: https://github.com/dkkgto/Zuse/tree/main/ztoken#agent-checklist");
+            println!("  Guide: https://github.com/dkkgto/zuse/tree/main/ztoken#agent-checklist");
             continue;
         }
         let note = match name.as_str() {

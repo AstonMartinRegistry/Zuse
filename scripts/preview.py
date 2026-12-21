@@ -2,7 +2,7 @@ from pathlib import Path
 import html,json,re
 root=Path(__file__).resolve().parents[1]
 q=html.escape
-url='https://github.com/dkkgto/Zuse'
+url='https://github.com/dkkgto/zuse'
 title=(root/'art/zuse.svg').read_text()
 mods=json.loads((root/'scripts/modules.json').read_text())
 instruction=(root/'README.md').read_text().split('```text\n')[1].split('\n```')[0]
@@ -25,7 +25,7 @@ for line in (root/'README.md').read_text().splitlines():
   results.setdefault(name, []).append((re.sub(r'\[([^]]+)\]\([^)]+\)', r'\1', result).replace('**',''),origin,base,use))
 assert len(results)==len(mods)
 cats=['Build','Algorithms','Crates','Systems']
-out+=title+'''<h1>Rust optimizations by workload</h1><p>Automatic selection cut elapsed time by 33.1% across six Rust applications in a private benchmark. Measure your own workload before adopting a change.</p><p><a href="https://github.com/dkkgto/Zuse/blob/main/docs/USAGE.md">Quick start</a> · <a href="https://github.com/dkkgto/Zuse/blob/main/docs/ROUTER.md">Crate Map</a> · <a href="https://github.com/dkkgto/Zuse/tree/main/docs/samples/selected-six-7229113">Benchmarks</a></p>
+out+=title+'''<h1>Rust optimizations by workload</h1><p>Automatic selection cut elapsed time by 33.1% across six Rust applications in a private benchmark. Measure your own workload before adopting a change.</p><p><a href="https://github.com/dkkgto/zuse/blob/main/docs/USAGE.md">Quick start</a> · <a href="https://github.com/dkkgto/zuse/blob/main/docs/ROUTER.md">Crate Map</a> · <a href="https://github.com/dkkgto/zuse/tree/main/docs/samples/selected-six-7229113">Benchmarks</a></p>
 <div class="row"><span>One agent instruction</span><button id="copy">Copy ↗</button></div><div class="prompt" id="instruction">'''+q(instruction)+'''</div>
 '''
 out+='<nav id="modules">'+''.join(f'<a href="#{t.lower()}">{t}</a>' for t in cats)+'</nav>'

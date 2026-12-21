@@ -1,6 +1,6 @@
 # Measuring automatic selection with packaged zsystem
 
-The private six-program suite at dd940a5 ran on an Intel Xeon Platinum 8488C (EC2 c7i.4xlarge) with Rust 1.100.1. Zuse [2715a6f](https://github.com/dkkgto/Zuse/commit/2715a6f) supplies the selector and the library. We kept the [previous build and timing protocol](../selected-six-b41b11c/METHODS.md) and changed the allocation candidate and selection policy.
+The private six-program suite at dd940a5 ran on an Intel Xeon Platinum 8488C (EC2 c7i.4xlarge) with Rust 1.100.1. Zuse [2715a6f](https://github.com/dkkgto/zuse/commit/2715a6f) supplies the selector and the library. We kept the [previous build and timing protocol](../selected-six-b41b11c/METHODS.md) and changed the allocation candidate and selection policy.
 
 ## Compared builds
 
