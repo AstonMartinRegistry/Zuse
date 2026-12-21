@@ -58,8 +58,7 @@ python3 scripts/router.py --project ../my-rust-project --summary
 | [ztext](ztext/) | Zuse patch | **3.227×** | heck 0.5.0, Python identifiers | Convert large batches of identifiers between naming conventions when case conversion dominates processing time. |
 | [Routed UTF-8 validation](docs/samples/routing/) | Zuse | **1.324–1.383×** | smoothutf8 0.2.3 | Check short ASCII fields for validity. The router kept smoothutf8 for Chinese text. |
 | [Routed literal search](docs/samples/routing/) | Zuse | **1.144–1.157×** | daachorse 5.1.0 | Reuse 16 patterns across short records when only a yes or no is needed. |
-| [zmap](zmap/) | Zuse | **1.174×** | Rust HashMap::entry with owned strings, ten books | Use borrowed lookups when the same string keys recur often and copying each key would waste memory. |
-| [zio](zio/) | Zuse | **1.952×** | Rust BufRead::read_until, five warm files | Read lines with a known size limit when a record can span buffers or a read can block partway through. |
+| [zio](zio/) | Zuse | **1.98–2.03× vs Rust, 1.06× vs bstr** | Rust BufRead::read_until and bstr 1.14.0 on five warm files | Read lines with a known size limit when a record can span buffers or a read can block partway through. |
 
 ![Crates](art/crates.svg)
 
@@ -72,6 +71,7 @@ python3 scripts/router.py --project ../my-rust-project --summary
 | [ztoken](ztoken/) | Zuse + upstream | **3.609× BERT, 2.892× MiniLM** | Hugging Face tokenizers 1.0.0, warm IDs, full stack | Try it when a loaded WordPiece model repeatedly produces token IDs. Keep the existing encoder if you need byte offsets. |
 | [zminiz](zminiz/) | Zuse patch | **38.5% less memory** | miniz_oxide 7600725, level 1 after reset | Reduce memory use when many compression streams stay open at level 1 and rarely switch to higher levels. |
 | [zembed](zembed/) | Zuse patch | **1.371× short prose, 1.483× paragraphs** | Hugging Face TEI 1.10.1, MiniLM CPU inference | Pack short CPU embedding requests when they vary in length and padding wastes computation. |
+| [hashbrown](hashbrown/) | Third-party | **2.42–3.10×** | Rust HashMap::entry with owned strings on repeated keys | Use entry_ref when counting recurring string keys in an owned map. Compare a borrowed Rust lookup before adding a dependency. |
 | [zstd](zstd/) | Third-party | **3.46–3.50× · full-frame decoding** | zstd 0.14.5 vs ruzstd 0.9.1 on five identical Zstandard frames, Apple Silicon | Test zstd when decoding many small Zstandard frames and native dependencies are acceptable. Keep ruzstd when pure Rust is required. |
 
 ![Systems](art/systems.svg)

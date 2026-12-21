@@ -4,13 +4,13 @@
 
 **Zuse** · Standalone crate
 
-**1.952×** · Rust BufRead::read_until, five warm files
+**1.98–2.03×** vs Rust BufRead::read_until and **1.06×** vs bstr 1.14.0 on five warm files.
 
 **When to use it**
 
 Read lines with a known size limit when a record can span buffers or a read can block partway through.
 
-Against bstr the gain was only 4.5%.
+The [Apple Silicon comparison](../docs/samples/router/matched-f5a22f8/) used 64 KiB buffers with all records fitting. It measured in-memory scans. The earlier comparison found a 4.5% gain over bstr.
 
 Visit byte records with a configurable payload bound while retaining unfinished lines across WouldBlock.
 
@@ -47,4 +47,4 @@ The visitor stores at most the configured number of payload bytes plus one pendi
 
 Run `cargo test` for unit, consumer and documentation examples. The only runtime dependency is memchr.
 
-[Benchmark details](../docs/samples/selected-six-7229113/#component-measurements)
+[Earlier Linux measurements](../docs/samples/selected-six-7229113/#component-measurements)

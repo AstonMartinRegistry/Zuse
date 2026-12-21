@@ -33,14 +33,6 @@
   ],
   [
     2,
-    "zmap",
-    "String aggregation",
-    "Standalone crate",
-    "Adapt between probing borrowed keys and the owned entry API. The crate supports owned strings, boxed strings and borrowed strings that cannot outlive the source.",
-    "Borrowed aggregation was close to direct borrowed entry. Test key cardinality, first-insertion cost and memory retention. Run the integration tests from this crate with cargo test --release --locked."
-  ],
-  [
-    2,
     "zio",
     "Resumable byte lines",
     "Standalone crate",
@@ -102,6 +94,14 @@
     "Patch",
     "Apply patches 01, 02 and 03 in order on text-embeddings-inference e5bae877d23aa17f2f5d44717efb0a7c72e7de44. The candidate packs short f32 CPU BERT mean-pooled requests with a block-diagonal mask.",
     "The opt-ins are TEI_CPU_UNPAD=1, TEI_CPU_GROUP=1 and TEI_CPU_PACK=2. The cap is 128 total tokens across two to four requests. Verify isolation, positions and mixed raw outputs. These are CPU inference timings."
+  ],
+  [
+    3,
+    "hashbrown",
+    "Repeated string keys",
+    "Third-party crate",
+    "Look up a borrowed string and allocate an owned key only on insertion.",
+    "The comparison used 65,536 updates with 128 or 4,096 distinct keys. A borrowed lookup in standard Rust can perform similarly."
   ],
   [
     3,

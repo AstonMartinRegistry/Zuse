@@ -33,6 +33,7 @@ The root Cargo crate installs the portable library and optional tuner. Patch fol
 | Crates | [ztoken](../ztoken/) | BERT WordPiece | Patch |
 | Crates | [zminiz](../zminiz/) | DEFLATE buffers | Patch |
 | Crates | [zembed](../zembed/) | CPU embeddings | Patch |
+| Crates | [hashbrown](../hashbrown/) | Repeated string keys | Third-party crate |
 | Crates | [zstd](../zstd/) | Zstandard compression and decompression | Third-party crate |
 | Research | [zhuff](../zhuff/) | Custom Huffman frames | Standalone experiment |
 | Systems | [mimalloc](../mimalloc/) | Response buffer allocation | Third-party crate |
