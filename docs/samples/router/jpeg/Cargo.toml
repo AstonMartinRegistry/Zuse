@@ -1,0 +1,17 @@
+[package]
+name = "jpeg-screen"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+image = { version = "=0.25.10", default-features = false, features = ["jpeg"] }
+zune-core = "=0.5.5"
+zune-jpeg = "=0.5.17"
+
+[profile.release]
+codegen-units = 1
+strip = true
+incremental = false
+
+[workspace]
