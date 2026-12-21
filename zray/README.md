@@ -4,17 +4,19 @@
 
 **Standalone crate**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**1.023–1.030×** · Baseline — Morton encoding by shifts and masks in spread10.
+**0.978× default, 1.025× native** · Baseline — Morton encoding by shifts and masks in spread10.
+
+[Timing records and earlier results](../docs/samples/selected-six-7229113/#component-measurements)
 
 **When to use it**
 
-Try the lookup table when rebuilding a spatial index requires repeated Morton encoding. Include index construction in the timing.
+Keep shifts and masks by default. Test the table with deployment flags and include index construction in the timing.
 
 For a single query, scanning the input can be cheaper than building an index.
 
 The spatial query kernel uses a 4 KiB Morton spreading table to reduce repeated bit manipulation. The source already includes table.patch.
 
-The lookup measured 2.3–3.0% overall across two build profiles. The original harness checked 57,344 reference answers and 192,000 adversarial queries per profile. Full oracle fixtures are held separately. Verify build cost and query cost together.
+The default build was 2.2% slower across 28 cases. The native build gained 2.5%. Every case matched the reference answers. Compare the complete build and query workload on the deployment CPU.
 
 ```text
 ░░▒▒▓▓██    ZRAY

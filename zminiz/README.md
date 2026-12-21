@@ -2,9 +2,11 @@
 
 # zminiz · DEFLATE buffers
 
+[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **38.5% less memory · Replay**
+
 **Patch**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**38.5% less memory** · Baseline — miniz_oxide 7600725, level 1 after reset.
+**38.5% less memory** · Original study baseline — miniz_oxide 7600725, level 1 after reset.
 
 **When to use it**
 

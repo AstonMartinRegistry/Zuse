@@ -2,9 +2,11 @@
 
 # zio · Resumable byte lines
 
+[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **1.952×**
+
 **Standalone crate**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**2.00×** · Baseline — Rust BufRead::read_until, five warm files.
+**2.00×** · Original study baseline — Rust BufRead::read_until, five warm files.
 
 **When to use it**
 

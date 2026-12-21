@@ -1,5 +1,7 @@
 # Crate Map
 
+[Latest performance review](samples/selected-six-7229113/) · Includes rebuilds, saved-binary replays and regressions. Each row below describes a particular benchmark.
+
 [Route by workload](ROUTING.md) · [Local routing trials](samples/routing/) · [Source inventory](samples/phase-three/sources.csv)
 
 The catalog contains 51 comparisons. Four include 92 measured profiles. In 32 profiles the candidate passed all six runs. In the other 60 start with the controls. Always confirm the target project separately.
@@ -12,7 +14,7 @@ Start with the operation you measured. Each row suggests the first comparison to
 | [Memory · Repeated numbered records](samples/record-reuse/) | — | zsystem RecordBuffers and increment | 3.27–3.35× vs fresh strings, format! and owned key lookups on Apple Silicon | Check separators, Unicode expansion, count overflow, mostly unique keys and retained capacity. |
 | [Memory · Reuse response buffers](CHOICES.md#memory-allocation) | — | Reuse existing buffers | 3.12× with Rust System vs fresh allocation in the response buffer study | Bound retained capacity and check peak memory during bursts. |
 | [Memory · Level 1 DEFLATE streams](../zminiz/) | miniz_oxide | zminiz experimental patch | 38.5% less resident memory per stream after reset vs miniz_oxide 7600725 | Memory metric only. Check level changes and reset behavior. |
-| [Spatial · Morton encoding](../zray/) | — | zray lookup table | 1.023–1.030× vs shifts and masks in spread10 | Include index construction and compare a direct scan for few rays. |
+| [Spatial · Morton encoding](../zray/) | — | zray lookup table | 0.978× default, 1.025× native vs shifts and masks | Keep shifts and masks unless the table wins with deployment flags. Include index construction. |
 | [I/O · Warm lines, 64 KiB buffer](samples/router/#byte-lines) | bstr, linereader, zuse-byte-lines | zio | Preliminary 1.065× vs bstr, 1.421× vs linereader and 1.992× vs read_until | All lines fit. Excludes disk and network. |
 | [I/O · Registry lines, 128-byte buffer](COVERAGE.md) | bstr, zuse-byte-lines | zio | 1.12 ms vs bstr 1.51 ms | Test long lines and interrupted reads. |
 | [I/O · Registry lines, 7-byte buffer](COVERAGE.md) | bstr, zuse-byte-lines | bstr | 6.59 ms vs zio 8.36 ms | Verify line limits and recovery after a stall. |
@@ -44,8 +46,8 @@ Start with the operation you measured. Each row suggests the first comparison to
 | [Paths · Single fixed substring](samples/router/literals/) | glob, globset, fast-glob | Rust contains | 13.50–18.28× vs zglob for the literal src/ anywhere in a path | Only when both stars can cross separators. No general glob syntax. |
 | [Paths · Match existing paths](../zglob/) | glob | zglob | 4.34× vs glob on mixed patterns | Excludes directory traversal. Test terminal stars. |
 | [Inference · MiniLM on CPU](../zembed/) | tokenizers | zembed | 1.35× short prose and 1.49× paragraphs vs TEI | Check varied lengths and numerical agreement. |
-| [Web · Ordered pages and ranks](../zweb/) | axum | zweb | 2.04× vs full sorting across three handler changes | Check filter selectivity and pagination depth. |
-| [Async · CPU work on a Tokio loop](../zasync/) | tokio | bounded worker | p99 fell from 15.37 to 1.04 ms vs inline work on eight streams | Monitor throughput and cancellation. |
+| [Web · Ordered pages and ranks](../zweb/) | axum | zweb | 1.525× vs full sorting across three handler changes in a saved-binary replay | Check filter selectivity and pagination depth. |
+| [Async · CPU work on a Tokio loop](../zasync/) | tokio | bounded worker | p99 fell from 14.07 to 1.26 ms on eight streams in a saved-binary replay. Throughput fell 1.63% | Monitor throughput and cancellation. |
 | [Text · Normalize Unicode](../zunicode/) | unicode-normalization | zunicode | 2.25× NFC and 2.31× NFKC vs unicode-normalization | Match normalization form and Unicode version. |
 | [Text · Warm WordPiece IDs](../ztoken/) | tokenizers | ztoken experiment | 3.62–3.63× vs tokenizers 1.0.0 on BERT | Check model and language. Keep upstream for offsets. |
 | [Memory · 24 queued responses](CHOICES.md#memory-allocation) | mimalloc | mimalloc | 10.06 ms vs System 35.43 ms on a warm Linux test | Check peak RSS and get approval for global allocator changes. |

@@ -1,0 +1,130 @@
+{
+  "arch": "x86_64",
+  "bin": "replay",
+  "builds": [
+    {
+      "build_ms": 149,
+      "bytes": 473664,
+      "executable": "baseline/build/release/replay",
+      "features": null,
+      "profile": "baseline"
+    },
+    {
+      "build_ms": 148,
+      "bytes": 473664,
+      "executable": "candidate-1/build/release/replay",
+      "features": "direct",
+      "profile": "candidate-1"
+    }
+  ],
+  "executable": "candidate-1/build/release/replay",
+  "features": "direct",
+  "mode": "select",
+  "offline": true,
+  "os": "linux",
+  "package": null,
+  "policy": "paired-v2",
+  "schema": 1,
+  "selected": 1,
+  "timeout_seconds": 60,
+  "timings": [
+    {
+      "candidate": 1,
+      "median_speedup": 1.0072559413827453,
+      "paired_ns": [
+        [
+          298296781,
+          296623767
+        ],
+        [
+          299378205,
+          297418593
+        ],
+        [
+          302369822,
+          297773411
+        ],
+        [
+          298949001,
+          297026491
+        ],
+        [
+          299613201,
+          296893290
+        ],
+        [
+          298686683,
+          298218515
+        ],
+        [
+          298598797,
+          297426979
+        ],
+        [
+          299540830,
+          296552489
+        ],
+        [
+          300140343,
+          297780980
+        ],
+        [
+          299699639,
+          297102699
+        ]
+      ],
+      "passed": true,
+      "stage": "screen",
+      "wins": 10
+    },
+    {
+      "candidate": 1,
+      "median_speedup": 1.017246142395172,
+      "paired_ns": [
+        [
+          58565084,
+          57908231
+        ],
+        [
+          58907721,
+          57907829
+        ],
+        [
+          58863387,
+          58045405
+        ],
+        [
+          58649006,
+          57699692
+        ],
+        [
+          58668153,
+          57975849
+        ],
+        [
+          58741979,
+          57741704
+        ],
+        [
+          58583459,
+          57548088
+        ],
+        [
+          59152341,
+          57716308
+        ],
+        [
+          58992810,
+          57656597
+        ],
+        [
+          58726239,
+          57731790
+        ]
+      ],
+      "passed": true,
+      "stage": "confirm",
+      "wins": 10
+    }
+  ]
+}

@@ -2,6 +2,8 @@
 
 # zsystem · Reusable buffers and key counts
 
+[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **1.329× full allocation, 3.354–3.371× record reuse**
+
 **Cargo feature**　 /　 [Source](../src/zsystem.rs)　 /　 [Runnable comparison](../docs/samples/record-reuse/)
 
 **When to use it**

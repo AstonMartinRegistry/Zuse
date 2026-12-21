@@ -2,9 +2,11 @@
 
 # zglob · Glob matching
 
+[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **4.55–4.60× · Replay**
+
 **Patch**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**4.34×** · Baseline — glob 0.3.4, mixed patterns on real paths.
+**4.34×** · Original study baseline — glob 0.3.4, mixed patterns on real paths.
 
 **When to use it**
 

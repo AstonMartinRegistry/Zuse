@@ -2,9 +2,11 @@
 
 # zmap · String aggregation
 
+[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **1.174×**
+
 **Standalone crate**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**1.15×** · Baseline — Rust HashMap::entry with owned strings, ten books.
+**1.15×** · Original study baseline — Rust HashMap::entry with owned strings, ten books.
 
 **When to use it**
 

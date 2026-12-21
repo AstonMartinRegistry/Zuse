@@ -165,8 +165,8 @@
       "workload": "Spatial · Morton encoding",
       "crates": [],
       "try_first": "zray lookup table",
-      "evidence": "1.023–1.030× vs shifts and masks in spread10",
-      "check": "Include index construction and compare a direct scan for few rays.",
+      "evidence": "0.978× default, 1.025× native vs shifts and masks",
+      "check": "Keep shifts and masks unless the table wins with deployment flags. Include index construction.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zray/README.md",
       "bundle": null,
       "area": "systems",
@@ -864,7 +864,7 @@
         "axum"
       ],
       "try_first": "zweb",
-      "evidence": "2.04× vs full sorting across three handler changes",
+      "evidence": "1.525× vs full sorting across three handler changes in a saved-binary replay",
       "check": "Check filter selectivity and pagination depth.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zweb/README.md",
       "bundle": null,
@@ -885,7 +885,7 @@
         "tokio"
       ],
       "try_first": "bounded worker",
-      "evidence": "p99 fell from 15.37 to 1.04 ms vs inline work on eight streams",
+      "evidence": "p99 fell from 14.07 to 1.26 ms on eight streams in a saved-binary replay. Throughput fell 1.63%",
       "check": "Monitor throughput and cancellation.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zasync/README.md",
       "bundle": null,

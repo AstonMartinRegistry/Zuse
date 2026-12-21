@@ -1,0 +1,130 @@
+{
+  "arch": "x86_64",
+  "bin": "replay",
+  "builds": [
+    {
+      "build_ms": 149,
+      "bytes": 473664,
+      "executable": "baseline/build/release/replay",
+      "features": null,
+      "profile": "baseline"
+    },
+    {
+      "build_ms": 146,
+      "bytes": 473664,
+      "executable": "candidate-1/build/release/replay",
+      "features": "direct",
+      "profile": "candidate-1"
+    }
+  ],
+  "executable": "baseline/build/release/replay",
+  "features": null,
+  "mode": "select",
+  "offline": true,
+  "os": "linux",
+  "package": null,
+  "policy": "paired-v2",
+  "schema": 1,
+  "selected": 0,
+  "timeout_seconds": 60,
+  "timings": [
+    {
+      "candidate": 1,
+      "median_speedup": 1.0083497681731841,
+      "paired_ns": [
+        [
+          214993331,
+          216918707
+        ],
+        [
+          215887551,
+          214777784
+        ],
+        [
+          216599387,
+          215412082
+        ],
+        [
+          216420026,
+          214627418
+        ],
+        [
+          215884563,
+          215144358
+        ],
+        [
+          216323230,
+          214459565
+        ],
+        [
+          216340617,
+          213840778
+        ],
+        [
+          216860704,
+          215065477
+        ],
+        [
+          216823219,
+          214768037
+        ],
+        [
+          217709474,
+          214039506
+        ]
+      ],
+      "passed": true,
+      "stage": "screen",
+      "wins": 9
+    },
+    {
+      "candidate": 1,
+      "median_speedup": 1.004329875657088,
+      "paired_ns": [
+        [
+          41335706,
+          41442100
+        ],
+        [
+          41246744,
+          40841237
+        ],
+        [
+          40549157,
+          41119875
+        ],
+        [
+          41005522,
+          41146546
+        ],
+        [
+          41618400,
+          40873970
+        ],
+        [
+          41222909,
+          40250182
+        ],
+        [
+          41708970,
+          41602905
+        ],
+        [
+          40597572,
+          40144732
+        ],
+        [
+          40342748,
+          40600852
+        ],
+        [
+          40804975,
+          40557159
+        ]
+      ],
+      "passed": false,
+      "stage": "confirm",
+      "wins": 6
+    }
+  ]
+}

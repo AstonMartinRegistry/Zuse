@@ -1,6 +1,6 @@
 # What each measurement compares
 
-Start with the [latest six-program comparison](samples/selected-six-2715a6f/) for application results or [the Crate Map](ROUTER.md) for individual operations.
+Start with the [latest six-program comparison](samples/selected-six-7229113/) for application results or [the Crate Map](ROUTER.md) for individual operations.
 
 [Additional API measurements, patch comparisons and regressions](COVERAGE.md)
 
@@ -40,4 +40,4 @@ The revised selector counts offsets from the minimum. The same two seeds took 0.
 
 [Combined application and build study](COMBINED.md)
 
-The HTTP control sorts matching indices, report rows and prices with standard Rust sorts. The server benchmark recorded 1,728 requests/s for the control, 3,121 for page selection and 3,514 for all changes. Ratios use paired measurements. All 100,000 response digests matched. The separate async test compares running handler work directly on the event loop with bounded offloading. Measure throughput and tail latency together.
+The HTTP control sorts matching indices, report rows and prices with standard Rust sorts. The original server benchmark recorded 1,728 requests/s for the control, 3,121 for page selection and 3,514 for all changes. Ratios use paired measurements. All 100,000 response digests matched. The separate async test compares running handler work directly on the event loop with bounded offloading. Measure throughput and tail latency together.

@@ -2,9 +2,11 @@
 
 # zpeg · Parsing expression grammars
 
+[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **1.38–1.42× JSON, 1.266–1.269× TOML · Replay**
+
 **Patch**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**1.44–1.45× JSON, 1.27–1.28× TOML** · Baseline — pest 2.9.7, default diagnostics.
+**1.44–1.45× JSON, 1.27–1.28× TOML** · Original study baseline — pest 2.9.7, default diagnostics.
 
 **When to use it**
 

@@ -2,9 +2,11 @@
 
 # zhuff · Huffman decoder
 
+[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **8.23–10.03× · six file slices**
+
 **Standalone crate**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**8.04–9.93× on six file slices** · Baseline — bitstream-io 2.6.0 with a cached tree and identical compressed streams.
+**8.04–9.93× on six file slices** · Original study baseline — bitstream-io 2.6.0 with a cached tree and identical compressed streams.
 
 [Compare established options and Zuse results](../docs/CHOICES.md#huffman-decoding)
 

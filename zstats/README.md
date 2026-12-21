@@ -2,9 +2,11 @@
 
 # zstats · Rank queries
 
+[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **1.119–1.144× · three percentiles** · **13.45–13.77× · 128 narrow-range ranks on Mac**
+
 **Library**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-| Workload | Speedup | Rust baseline |
+| Workload | Original study | Rust baseline |
 |:--|--:|:--|
 | [p50, p95 and p99](#application-measurements) on 16,384 recorded request times | **1.09–1.13×** | Copy and use `select_nth_unstable`, median first |
 | [128 evenly spaced ranks](#when-counting-wins) on 300,001 synthetic values in a narrow range | **7.73–7.84×** | Copy and fully sort with `sort_unstable` |

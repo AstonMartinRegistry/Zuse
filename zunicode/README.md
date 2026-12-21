@@ -2,9 +2,11 @@
 
 # zunicode · Unicode normalization
 
+[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **2.478× NFC, 2.546× NFKC**
+
 **Patch**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**2.25× NFC, 2.31× NFKC** · Baseline — unicode-normalization 0.1.26, 31 text inputs.
+**2.25× NFC, 2.31× NFKC** · Original study baseline — unicode-normalization 0.1.26, 31 text inputs.
 
 **When to use it**
 

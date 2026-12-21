@@ -2,6 +2,8 @@
 
 # ztoken · BERT WordPiece
 
+[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **3.609× BERT, 2.892× MiniLM · Replay**
+
 **Experimental patches**　 /　 [Agent checklist](#agent-checklist)　 /　 [Language results](LANGUAGES.md)　 /　 [Setup](#test-the-patches)　 /　 [Verification](../docs/VERIFY.md)
 
 ztoken speeds up BERT token ID generation by processing common text in batches, reusing WordPiece lookups and precomputing Unicode normalization. It builds on [SBrandeis’s PR #2893](https://github.com/huggingface/tokenizers/pull/2893). The figures below measure the full stack, including that upstream work.

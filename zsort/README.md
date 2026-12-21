@@ -2,9 +2,11 @@
 
 # zsort · Partial selection
 
+[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **6.22–6.23×**
+
 **Library**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**5.84–5.90×** · Baseline — Rust sort_by_key on random keys.
+**5.84–5.90×** · Original study baseline — Rust sort_by_key on random keys.
 
 **When to use it**
 

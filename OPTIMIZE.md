@@ -4,6 +4,8 @@ Use this file as the agent instruction. Work in the user's target project. Keep 
 
 ## First pass
 
+Check the [performance review](docs/samples/selected-six-7229113/) when choosing a comparison. Treat saved-binary replays as leads. Keep shifts and masks as the default Morton control. Measure both target CPU profiles before proposing the table. For web changes, verify response equality and measure throughput, tail latency and peak memory together.
+
 1. Read the target instructions and preserve local changes. [Measure the current release build](#establish-the-baseline) and reserve a second input. Identify the hot operation and its output contract.
 2. From the Zuse checkout, scan the target with Python 3.11+. Use the compact summary first. Replace the sample path and operation with the actual project and a matching operation ID.
 

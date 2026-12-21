@@ -1,5 +1,7 @@
 # Verify the checkout
 
+[Review the latest measurements](samples/selected-six-7229113/) and run `python3 -B scripts/audit.py` to validate the published records. Timing a new build requires the corresponding benchmark fixtures.
+
 For the complete release check, run `bash scripts/verify-release.sh` from a clean Git checkout. Use a current stable Rust toolchain, Git and Python 3.11+. The script validates the catalog, benchmark records, parser sources, tests, package metadata and extracted source bundle. The standalone Cargo archive needs local overrides for zio, zmap and the JSON parser. Distribute the full source tree for this preview. Review [the usage terms](../NOTICE.md) before sharing it.
 
 Run `bash scripts/check.sh` to verify the routing profiles against both sets of recorded results, the local matcher, default features and optional batch routes. Follow the [held-out benchmark](samples/routing/) to test the routing decision on this CPU. The selected implementation can vary. Run `bash scripts/package-source.sh` to verify the catalog and tests from the extracted archive.

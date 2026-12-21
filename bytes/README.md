@@ -2,6 +2,8 @@
 
 # bytes · Buffer preallocation for fragmented reads
 
+[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **2.91–3.14× · Replay**
+
 **Third-party crate**　 /　 [Measurements](../docs/CHOICES.md#fragmented-network-reads)　 /　 [Bounded reader](../zio/fragmented.rs)
 
 **2.91–3.15×** the throughput of starting with an empty `BytesMut` buffer in bytes 1.12.2. Four local file workloads used length-prefixed messages, fragments of 1–57 bytes and a 32-message queue.

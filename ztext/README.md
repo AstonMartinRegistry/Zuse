@@ -2,9 +2,11 @@
 
 # ztext · Search and formatting
 
+[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **3.227× · Replay**
+
 **Library**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**3.22×** · Baseline — heck 0.5.0, Python identifiers.
+**3.22×** · Original study baseline — heck 0.5.0, Python identifiers.
 
 **When to use it**
 

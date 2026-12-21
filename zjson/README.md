@@ -2,6 +2,8 @@
 
 # zjson · Typed parsing and dynamic fields
 
+[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **1.333–1.339× typed, 1.500–1.514× dynamic**
+
 **Optional Cargo features**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
 **1.321–1.323×** for typed parsing on 100 GitHub issues. **1.50–1.53×** for batches of dynamic reads or edits, including parsing, against serde_json 1.0.157 on nine documents.

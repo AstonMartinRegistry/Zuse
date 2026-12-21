@@ -141,7 +141,7 @@
     "Ray queries",
     "Standalone crate",
     "The spatial query kernel uses a 4 KiB Morton spreading table to reduce repeated bit manipulation. The source already includes table.patch.",
-    "The lookup measured 2.3–3.0% overall across two build profiles. The original harness checked 57,344 reference answers and 192,000 adversarial queries per profile. Full oracle fixtures are held separately. Verify build cost and query cost together."
+    "The default build was 2.2% slower across 28 cases. The native build gained 2.5%. Every case matched the reference answers. Compare the complete build and query workload on the deployment CPU."
   ],
   [
     4,
@@ -149,7 +149,7 @@
     "HTTP handlers",
     "Application diff",
     "The detached server selects page boundaries, truncates reports and computes only requested quantiles. The diff illustrates the experiment against the Zuse benchmark app at dd940a5.",
-    "Page selection alone delivered 1.797× throughput, combined changes 2.044×. All 100,000 requests matched the reference digest. Median peak RSS was 22,612 versus 22,646 KiB. The portable [page API](../zsort/) implements the same approach. No frozen benchmark was changed."
+    "The saved server binaries reached 1.462× for page selection and 1.525× for the three changes together. All 100,000 measured requests matched the reference digest. The [page API](../zsort/) implements the same approach."
   ],
   [
     4,
@@ -157,6 +157,6 @@
     "Async responsiveness",
     "Application diff",
     "The Tokio prototype hands CPU-heavy handlers to one bounded Rayon worker. A permit covers execution and one additional request can wait in the worker queue.",
-    "On an eight-stream loopback test, health-check p99 fell from 15.37 to 1.04 ms while throughput fell 2.2%. The illustrative diff needs Rayon and application-specific admission control. Bound incoming work and cancellation separately."
+    "On eight streams, the saved-binary replay reduced health-check p99 from 14.07 to 1.26 ms. Throughput fell 1.63%. The diff needs Rayon and application-specific admission control. Bound incoming work and cancellation separately."
   ]
 ]

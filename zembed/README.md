@@ -2,9 +2,11 @@
 
 # zembed · CPU embeddings
 
+[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **1.371× short prose, 1.483× paragraphs · Replay**
+
 **Patch**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**1.35× short prose, 1.49× paragraphs** · Baseline — Hugging Face TEI 1.10.1, MiniLM CPU inference.
+**1.35× short prose, 1.49× paragraphs** · Original study baseline — Hugging Face TEI 1.10.1, MiniLM CPU inference.
 
 **When to use it**
 

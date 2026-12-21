@@ -2,9 +2,11 @@
 
 # zbuild · Build profiles
 
+[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **1.220× · Replay**
+
 **Cargo tool**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**1.225×** · Baseline — Cargo release defaults, nom_parse.
+**1.225×** · Original study baseline — Cargo release defaults, nom_parse.
 
 **When to use it**
 
