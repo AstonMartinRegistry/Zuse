@@ -20,7 +20,7 @@ Apply syn.patch and pm2.patch to their respective crate roots. Compare downstrea
 
 51 distinct derive tests and 46 additional proc-macro2 tests passed on both sides. Six executable pairs were byte-identical. Diagnostics matched across 39 compiler fixtures including 218 top-level spans. Nine fixtures requiring anyhow were excluded.
 
-Clean downstream rebuilds used prebuilt dependencies and reversed order on repeat. The [optimized zerocopy library](timings.txt) reached 1.065× then 0.936× against stock over six pairs each. The enum fixture reached 1.049× then 0.979× over eight pairs each. Keep stock versions. Full cold dependency builds and incremental edits remain unmeasured.
+Clean downstream rebuilds used prebuilt dependencies and reversed order on repeat. The [optimized zerocopy library](timings.txt) reached 1.065× then 0.936× against stock over six pairs each. The enum fixture reached 1.049× then 0.979× over eight pairs each. Keep stock versions. Cold dependency builds and incremental edits remain unmeasured on this Mac.
 
 ```text
 ░░▒▒▓▓██    ZMACRO
@@ -31,3 +31,14 @@ Clean downstream rebuilds used prebuilt dependencies and reversed order on repea
 A matched local-path check on OCI-spec 0.10.0 took 20.57 s unpatched and 18.55 s patched under the default dev profile. With a lean CI profile the same comparison reversed to 14.30 s and 16.47 s. These single pairs ran at different times on a shared worker. One patch also produced a dead-code warning. Keep the upstream crates.
 
 For disposable CI workspaces, test [the clean-build profile](../zbuild/clean-ci.toml) instead. The first two clean build pairs per crate reduced mean dev build time by 12.0% for OCI-spec and 14.3% for lsp-types 0.97.0. Fixture checks included four OCI image roundtrips and 135 LSIF entries. These gains came from changing build settings across the dependency graph. The LSP project used syn 3 and did not take the syn 2 patch. No macro expansion speedup has been established.
+
+### Repeating the CI profile comparison
+
+The [12 additional build pairs](../docs/samples/clean-ci.csv) used unmodified registry dependencies and empty target directories on Linux. Each pair built the library offline with two Cargo jobs. Both build orders ran on each project. All 24 resulting builds passed the corresponding fixture checks.
+
+| Clean development build | Shared worker, four pairs | Reserved physical core, two pairs |
+|:--|--:|--:|
+| OCI-spec 0.10.0 | 6.7% less time, 3/4 wins | 11.2% less time, 2/2 wins |
+| lsp-types 0.97.0 | 10.4% less time, 4/4 wins | 9.6% less time, 2/2 wins |
+
+Each percentage compares mean wall time with and without the profile. Other work shared CPU time in the first series, including one OCI build that took 4.7% longer with the profile. In the second series, only the two sibling threads of one physical core were reserved. The profile trades dependency debugging information and incremental compilation for shorter clean builds. Runtime performance was outside this test.

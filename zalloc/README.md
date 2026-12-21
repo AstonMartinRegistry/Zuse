@@ -71,8 +71,25 @@ With four workers, 512 slots each and 15.75 MiB queued, removing the pauses betw
 
 This models a worker that constantly hands off newly allocated buffers. Each wave fills the queue before consumption begins. There is no disk or network traffic. With workers still alive after 125 ms, median RSS was 25,036 KiB for zalloc, 25,070 for mimalloc and 4,562 for System. Measure response rate and memory together before trying this patch on a busy server.
 
+### How queue depth changes the result
+
+Four workers exchanged buffers across six queue depths. The unpaced version won all 36 pairs against mimalloc. With a fixed arrival rate, the largest measured advantage over System was 0.6%. For a server with time between requests, keeping System may save memory at almost the same delivery rate.
+
+| Slots per worker | Unpaced vs mimalloc | Unpaced vs System | Paced vs mimalloc | Unpaced idle KiB, zalloc / System |
+|--:|--:|--:|--:|--:|
+| 32 | 1.663× | 1.028× | 1.013× | 3,746 / 3,396 |
+| 40 | 1.543× | 1.028× | 1.022× | 4,096 / 3,654 |
+| 64 | 1.542× | 1.018× | 1.001× | 4,688 / 4,404 |
+| 80 | 1.446× | 1.089× | 1.006× | 5,256 / 4,510 |
+| 128 | 1.735× | 1.225× | 1.048× | 8,250 / 4,486 |
+| 256 | 1.542× | 1.311× | 1.047× | 12,908 / 4,496 |
+
+The [paced harness](../docs/samples/depth/paced.rs) allowed 5.5 µs per response between wave starts. The [unpaced harness](../docs/samples/depth/unpaced.rs) started each wave immediately after the last. Each condition used the same seeds and CPU pair across the three allocators. All 8,847,360 responses from 216 processes passed byte and digest checks. The [raw samples](../docs/samples/depth/cross-0.csv) and five companion CSVs can be checked with `python3 scripts/depth.py`. These measurements do not establish a universal queue threshold.
+
+A [second comparison](../docs/samples/depth/boundary/boundary-0.csv) held the six new seeds and CPU assignments fixed across 64 and 80 slots. At 64 slots the unpaced result against System reversed to 0.97× (two wins in six). At 80 slots zalloc reached 1.12× System and 1.53× mimalloc. Paced delivery at 80 was within 0.2% of both. All 72 additional processes passed their checks.
+
 ### Safety and remaining work
 
-A separate Linux run passed 52 optimized tests and 47 tests in a checked configuration, with overlapping coverage. Ten 90-second [cross-thread handoff trials](verify_handoff.rs) transferred 459,743,232 vectors. The receiver checked bytes, enlarged the vectors, rechecked contents and released them while threads were repeatedly replaced. These tests use guarded.patch. No global allocator is installed by the toolkit.
+A separate Linux run passed 52 optimized tests and 47 tests in a checked configuration, with overlapping coverage. Ten 90-second [cross-thread handoff trials](verify_handoff.rs) transferred 459,743,232 vectors. The receiver checked bytes, enlarged the vectors, rechecked contents and released them while threads were repeatedly replaced. Eight more five-minute trials with seeds 913110–913117 verified another 1,104,281,600 handoffs and 997,650,110,390 original payload bytes. These tests use guarded.patch. No global allocator is installed by the toolkit.
 
 Tests cover the observed startup schedules, exercised alignment and resize cases, thread exit and a bounded set of memory patterns. Other interleavings, untested platforms, different fork callbacks, process-wide allocation failures and long-term retention remain open. No general memory safety proof or sanitizer clearance is claimed. A production decision requires independent allocator review, platform-specific checks and an application-level comparison under the actual memory ceiling.

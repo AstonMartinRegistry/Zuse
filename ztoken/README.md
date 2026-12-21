@@ -20,7 +20,7 @@ Apply 02-starter.patch and place default.bin in tk-encode/src/normalizers/. Rege
 
 ### Smaller change for released tokenizers
 
-Use [wordpiece-0232.patch](wordpiece-0232.patch) alone against unmodified tokenizers 0.23.2 to test a reusable UTF-8 scratch string and one vocabulary lookup per probe. This independent experiment keeps the released API. It achieved **1.051–1.058×** warm ID throughput on 3,005 new rows across five groups. Books and README lines sometimes gained less than 3%. The 12.96–14.40× measurement above uses a different development stack.
+Use [wordpiece-0232.patch](wordpiece-0232.patch) alone against unmodified tokenizers 0.23.2 to test a reusable UTF-8 scratch string and one vocabulary lookup per probe. This independent experiment keeps the released API. It achieved **1.051–1.058×** warm ID throughput on 3,005 new rows across five groups. Books and README lines sometimes gained less than 3%. The 12.96–14.40× measurement below uses a different development stack.
 
 Each run matched 14,282 encoding checks with and without special tokens, plus 88 direct WordPiece cases covering unknown tokens, boundaries and Unicode. Token strings, byte offsets and masks were checked outside the timed region. The scratch variant matched stock retained string capacities on 40 fragmented inputs. Each process used eight alternating pairs per group. [Forward](fixed-forward.txt) · [Reverse](fixed-reverse.txt) · [Capacity checks](capacity.txt). In the capacity file the last six columns are total and maximum bytes for stock, an earlier rejected variant and the fixed variant. Total process memory and the full upstream suite remain unverified.
 
@@ -51,3 +51,18 @@ A search service knows the target vocabulary ID in advance. It can collect token
 The baseline was the faster of tokenizers 0.23.2 encode and encode_fast plus selective encode, selected by median full-stream time. Two passes with eight rotating process groups each used 12 disjoint batches. Input reading and vocabulary-ID discovery were outside timing. Validation matched all IDs and byte offsets on 12,298 held-out rows. The two sparse cases maintained a lead from batch four. Lazy loading delayed the first matching batch to about 25 ms versus 3.4 ms with both models ready.
 
 On a separate 785-title batch with 48 matches, the already-loaded hybrid reached 6.74–6.93×. Including both model loads took 72 ms vs 48 ms for the released encoder, with about 21.85 vs 14.7 MiB peak process memory including verification. Keep the released path for one-off jobs. See [stream A](../docs/samples/highlight/times-0.txt), [stream B](../docs/samples/highlight/times-1.txt), [startup A](../docs/samples/highlight/cold-0.txt) and [startup B](../docs/samples/highlight/cold-1.txt). Recalculate with `python3 scripts/highlight.py`.
+
+### First highlight after startup
+
+When first-hit latency matters, load both encoders before accepting traffic. In a [separate test](../docs/samples/highlight/staged.rs), four batches of 500 documentation lines had no matches. Switching vocabulary IDs in batch five produced the first hit. Across all 6,000 rows, 449 required highlights.
+
+| Strategy | Ready in ms | First matching batch in ms | Whole stream in ms | Process CPU in ms | Peak MiB |
+|:--|--:|--:|--:|--:|--:|
+| Released encode_batch, two threads | 23 | 16.0–16.2 | 224–229 | 420–427 | 18.1 |
+| Load offset encoder on first hit | 46 | 23.4–23.5 | 99–100 | 106–107 | 20.5 |
+| Load both serially up front | 71 | 3.4 | 104–105 | 112 | 22.8 |
+| Load both concurrently up front | 60–61 | 3.35–3.41 | 95–96 | 139–141 | 24.9 |
+
+Starting both loaders together delivered **2.35–2.36×** the throughput of the fastest released strategy for this delayed-hit stream and **1.64–1.67×** for mixed queries with 1,409 matches. Serial loading removed the same first-hit stall with less CPU. With offsets for every book line, concurrent loading fell to 0.72–0.74×. The first-hit times exclude startup. Whole-stream wall time includes model loads and drops. Process CPU includes setup outside that interval.
+
+[Forward](../docs/samples/highlight/staged-0.txt) and [reverse](../docs/samples/highlight/staged-1.txt) used eight rotating groups each. Two-thread configurations shared one physical core. The comparison selects the fastest median of released encode, encode_fast with offset recovery and two-thread encode_batch, then takes the median paired ratio. Recalculate with `python3 scripts/highlight.py`. A separate parity pass checked all 12,298 rows. The two-model setup still depends on the development stack.
