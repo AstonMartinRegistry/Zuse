@@ -4,11 +4,11 @@
 
 **Zuse + upstream** · The full stack includes upstream WordPiece changes.
 
-**3.609× BERT, 2.892× MiniLM** · Hugging Face tokenizers 1.0.0, warm IDs, full stack
+**3.396–3.402× BERT, 2.773–2.776× MiniLM** · Hugging Face tokenizers 1.0.0, warm IDs, full stack
 
 **When to use it**
 
-Try it when a loaded WordPiece model repeatedly produces token IDs. Keep the existing encoder if you need byte offsets.
+Use for repeated WordPiece ID batches without offsets. Keep legacy punctuation off as tested. Enabling it can change IDs for 142 characters compared with 1.0.0.
 
 ztoken speeds up BERT token ID generation by processing common text in batches, reusing WordPiece lookups and precomputing Unicode normalization. It builds on [SBrandeis’s PR #2893](https://github.com/huggingface/tokenizers/pull/2893). The figures below measure the full stack, including that upstream work.
 
@@ -36,14 +36,14 @@ Compare IDs, row lengths, masks, padding, truncation, special tokens and any req
 
 | Model and paired samples | Files | Forward | Reverse | IDs checked |
 |:--|--:|--:|--:|--:|
-| [BERT-base-uncased](../docs/samples/bert-v1.csv) | 36 | 3.630× | 3.617× | 3,891,500 |
-| [MiniLM-L6-v2](../docs/samples/minilm-v1.csv) | 36 | 2.892× | 2.897× | 32,069,120 |
+| [BERT-base-uncased](../docs/samples/bert-v1.csv) | 36 | 3.396× | 3.402× | 3,891,500 |
+| [MiniLM-L6-v2](../docs/samples/minilm-v1.csv) | 36 | 2.776× | 2.773× | 32,069,120 |
 | [Multilingual BERT, cased](../docs/samples/mbert-cased-v1.csv) | 31 | 2.097× | 2.104× | 1,244,977 |
 | [Multilingual BERT, uncased](../docs/samples/mbert-uncased-v1.csv) | 31 | 3.581× | 3.572× | 1,129,341 |
 
 Every timed file matched [Hugging Face tokenizers 1.0.0](https://docs.rs/crate/tokenizers/1.0.0) on every ID and row length. These are **warm, single-threaded throughput ratios** with automatic special tokens off. They exclude model loading, inference and byte offsets. MiniLM pads or truncates each row to 128 tokens.
 
-Benchmark each model on the languages you serve. On 3,923 Traditional Chinese lines, BERT-base-uncased reached 3.15–3.16× and cased multilingual BERT reached 1.72×.
+Benchmark each model on the languages you serve. On 3,923 Traditional Chinese lines, BERT-base-uncased reached 2.62–2.63× and cased multilingual BERT reached 1.72×.
 
 [Compare all 31 languages and the separate Chinese test](LANGUAGES.md). The 36-file set adds five books to the 31 language files.
 
@@ -54,10 +54,10 @@ Benchmark each model on the languages you serve. On 3,923 Traditional Chinese li
 | Your application needs | Setting | Evidence |
 |:--|:--|:--|
 | The token IDs used by 1.0.0 | Leave `release-bert-punctuation` **off** | The default build matched 1.0.0 in 3,054,498 row comparisons across five models. |
-| Compatibility with an index built using 0.23.2 | Enable `tk-encode/release-bert-punctuation` | This was the timed configuration. It matched the older rules on targeted tests and can differ from 1.0.0 on 142 known characters. |
+| Compatibility with an index built using 0.23.2 | Enable `tk-encode/release-bert-punctuation` | Earlier timings used this option. It matched the older rules on targeted tests and can differ from 1.0.0 on 142 known characters. |
 | Original byte offsets for highlighting | Keep an encoder that returns native offsets | This development path returns IDs only. |
 
-The two punctuation settings agreed on the timed inputs. We measured the default setting for correctness only. Validate your own model, including special tokens, before changing an existing index.
+The 36 timed files did not expose the difference between punctuation modes. The current BERT and MiniLM comparison checks the default setting on 305 additional probe rows per model before timing. These include 142 characters between letters, 142 cases with marks and 21 further probes. Validate your own model, including special tokens, before changing an existing index.
 
 ## Test the patches
 

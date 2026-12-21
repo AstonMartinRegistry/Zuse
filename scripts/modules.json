@@ -77,7 +77,7 @@
     "BERT WordPiece",
     "Patch",
     "Generate WordPiece IDs for indexing and compare every row against your existing tokenizer.",
-    "Measured against tokenizers 1.0.0 with models loaded. The timed stack enabled legacy punctuation. Leave it off for 1.0.0 behavior. Native offsets are unavailable."
+    "Measured against tokenizers 1.0.0 with models loaded. The timed stack uses 1.0.0 punctuation. Enabling legacy punctuation can change IDs for 142 characters. Native offsets are unavailable."
   ],
   [
     3,

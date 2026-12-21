@@ -8,11 +8,11 @@
 
 **When to use it**
 
-Move CPU work to a bounded worker when it stalls the Tokio event loop and tail latency matters more than peak throughput.
+Use a bounded worker when CPU work stalls a Tokio event loop. Throughput fell 1.63% in this test.
 
 The Tokio prototype hands CPU-heavy handlers to one bounded Rayon worker. A permit covers execution and one additional request can wait in the worker queue.
 
-On eight streams, health-check p99 fell from 14.07 to 1.26 ms. Throughput fell 1.63%. The diff needs Rayon and application-specific admission control. Bound incoming work and cancellation separately.
+The diff needs Rayon and application-specific admission control. Bound incoming work and cancellation separately.
 
 ```text
 ░░▒▒▓▓██    ZASYNC

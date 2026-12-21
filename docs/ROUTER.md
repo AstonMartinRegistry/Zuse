@@ -94,7 +94,7 @@ The scan reads local files. Confirm each hint with a profiler. Some results use 
 | [Web · Ordered pages and ranks](../zweb/) | axum | zweb handler changes | Zuse integration | Rust sort_unstable_by and sort_unstable | 1.525× vs full sorting across three handler changes | Check filter selectivity and pagination depth. |
 | [Async · CPU work on a Tokio loop](../zasync/) | tokio | Bounded Rayon worker with Tokio | Zuse integration | Inline CPU work on Tokio | p99 fell from 14.07 to 1.26 ms on eight streams. Throughput fell 1.63% | Monitor throughput and cancellation. |
 | [Text · Normalize Unicode](../zunicode/) | unicode-normalization | zunicode | Zuse patch | unicode-normalization 0.1.26 | 2.478× NFC and 2.546× NFKC vs unicode-normalization | Match normalization form and Unicode version. |
-| [Text · Warm WordPiece IDs](../ztoken/) | tokenizers | ztoken with upstream WordPiece work | Zuse + upstream | Hugging Face tokenizers 1.0.0 | Full stack · 3.609× BERT, 2.892× MiniLM vs tokenizers 1.0.0 | Check model and language. Keep upstream for offsets. |
+| [Text · Warm WordPiece IDs](../ztoken/) | tokenizers | ztoken with upstream WordPiece work | Zuse + upstream | Hugging Face tokenizers 1.0.0 | Full stack · 3.396–3.402× BERT, 2.773–2.776× MiniLM vs tokenizers 1.0.0 | Keep legacy punctuation off for 1.0.0 behavior. Check model and language. Keep upstream for offsets. |
 | [Memory · 24 queued responses](CHOICES.md#memory-allocation) | mimalloc | mimalloc | Third-party | Rust System | 8.03 ms vs System 30.02 ms on a warm Linux test | Check peak RSS and get approval for global allocator changes. |
 
 </details>

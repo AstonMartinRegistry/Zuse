@@ -8,7 +8,7 @@
 
 **When to use it**
 
-Test mimalloc when large response buffers are allocated and freed frequently. Check peak memory as well as latency.
+Test for frequent large response allocations. Peak memory rose about 68% in this test (11,196 to 18,806 KiB).
 
 [Setup and memory measurements](../docs/CHOICES.md#memory-allocation)
 
