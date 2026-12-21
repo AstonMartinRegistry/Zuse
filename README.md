@@ -8,9 +8,9 @@
 
 **Zuse is a Rust performance toolkit for developers and coding agents.** It helps you compare standard Rust, released crates and Zuse algorithms on your hardware. For stable workloads, [build-time selection](docs/ROUTING.md#build-time-selection) compares release binaries and keeps the fastest confirmed implementation without runtime calibration.
 
-### 1.495× across six Rust workloads with build-time selection
+### 1.494× across six Rust workloads with build-time selection
 
-The [six-program benchmark](docs/samples/selected-six-b41b11c/) measured **1.4946×** with automatic selection and **1.4997×** with a manually combined configuration against stock Rust. The automatic result means about 33% less elapsed time on a geometric-mean basis. This experiment used the allocation prototype and the original selector. Performance depends on your workload.
+The [six-program benchmark](docs/samples/selected-six-2715a6f/) measured **1.49386×** with automatic selection and **1.49532×** with a manual combination against stock Rust. The updated selector chose packaged `zsystem` for allocation. Across all six applications, the automatic build used about 33% less elapsed time on a geometric-mean basis. Gains vary by workload.
 
 ```
 ZUSE

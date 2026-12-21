@@ -1,0 +1,186 @@
+{
+  "arch": "x86_64",
+  "bin": "replay",
+  "builds": [
+    {
+      "build_ms": 154,
+      "bytes": 473664,
+      "executable": "baseline/build/release/replay",
+      "features": null,
+      "profile": "baseline"
+    },
+    {
+      "build_ms": 148,
+      "bytes": 473664,
+      "executable": "candidate-1/build/release/replay",
+      "features": "direct",
+      "profile": "candidate-1"
+    },
+    {
+      "build_ms": 150,
+      "bytes": 473664,
+      "executable": "candidate-2/build/release/replay",
+      "features": "reuse",
+      "profile": "candidate-2"
+    }
+  ],
+  "executable": "candidate-2/build/release/replay",
+  "features": "reuse",
+  "mode": "select",
+  "offline": true,
+  "os": "linux",
+  "package": null,
+  "policy": "paired-v2",
+  "schema": 1,
+  "selected": 2,
+  "timeout_seconds": 60,
+  "timings": [
+    {
+      "candidate": 1,
+      "median_speedup": 1.092042040577656,
+      "paired_ns": [
+        [
+          56303013,
+          51148217
+        ],
+        [
+          55237187,
+          51693919
+        ],
+        [
+          56474411,
+          51803387
+        ],
+        [
+          56358862,
+          51520294
+        ],
+        [
+          55904096,
+          51787751
+        ],
+        [
+          56783998,
+          51167605
+        ],
+        [
+          55998041,
+          51958638
+        ],
+        [
+          54998884,
+          51097478
+        ],
+        [
+          56072500,
+          50904578
+        ],
+        [
+          55746415,
+          49871489
+        ]
+      ],
+      "passed": true,
+      "stage": "screen",
+      "wins": 10
+    },
+    {
+      "candidate": 2,
+      "median_speedup": 1.340687743081676,
+      "paired_ns": [
+        [
+          55690877,
+          41667275
+        ],
+        [
+          56535261,
+          42217711
+        ],
+        [
+          56397587,
+          41057411
+        ],
+        [
+          56885577,
+          41958410
+        ],
+        [
+          55790139,
+          41654605
+        ],
+        [
+          55372491,
+          41552062
+        ],
+        [
+          56135714,
+          41687360
+        ],
+        [
+          56921103,
+          40720237
+        ],
+        [
+          56008072,
+          42530315
+        ],
+        [
+          55779964,
+          41564045
+        ]
+      ],
+      "passed": true,
+      "stage": "screen",
+      "wins": 10
+    },
+    {
+      "candidate": 2,
+      "median_speedup": 1.3694823677806278,
+      "paired_ns": [
+        [
+          32955927,
+          23609640
+        ],
+        [
+          33094253,
+          24047526
+        ],
+        [
+          33290611,
+          24428765
+        ],
+        [
+          33671820,
+          24349009
+        ],
+        [
+          33101010,
+          24519677
+        ],
+        [
+          33429303,
+          24030794
+        ],
+        [
+          33163862,
+          24802594
+        ],
+        [
+          32940649,
+          23897288
+        ],
+        [
+          32854127,
+          24449045
+        ],
+        [
+          32931683,
+          24904425
+        ]
+      ],
+      "passed": true,
+      "stage": "confirm",
+      "wins": 10
+    }
+  ]
+}

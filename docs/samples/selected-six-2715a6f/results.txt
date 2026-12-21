@@ -1,0 +1,50 @@
+alloc direct screen 1.0920 10
+alloc reuse screen 1.3407 10
+alloc reuse confirm 1.3695 10
+alloc selected reuse
+aosoa selected static
+classic direct screen 0.9941 2
+classic selected static
+generics selected static
+huffman direct screen 1.0102 7
+huffman selected static
+webapp direct screen 1.0071 8
+webapp selected static
+cycles vs stock stock static forced direct reuse selected selected vs forced [95%] wins
+alloc 1.00000 1.53813 1.65509 1.63509 1.92050 1.92193 1.16123 1.15678–1.17734 12
+aosoa 1.00000 1.17141 1.17422 1.17110 1.17141 1.17206 0.99816 0.99450–1.00550 7
+classic 1.00000 1.49424 1.49436 1.49464 1.49618 1.49050 0.99742 0.99382–1.00085 4
+generics 1.00000 1.15888 1.15905 1.15915 1.15897 1.15877 0.99976 0.99875–1.00073 5
+huffman 1.00000 1.11164 1.12460 1.12561 1.12539 1.11178 0.98860 0.98768–0.98929 0
+webapp 1.00000 4.28032 4.32719 4.30244 4.30449 4.28212 0.98959 0.98862–0.99047 0
+suite 1.00000 1.56771 1.59363 1.58849 1.63205 1.62660 1.02069 1.01938–1.02339 -
+alloc direct vs forced 0.98792 0.98448–0.99536
+suite direct vs forced 0.99678 0.99568–0.99830
+alloc reuse vs direct 1.17455 1.16564–1.18832
+suite reuse vs direct 1.02742 1.02584–1.02938
+alloc reuse vs forced 1.16036 1.15453–1.17417
+suite reuse vs forced 1.02411 1.02280–1.02628
+suite selected vs stock 1.62660 1.62522–1.63069
+suite selected vs static 1.03757 1.03682–1.04036
+suite selected vs forced 1.02069 1.01938–1.02339
+suite selected vs direct 1.02399 1.02267–1.02628
+suite selected vs reuse 0.99666 0.99485–0.99891
+wall_s vs stock stock static forced direct reuse selected selected vs forced [95%] wins
+alloc 1.00000 1.30070 1.37170 1.35634 1.48279 1.49120 1.08712 1.07907–1.09915 12
+aosoa 1.00000 1.16757 1.16410 1.16713 1.16866 1.16773 1.00312 0.99586–1.00915 7
+classic 1.00000 1.45662 1.46054 1.45237 1.46012 1.45641 0.99718 0.98710–1.00642 6
+generics 1.00000 1.14426 1.14768 1.14229 1.14104 1.14701 0.99942 0.98802–1.00820 6
+huffman 1.00000 1.09221 1.10939 1.11348 1.11100 1.09651 0.98840 0.98285–0.99161 0
+webapp 1.00000 3.49544 3.51598 3.49162 3.48529 3.48425 0.99098 0.98531–0.99487 2
+suite 1.00000 1.45945 1.47838 1.47291 1.49532 1.49386 1.01047 1.00740–1.01355 -
+alloc direct vs forced 0.98880 0.98734–0.99651
+suite direct vs forced 0.99630 0.99356–0.99990
+alloc reuse vs direct 1.09323 1.08138–1.09904
+suite reuse vs direct 1.01522 1.01115–1.01768
+alloc reuse vs forced 1.08099 1.07240–1.09170
+suite reuse vs forced 1.01146 1.00818–1.01453
+suite selected vs stock 1.49386 1.48838–1.49892
+suite selected vs static 1.02357 1.02062–1.02709
+suite selected vs forced 1.01047 1.00740–1.01355
+suite selected vs direct 1.01422 1.01048–1.01687
+suite selected vs reuse 0.99902 0.99593–1.00236

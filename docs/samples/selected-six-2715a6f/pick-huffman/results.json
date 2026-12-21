@@ -1,0 +1,81 @@
+{
+  "arch": "x86_64",
+  "bin": "replay",
+  "builds": [
+    {
+      "build_ms": 148,
+      "bytes": 473664,
+      "executable": "baseline/build/release/replay",
+      "features": null,
+      "profile": "baseline"
+    },
+    {
+      "build_ms": 147,
+      "bytes": 473664,
+      "executable": "candidate-1/build/release/replay",
+      "features": "direct",
+      "profile": "candidate-1"
+    }
+  ],
+  "executable": "baseline/build/release/replay",
+  "features": null,
+  "mode": "select",
+  "offline": true,
+  "os": "linux",
+  "package": null,
+  "policy": "paired-v2",
+  "schema": 1,
+  "selected": 0,
+  "timeout_seconds": 60,
+  "timings": [
+    {
+      "candidate": 1,
+      "median_speedup": 1.0102400548230133,
+      "paired_ns": [
+        [
+          302197073,
+          298954786
+        ],
+        [
+          304009055,
+          300609011
+        ],
+        [
+          307052732,
+          299157499
+        ],
+        [
+          306073773,
+          298729296
+        ],
+        [
+          306965976,
+          300644965
+        ],
+        [
+          303764673,
+          300865920
+        ],
+        [
+          304456829,
+          303089003
+        ],
+        [
+          301743525,
+          301808709
+        ],
+        [
+          302569915,
+          304365843
+        ],
+        [
+          302727569,
+          303803201
+        ]
+      ],
+      "passed": false,
+      "stage": "screen",
+      "wins": 7
+    }
+  ]
+}
