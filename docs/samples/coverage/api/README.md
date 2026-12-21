@@ -6,7 +6,7 @@ Each pair covers the same workload and method combinations. Input preparation an
 
 | Program | Workloads | Runs |
 |:--|:--|:--|
-| text8 | Search, integer formatting and report writing | [Forward](text8-forward.csv) · [Reverse](text8-reverse.csv) |
+| text8 | Search and integer formatting | [Forward](text8-forward.csv) · [Reverse](text8-reverse.csv) |
 | order8 | Ordered pages, rank selection and full sorts with a key callback | [Forward](order8-forward.csv) · [Reverse](order8-reverse.csv) |
 | radix8 | Full stable sorts with inlined keys, radix and counting controls | [Forward](radix8-forward.csv) · [Reverse](radix8-reverse.csv) |
 | owned8 | Sorting records with owned vendor names | [Forward](owned8-forward.csv) · [Reverse](owned8-reverse.csv) |

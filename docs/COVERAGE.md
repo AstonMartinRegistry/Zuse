@@ -14,7 +14,7 @@ We audited the toolkit at [523f335](https://github.com/AstonMartinRegistry/Zuse/
 | Compute p50, p95 and p99 on that trace | Zuse took **58.0 µs** and direct Rust selection 57.8 µs. Full sorting took 312.3 µs. | Direct selection is competitive. Do not extrapolate from clustered ranks. |
 | Read registry lines from an in-memory buffer | With a 128-byte buffer, zio took **1.12 ms** and bstr 1.14.0 took 1.51 ms. With seven bytes, zio took 8.36 ms and bstr 6.59 ms. | Test the real buffer size and whether reads can stall. |
 | Count registry values | zmap took 447 µs and probing a Rust map before allocating a key took **428 µs**. | Measure a borrowed lookup first on repeated keys. |
-| Append unsigned 32-bit integers to a string | Zuse's buffer took 378 µs against **201 µs** for itoa 1.0.19. | Prefer the released formatter for this loop. Measure whole CSV reports separately. |
+| Append unsigned 32-bit integers to a string | Zuse's buffer took 378 µs against **201 µs** for itoa 1.0.19. | Prefer the released formatter for this loop. |
 
 The nearly sorted test used rustc 1.103.0-nightly (f80689d74), the checked-in hook inside a local copy of Rust's sort, a matching copy without that hook, and the nightly standard library. Ratios above use the standard library. [Seven patterns and seven lengths](samples/coverage/near.rs) ran on each of two seeds, including 127 and 128 elements. Inputs were copied outside timing and every output was compared with stable sorting. Other variants of the hook need separate validation.
 
@@ -43,6 +43,6 @@ For the remaining entries this audit used existing evidence for [zbuild](../zbui
 
 Run `python3 scripts/coverage.py` from the repository root. This verifies sample counts and recomputes the figures. It does not compile the benchmarks. Raw input corpora and the local standard-library checkout are excluded.
 
-- The [API samples](samples/coverage/api/) contain 28,532 timed observations across 248 driver and workload combinations in 12 programs. Each row gives workload, method, round and nanoseconds. Methods rotated and reversed across two processes after checking the results. Times above are pooled medians per method. Use `radix8` for full numeric sorting because the earlier `order8` key callback adds indirect calls.
+- The [API samples](samples/coverage/api/) contain 28,388 timed observations across 246 driver and workload combinations in 12 programs. Each row gives workload, method, round and nanoseconds. Methods rotated and reversed across two processes after checking the results. Times above are pooled medians per method. Use `radix8` for full numeric sorting because the earlier `order8` key callback adds indirect calls.
 - A and B contain 80 generated cases each. The two extra files contain 24 cases per text split. Columns give workload, round, repetitions, control ns and patch ns. Each ratio is the median of 12 paired control times divided by their corresponding patch times. Order alternated within runs. Values above one favor the patch.
 - The near files add length after workload and give three times in order of standard library, local copy and hook. The allocation files give operation, round, calls and elapsed ns. Their two suffixes identify repeated runs.

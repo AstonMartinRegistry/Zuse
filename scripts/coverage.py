@@ -65,7 +65,7 @@ def apis():
             forward = seen
         else:
             assert order == "reverse" and forward == seen
-    assert len(cases) == 248 and sum(map(len, times.values())) == 28532
+    assert len(cases) == 246 and sum(map(len, times.values())) == 28388
     for key, values in sorted(times.items()):
         print(*key, f"{median(values) / 1000:.3f} us", len(values), "samples")
 
