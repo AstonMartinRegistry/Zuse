@@ -8,6 +8,7 @@
 #![forbid(unsafe_code)]
 pub mod find;
 pub mod itoa;
+pub mod route;
 pub mod sort;
 pub mod stats;
 
@@ -155,3 +156,7 @@ pub mod phase3 {
     pub use super::search_candidate::AdaptiveSet;
     pub use super::utf8_candidate::verify_field;
 }
+
+#[cfg(feature = "phase3")]
+#[doc = include_str!("../docs/ROUTING.md")]
+pub mod routing;

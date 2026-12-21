@@ -1,5 +1,7 @@
 # Verify the checkout
 
+Run `bash scripts/check.sh` to verify the routing profiles against both sets of recorded results, the local matcher, default features and optional batch routes. Follow the [held-out benchmark](samples/routing/) to test the routing decision on this CPU. The selected implementation can vary. Run `bash scripts/package-source.sh` to verify the catalog and tests from the extracted archive.
+
 Run commands from the repository root. The root crate uses Rust 2021. The command and the isolated experimental crates were tested with Rust 1.100 on Linux x86-64. The allocator targets Linux. The declared root minimum Rust version is 1.88 and has not been checked independently.
 
 ```sh

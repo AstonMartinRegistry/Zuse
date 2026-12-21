@@ -4,6 +4,9 @@ The root Cargo crate installs the portable library and optional tuner. Patch fol
 
 | Category | Folder | Role | Integration |
 |---|---|---|---|
+| Routing | [Calibration](../src/route.rs) | Compare pure functions on local data | Root API |
+| Routing | [Batch routes](../src/routing.rs) | Sort, UTF-8, decimal and literal search | Cargo feature `phase3` |
+| Routing | [Evidence](../scripts/evidence.py) | Generate benchmark priorities from both passes | [Agent CLI](ROUTING.md) |
 | Build | [zbuild](../zbuild/) | Build profiles | Cargo tool |
 | Algorithms | [zsort](../zsort/) | Partial selection | Library |
 | Algorithms | [zstats](../zstats/) | Rank queries | Library |

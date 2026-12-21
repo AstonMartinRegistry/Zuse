@@ -4,6 +4,10 @@
 
 The baseline is the function, upstream dependency or application pattern being replaced. For a throughput ratio above 1, larger is faster. A measurement describes the named workload only. Missing comparisons stay unscored. [Release criteria](../OPTIMIZE.md) apply separately to every change.
 
+## Routing
+
+The [routed batch measurements](samples/routing/) include workload checks, dispatch and output allocation against the same control called directly. They exclude route construction. The [algorithm studies](samples/phase-three/) instead compare each direct operation with its strongest measured control. The [dashboard comparison](samples/phase-two/) covers several operations together.
+
 ## Standard library
 
 The [page benchmark](../scripts/pages.rs) builds a stable index with Rust’s `sort_by_key` and extracts 50 positions. Both implementations return exactly the same original indices. For random keys the geometric means were 5.84× and 5.90× across three lengths and three offsets per seed. Duplicates reduced these to 2.20× and 2.03×. One duplicate-heavy result was 0.98×. [First sample](samples/j00837.txt) · [Second sample](samples/j00838.txt)

@@ -1,6 +1,6 @@
 # Phase three · source studies and benchmarks
 
-Four experimental Rust implementations combine techniques found in earlier crate screens. Each exposes one narrow operation under [the optional phase3 feature](../../USAGE.md#phase-three-research). There is no automatic substitution. All four have losing workloads.
+Four experimental Rust implementations combine techniques found in earlier crate screens. Each exposes one narrow operation under [the optional phase3 feature](../../USAGE.md#phase-three-research). The [routing layer](../../ROUTING.md) uses these measurements to prioritize comparisons and selects implementations after local calibration. All four have losing workloads.
 
 ## What held up
 

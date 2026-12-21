@@ -37,6 +37,33 @@ class RouterTest(unittest.TestCase):
             path = row["source"].split("/blob/main/")[1].split("#")[0]
             self.assertTrue((ROOT / path).is_file(), path)
 
+    def test_routing(self):
+        routes = json.loads(run("--profiles", "--json"))
+        self.assertEqual(len(routes), 92)
+        self.assertEqual(sum(v["action"] == "benchmark_candidate" for v in routes.values()), 32)
+        for key in ("utf8/variable_ascii", "sort/clustered83x11", "decimal/round", "search/forward/16"):
+            route = routes[key]
+            self.assertEqual(route["action"], "benchmark_candidate")
+            self.assertEqual(route["runtime"], "zuse::routing::" + key.split("/")[0])
+            self.assertEqual(route["passed"], 6)
+        for key in ("utf8/variable_languages", "utf8/ascii16", "sort/tiny", "decimal/full", "search/collision/16"):
+            self.assertEqual(routes[key]["action"], "prefer_control")
+        self.assertEqual(json.loads(run("--route", "unknown", "--json"))["unknown"]["action"], "keep_original")
+        self.assertIn(b"zuse::routing::sort", run("--route", "sort/clustered83x11"))
+        self.assertIn(b"smoothutf8", run("--route", "utf8/variable_languages"))
+        self.assertIn(b"sort/clustered83x11", run("--html"))
+        self.assertEqual({k: v for row in json.loads(run("--bundle", "phase3", "--json"))
+                          for k, v in row["profiles"].items()}, routes)
+
+    def test_project_routes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            (project / "Cargo.toml").write_text("[workspace]\n")
+            (project / "main.rs").write_text("rows.sort_unstable(); let ok = std::str::from_utf8(x).is_ok();")
+            found = json.loads(run("--project", project, "--bundle", "phase3", "--json"))
+            self.assertEqual({r["operation"] for r in found}, {"byte-sort", "utf8"})
+            self.assertTrue(all(r["locations"] and r["profiles"] for r in found))
+
     def test_project(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp)

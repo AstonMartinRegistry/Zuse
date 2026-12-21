@@ -1,5 +1,9 @@
 # Crate Map
 
+[Route by workload](ROUTING.md) · [Local routing trials](samples/routing/) · [Source inventory](samples/phase-three/sources.csv)
+
+The catalog contains 50 comparisons. Four include 92 measured profiles. In 32 profiles the candidate passed all six runs. In the other 60 start with the controls. Always confirm the target project separately.
+
 Start with the operation you measured. Each row suggests the first comparison to run on your data. Follow the workload link for the tested versions, controls and limitations. A crate name in a lockfile is only a clue. Check the active features, target and hot path.
 
 | Workload | Crates to match | Try first | Evidence | Check before switching |
@@ -49,6 +53,11 @@ Start with the operation you measured. Each row suggests the first comparison to
 | [Image · JPEG to owned RGBA8](samples/router/jpeg/) | image, zune-jpeg | zune-jpeg 0.5.17 with direct RGBA output | 1.21–1.24× vs image 0.25.10 on synthetic 256–257 × 193 tiles | Both use the same decoder. Grain reached 1.02–1.03×. Test real photos and color conversion. |
 | [Compression · Warm raw LZ4 blocks](samples/router/lz4/) | lz4_flex | lz4_flex 0.11.7 block::decompress_into | 1.62–4.55× vs forward-copy Rust and 1.98–5.44× vs bulk-copy Rust on 128-byte and 4 KiB chunks | Valid blocks and reused output only. Both controls were local. Compare another released decoder. |
 | [Compression · Canonical Huffman](../zhuff/) | bitstream-io | zhuff | 8.04–9.93× vs bitstream-io on six slices | Require identical framing. Keep Zstandard HUF for Zstandard. |
+| [Sorting · Clustered byte rows](samples/phase-three/sort/) | voracious_radix_sort, blazing-radix | Compare append_sorted_bytes on repeated runs | 3.30–3.48× vs voracious_radix_sort for 83 bytes in runs of 11 | Keep a control for tiny, random and broken runs. |
+| [Text · Short ASCII validation](samples/phase-three/utf8/) | smoothutf8, simdutf8 | Compare verify_field for boolean checks | 1.89–2.01× vs smoothutf8 on variable 8–32 byte ASCII | Multilingual fields lost. Preserve error offsets if needed. |
+| [Text · Decimal lines with LF](samples/phase-three/decimal/) | itoap, itoa, lexical-write-integer | Compare append_u32_lines with itoap | 1.249–1.258× on small round IDs vs itoap | Full-width values lost. Require unsigned decimal with LF. |
+| [Text · Reusable boolean dictionary](samples/phase-three/search/) | aho-corasick, daachorse, memchr | Compare AdaptiveSet on repeated queries | 1.18–1.20× vs daachorse on 16-pattern traces | Prebuilt sets only. Keep packed search for small sets. |
+| [Statistics · Percentiles and top rows together](samples/phase-two/#dashboard) | zuse | Compare percentiles_with_top with tuned selection | 1.117–1.118× for a dashboard with 24,576 rows and 64 recurring keys vs tuned Rust | The full dashboard includes parsing and aggregation. Keep tuned Rust for wide values. |
 
 The [Base64](samples/router/base64/), [short-field](samples/router/valid/), [decimal](samples/router/numbers/), [multi-literal](samples/router/multi/), [fixed path](samples/router/literals/), [search](samples/router/search/), [UTF-8](samples/router/utf8/), [page](samples/router/pages/) and [pattern](samples/router/globs/) comparisons are preliminary ARM64 Mac measurements. Ratios describe individual operations. Test on the deployment CPU before choosing.
 
@@ -62,6 +71,8 @@ From a Zuse checkout with Python 3.11 or later, run any of these commands. The s
 
 ```sh
 python3 scripts/router.py --project /path/to/project --json
+python3 scripts/router.py --profiles
+python3 scripts/router.py --route decimal/full --json
 python3 scripts/router.py --area algorithms --query pagination --json
 python3 scripts/router.py --lock /path/to/Cargo.lock
 python3 scripts/router.py --query json --json

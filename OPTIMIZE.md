@@ -2,6 +2,14 @@
 
 Use this file as the agent instruction. Work in the user's target project. Keep Zuse itself separate. If you have only this URL, read the instructions on GitHub or clone `https://github.com/dkkgto/Zuse.git` into a new temporary directory. Never upload the target project or its inputs.
 
+## Route the workload
+
+Use [intelligent routing](docs/ROUTING.md) by default when investigating a bottleneck. From the Zuse checkout run `python3 scripts/router.py --project /path/to/target --json` or inspect the catalog directly. Confirm the hot operation, output contract and input distribution. Source matches alone are insufficient.
+
+For entries with `profiles`, use the closest matching measured case. On `benchmark_candidate`, test the specified `runtime` with a compatible deployed baseline and the strongest applicable control. On `prefer_control`, prioritize the listed controls. Without a matching case, preserve the original while collecting local evidence. Keep the source project private. The scanner never executes the target.
+
+Use `zuse::route::Route::calibrate` for repeated pure batches where the best method can change. Pass independent inputs and test the resulting route on held-out data including setup, fallback and memory costs. For a fixed workload, prefer the simpler direct path when dispatch adds no value. Existing version, safety and release checks still apply.
+
 ## Read the optimization catalog
 
 Read [optimizations.json](optimizations.json) or fetch the [raw JSON](https://raw.githubusercontent.com/dkkgto/Zuse/main/optimizations.json). Use the same revision for instructions, recipes and source. The catalog is a starting point. Investigate measured bottlenecks even if there is no matching entry.
@@ -107,4 +115,4 @@ Include the workload and hardware, command, paired median times, measured throug
 
 ## Experimental comparisons
 
-Keep `phase3` off during automatic optimization. When explicitly evaluating [the four research candidates](docs/samples/phase-three/), compare the exact operation on representative and adversarial inputs with the fastest applicable control. Include setup if buffers or dictionaries cannot be reused. Keep production code unchanged until correctness, regressions and end-to-end measurements have been reviewed.
+For a matching profile, enable `phase3` in the benchmark build to evaluate [the four batch routes](docs/samples/routing/). Compare the exact operation on representative and adversarial inputs with the fastest applicable control. Include setup if buffers or dictionaries cannot be reused. Keep production code unchanged until correctness, regressions and end-to-end measurements have been reviewed.

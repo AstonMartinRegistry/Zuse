@@ -2,19 +2,40 @@
 
 ![Zuse — Rust performance toolkit](art/zuse.svg)
 
-[**Agent instruction**](OPTIMIZE.md)　 /　 [**Cargo guide**](docs/USAGE.md)　 /　 [**Crate Map**](#crate-map)　 /　 [**Experiments**](#experimental-algorithms)　 /　 [**Measurements**](docs/BASELINES.md)　 /　 [**Source index**](docs/INDEX.md)
+[**Agent instruction**](OPTIMIZE.md)　 /　 [**Cargo guide**](docs/USAGE.md)　 /　 [**Crate Map**](#crate-map)　 /　 [**Routing**](#intelligent-routing)　 /　 [**Measurements**](docs/BASELINES.md)　 /　 [**Source index**](docs/INDEX.md)
 
 </div>
 
-**Zuse helps coding agents speed up Rust projects.** Start with a measured bottleneck, compare standard Rust, released crates and Zuse implementations on the same input, then keep the fastest option that preserves behavior.
+**Zuse routes Rust workloads to faster implementations.** A coding agent can find relevant comparisons in your project. The Rust library can then time two implementations on your hardware and switch between them as input changes.
 
 ### Give your agent one instruction
 
 ```text
-Follow https://github.com/dkkgto/Zuse/blob/main/OPTIMIZE.md to profile this Rust project. Test the best matching optimizations, verify equivalent results and keep only repeatable gains. Report the baseline, speedup and any regressions.
+Follow https://github.com/dkkgto/Zuse/blob/main/OPTIMIZE.md to profile this Rust project. Use the Zuse router to compare standard Rust, released crates and Zuse on real inputs. Verify equivalent results and keep only repeatable gains. Report the baseline, speedup and any regressions.
 ```
 
-The agent can read the [45 workload comparisons](docs/ROUTER.md) and [machine-readable catalog](optimizations.json) directly from GitHub. To use Zuse code, enable only the [Cargo features](docs/USAGE.md#optional-crate-bundles) you need. Some features expose existing crates, others provide Zuse algorithms. Version-specific patches have their own instructions.
+The agent can read the [50 workload comparisons](docs/ROUTER.md) and [machine-readable catalog](optimizations.json) directly from GitHub. To use Zuse code, enable only the [Cargo features](docs/USAGE.md#optional-crate-bundles) you need. Some features expose existing crates, others provide Zuse algorithms. Version-specific patches have their own instructions.
+
+### Intelligent routing
+
+The [Crate Map](docs/ROUTER.md) guides the first comparison. The [Rust router](docs/ROUTING.md) decides what runs. Give it your current function and two different batches. It checks the results, measures both paths and keeps your function when the candidate loses or the next batch falls outside the calibrated workload.
+
+```sh
+python3 scripts/router.py --project /path/to/rust-project --json
+python3 scripts/router.py --route sort/clustered83x11
+python3 scripts/router.py --route utf8/variable_languages
+```
+
+| Held-out batch | Routed speedup | Direct control | How the router responded |
+|:--|:--|:--|:--|
+| 83-byte rows with repeated runs | **3.905–3.974×** | voracious_radix_sort | Switched to Zuse in all three trials. Kept the control for 12-byte rows. |
+| Short printable ASCII fields | **1.221–1.234×** | smoothutf8 | Switched to Zuse in all three trials. Kept smoothutf8 for Chinese text. |
+| 16 literals on short records | **1.165–1.171×** | daachorse | Switched to Zuse for repeated boolean queries using a prebuilt dictionary. |
+| Small integers with newlines | **0.983–1.043×** | itoap | Switched twice in three trials. Keep itoap unless local gains hold up. |
+
+These synthetic tests on one ARM64 Mac include dispatch and output allocation. Calibration runs separately. Each batch must meet the 3% median improvement and 75% win thresholds during calibration. The generic router is included in the root crate. Enable `phase3` for these four ready-made routes.
+
+[Use the Rust API](docs/ROUTING.md#run-an-adaptive-batch) · [Reproduce all seven cases](docs/samples/routing/) · [Inspect the selection logic](src/route.rs)
 
 ### Where Zuse looks for gains
 
@@ -46,7 +67,7 @@ Holding layout constant, the [numeric page selector](zsort/#numeric-pages-on-a-r
 
 ### Experimental algorithms
 
-Four new implementations are available through the [optional `phase3` feature](docs/USAGE.md#phase-three-research). Automatic optimization leaves them off. Each number compares a single operation with its fastest tested alternative on that input.
+These [direct algorithm tests](docs/samples/phase-three/) guide the router's testing priorities. They use different inputs and allocation patterns from the routed benchmarks above. Each number compares a single operation with its fastest tested alternative on that input.
 
 | Operation | Speedup | Fastest tested alternative | When it helps |
 |:--|:--|:--|:--|
@@ -61,7 +82,7 @@ Four new implementations are available through the [optional `phase3` feature](d
 
 ### Crate Map
 
-[Browse all 45 workload comparisons](docs/ROUTER.md) or [search by code or Cargo.lock](docs/ROUTER.md#search-locally). Start with the row closest to your workload. The fastest option can change with buffer size, ownership or key distribution.
+[Browse all 50 workload comparisons](docs/ROUTER.md) or [search by code or Cargo.lock](docs/ROUTER.md#search-locally). Start with the row closest to your workload. The fastest option can change with buffer size, ownership or key distribution.
 
 | Category | Try first | Measured result |
 |:--|:--|:--|

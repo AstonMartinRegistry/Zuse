@@ -8,13 +8,16 @@ import tomllib
 from urllib.parse import urljoin
 
 if __package__:
+    from .evidence import TOPICS, profiles
     from .recipes import RECIPES
     from .project_hints import project_hints
 else:
+    from evidence import TOPICS, profiles
     from recipes import RECIPES
     from project_hints import project_hints
 
 BUNDLES = {
+    "phase3": {"zuse": "zuse::routing::{sort, utf8, decimal, search}"},
     "zstats": {"zuse": "zuse::zstats::{nth_many_u32, percentiles, percentiles_with_top}"},
     "zglob": {"zuse": "zuse::zglob::Pattern"},
     "zglob-set": {"globset": "zuse::zglob::{Glob, GlobSet, GlobSetBuilder}"},
@@ -36,6 +39,8 @@ BUNDLES = {
 
 def bundle_for(recipe):
     op = recipe["operation"]
+    if recipe["method"] == "zuse-feature" and op in ("byte-sort", "utf8", "integer-format", "multi-search"):
+        return "phase3"
     if op == "glob":
         return {"std": "zglob", "dependency": "zglob-set"}.get(recipe["method"])
     if op == "jpeg":
@@ -47,7 +52,7 @@ def bundle_for(recipe):
     if op == "pagination" and recipe["area"] == "algorithms":
         return "zsort"
     if recipe["method"] == "zuse-feature":
-        return {"typed-json": "zjson-parse", "json-paths": "zjson"}.get(op)
+        return {"percentiles": "zstats", "typed-json": "zjson-parse", "json-paths": "zjson"}.get(op)
     if op == "key-counts" and recipe["method"] == "std":
         return "zmap"
     if op == "utf8" and recipe["method"] == "dependency":
@@ -70,7 +75,10 @@ def routes():
         if page.endswith("/"):
             page += "README.md"
         source = urljoin(BASE, page) + sep + anchor
-        yield dict(workload=name, crates=[] if crates == "—" else crates.split(", "), try_first=first,
+        routing = {}
+        if name in {v[0] for v in TOPICS.values()}:
+            routing["profiles"] = {k: v for k, v in profiles().items() if v["workload"] == name}
+        yield dict(**routing, workload=name, crates=[] if crates == "—" else crates.split(", "), try_first=first,
                    evidence=result, check=caveat, source=source, bundle=bundle_for(RECIPES[name]), **RECIPES[name])
 
 
@@ -79,7 +87,7 @@ def catalog():
     if len(rows) != len(RECIPES) or {r["workload"] for r in rows} != RECIPES.keys():
         raise ValueError("Each measured workload needs exactly one matching recipe")
     return dict(schema_version=1, instructions="https://github.com/dkkgto/Zuse/blob/main/OPTIMIZE.md",
-                policy=dict(status="research", auto_apply=False,
+                policy=dict(routing="enabled", runtime="zuse::route::Route::calibrate", status="research", auto_apply=False,
                             baseline="Measure the current implementation on the target project.",
                             validation="Preserve behavior. Test each change alone and in combination.",
                             default_min_pairs_per_input=6, default_min_throughput_gain_percent=3,
@@ -110,10 +118,17 @@ Results apply to the linked comparisons only.</p>
     for row in rows:
         category, name = row["workload"].split(" · ", 1)
         esc = html.escape
+        detail = ""
+        if row.get("profiles"):
+            choices = []
+            for key, plan in row["profiles"].items():
+                target = plan["runtime"] if plan["action"] == "benchmark_candidate" else ", ".join(plan["controls"])
+                choices.append(f"<li>{esc(key)} → {esc(target)} ({plan['passed']}/6 candidate passes)</li>")
+            detail = "<details><summary>Compare input profiles</summary><ul>" + "".join(choices) + "</ul></details>"
         print(f"""<article><small>{esc(category.upper())}</small>
 <h2>{esc(name)}</h2>Try <strong>{esc(row['try_first'])}</strong>
 <p>{esc(row['evidence'])}</p><p>{esc(row['check'])}</p>
-<p>{esc(', '.join(row['crates']))}</p><a href="{esc(row['source'])}">View evidence ↗</a></article>""")
+<p>{esc(', '.join(row['crates']))}</p>{detail}<a href="{esc(row['source'])}">View evidence ↗</a></article>""")
     print("""</main><script>
 const input=document.querySelector('input');
 function filter(){
@@ -130,6 +145,8 @@ input.oninput=filter;filter();
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--route", metavar="PROFILE", help="Choose a benchmark priority, e.g. utf8/variable_ascii")
+    parser.add_argument("--profiles", action="store_true", help="List every measured workload profile")
     inputs = parser.add_mutually_exclusive_group()
     inputs.add_argument("--lock", type=Path)
     inputs.add_argument("--project", type=Path, help="Read Cargo.lock and Rust source for clues only")
@@ -141,6 +158,25 @@ def main():
     fmt.add_argument("--html", action="store_true")
     fmt.add_argument("--json", action="store_true")
     args = parser.parse_args()
+    if args.route is not None or args.profiles:
+        if (args.project or args.lock or args.bundle or args.area or args.query or args.catalog
+                or args.html or (args.route is not None and args.profiles)):
+            parser.error("Use --route or --profiles alone, optionally with --json")
+        selected = profiles() if args.profiles else {
+            args.route: profiles().get(args.route, dict(action="keep_original", reason="Unknown profile"))}
+        if args.json:
+            print(json.dumps(selected, ensure_ascii=False, indent=2))
+        else:
+            for key, plan in selected.items():
+                if plan["action"] == "keep_original":
+                    print(f"{key} → keep original (unknown profile)")
+                    continue
+                choice = plan["runtime"] if plan["action"] == "benchmark_candidate" else ", ".join(plan["controls"])
+                print(f"{key} → test {choice} first ({plan['passed']}/{plan['runs']} candidate passes)")
+                if not args.profiles:
+                    print("Controls:", ", ".join(plan["controls"]))
+                    print("Confirm equivalent output and local performance on independent batches before switching.")
+        return
     if args.catalog:
         if args.project or args.lock or args.bundle or args.area or args.query or args.json or args.html:
             parser.error("--catalog exports the full catalog and cannot take filters or another format")
@@ -169,6 +205,9 @@ def main():
         print("No comparisons matched. Try a workload search without --lock.")
     else:
         for r in rows:
+            if "profiles" in r:
+                print(next(iter(r["profiles"].values()))["runtime"], "→ benchmark for", ", ".join(
+                    k for k, v in r["profiles"].items() if v["action"] == "benchmark_candidate"))
             if r.get("locations"):
                 hit = r["locations"][0]
                 print(f"{hit['file']}:{hit['line']} ({hit['signal']})")

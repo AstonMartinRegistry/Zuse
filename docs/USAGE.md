@@ -2,6 +2,10 @@
 
 Zuse helps you test build settings on your Rust project and use faster algorithms where they fit. The Cargo command is optional. The root crate forbids unsafe Rust. The optional JSON parser dependency includes reviewed unsafe code for string handling.
 
+## Intelligent routing
+
+The root API [Route::calibrate](../src/route.rs) compares two supplied functions on each of your calibration batches. Use the [routing guide and Rust example](ROUTING.md) to enable the four built-in batch routes. Profile recommendations work without installing the library.
+
 ## Optional crate bundles
 
 Enable only the groups you use. For a checkout next to your project, add this dependency in Cargo.toml.
@@ -13,6 +17,7 @@ zuse = { path = "../Zuse", features = ["ztext", "zio", "zsort"] }
 
 | Feature and module | APIs | When to try it |
 | --- | --- | --- |
+| `phase3` | `routing::{sort, utf8, decimal, search}` | Calibrate repeated batches against the current implementation and fall back on ineligible inputs. |
 | `ztext` | `memchr`, `aho_corasick`, `itoa` | Reuse a literal finder, match many patterns or append decimal integers. |
 | `zio` | `bytes`, `bstr` | Preallocate fragmented messages or compare byte readers with Zuse’s bounded `ByteLines` and `VisitError`. |
 | `zsort` | `itertools` | Compare shallow top-k selection with Zuse’s `page_by`, `by_u64` and `copy_by_u64` for pagination or full sorting. |
@@ -194,7 +199,7 @@ Check the entire distribution with `cargo test --release --locked --all-features
 
 ## Phase three research
 
-Opt in with the Cargo feature `phase3` only for a local experiment. The four functions share one feature. Existing calls stay unchanged. See [controls, recorded losses and raw timings](samples/phase-three/).
+The Cargo feature `phase3` exposes both [calibrated routes](ROUTING.md) and the four direct functions below. Existing calls stay unchanged. See [controls, recorded losses and raw timings](samples/phase-three/).
 
 ```rust
 use zuse::phase3::{append_sorted_bytes, append_u32_lines, verify_field, AdaptiveSet};

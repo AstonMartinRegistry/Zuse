@@ -179,3 +179,24 @@ add("algorithms", "standalone", "huffman", "bitstream_io Huffman",
     "Try zhuff only for compatible canonical codebooks. Keep the format-specific decoder for Zstandard.",
     "Compare the same compressed bytes, output, bit consumption, truncated input and table setup cost.",
     "Compression · Canonical Huffman")
+
+add("algorithms", "zuse-feature", "byte-sort", "sort_unstable .sort( radix_sort voracious_sort",
+    "Compare append_sorted_bytes against a copied sorted row and the fastest compatible radix sorter. Reuse the destination.",
+    "Check empty, random, reversed, interrupted runs, destination prefixes and row lengths around cutoffs.",
+    "Sorting · Clustered byte rows")
+add("crates", "zuse-feature", "utf8", "from_utf8 is_ascii smoothutf8::verify",
+    "Compare verify_field for complete boolean checks on mostly ASCII data. Keep diagnostics on their existing path.",
+    "Match standard validation including overlong, truncated and multilingual fields. Skip already valid strings.",
+    "Text · Short ASCII validation")
+add("crates", "zuse-feature", "integer-format", "write!( writeln!( .to_string( itoap:: itoa::",
+    "Compare append_u32_lines with itoap when each u32 ends in LF.",
+    "Compare output bytes for zeros, decimal boundaries, u32::MAX, mixed values and nonempty buffers.",
+    "Text · Decimal lines with LF")
+add("crates", "zuse-feature", "multi-search", ".contains( .any( AhoCorasick daachorse::",
+    "Build AdaptiveSet once. Preserve the existing matcher on unsupported dictionaries.",
+    "Check exact byte hits, misses, duplicates, collisions and construction cost. Exclude offsets and counts.",
+    "Text · Reusable boolean dictionary")
+add("algorithms", "zuse-feature", "percentiles", "select_nth_unstable percentile quantile sort_unstable",
+    "Combine nearest-rank percentiles and stable top indices from one u32 batch with percentiles_with_top.",
+    "Check ties, empty inputs, outliers and wide ranges against tuned selection.",
+    "Statistics · Percentiles and top rows together")

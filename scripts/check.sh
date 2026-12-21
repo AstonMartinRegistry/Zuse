@@ -2,6 +2,12 @@
 # Run from any directory. Linux is required only for the allocator.
 set -eu
 cd "$(dirname "$0")/.."
+python3 -B scripts/test_router.py
+python3 -B docs/samples/routing/report.py
+python3 -B docs/samples/phase-three/report.py | cmp - docs/samples/phase-three/results.csv
+python3 -B docs/samples/phase-three/report.py docs/samples/phase-three/repeat | cmp - docs/samples/phase-three/repeat/results.csv
+cargo test --locked --release --no-default-features
+cargo test --locked --release --features phase3 --test routing
 cargo test --locked --release --all-features
 cargo test --locked --release --manifest-path zhuff/Cargo.toml --lib
 cargo test --locked --release --manifest-path zray/Cargo.toml --lib

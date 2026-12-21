@@ -15,6 +15,7 @@ include = [
     "/profiles/**",
     "/README.md",
     "/docs/USAGE.md",
+    "/docs/ROUTING.md",
     "/OPTIMIZE.md",
     "/art/*.svg",
     "/Cargo.toml",
