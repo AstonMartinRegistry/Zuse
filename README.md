@@ -50,12 +50,6 @@ With [position-independent executables](docs/COMBINED.md#position-independent-ex
 
 [Additional benchmarks and when to keep the existing crate](docs/COVERAGE.md)
 
-### New experiments
-
-| Operation | Measured speedup | When it helps |
-|:--|:--|:--|
-| [Dynamic JSON fields](zjson/#packaged-benchmark) | **1.50–1.53×** with [`zjson`](docs/USAGE.md#optional-json-lookups), **1.72–1.75×** in a separate scanner-only patch study, vs serde_json 1.0.157 | Parse an owned document and visit 521–4,096 paths. For a single field the helper was near even. |
-
 ### What to try first
 
 | Workload | Established option | Zuse alternative |
