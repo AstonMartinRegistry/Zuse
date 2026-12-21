@@ -6,7 +6,28 @@
 
 </div>
 
-**Zuse is a Rust performance toolkit for developers and coding agents.** It compares standard Rust, published crates and Zuse implementations on your hardware. The optional router can switch paths as inputs change. Each result below applies to the workload and baseline shown.
+**Zuse is a Rust performance toolkit for developers and coding agents.** It helps you compare standard Rust, released crates and Zuse algorithms on your hardware. The optional router can switch implementations as inputs change.
+
+### 1.46–1.47× overall speedup across six Rust workloads
+
+Combining build settings and application changes cut elapsed time by **about 32%** versus stock Cargo release. The [six-workload benchmark](docs/COMBINED.md#hybrid-scans-and-numeric-pages) reports the geometric mean across the suite. Gains varied by program.
+
+```
+ZUSE
+ ├── Build        Tune Cargo and compiler settings
+ ├── Algorithms   Select a page of results with zsort
+ ├── Crates       Parse product records with zjson-parse
+ └── Systems      Reuse buffers across HTTP requests
+                         │
+                         ▼
+              Faster Rust application
+```
+
+**Example · A storefront sorted by price**
+
+When a shopper asks for 20 products, the server can select just those rows and keep equal prices in their original order. With the same data layout, [page selection alone](zsort/#numeric-pages-on-a-read-only-catalog) cut CPU cycles by **13.6%** on the web workload.
+
+**Give your agent one instruction**
 
 ```text
 Follow https://github.com/dkkgto/Zuse/blob/main/OPTIMIZE.md to profile this Rust project, test matching optimizations and keep only verified, repeatable gains.
