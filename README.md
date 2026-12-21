@@ -52,12 +52,9 @@ With [position-independent executables](docs/COMBINED.md#position-independent-ex
 
 ### New experiments
 
-Enable [`zjson-parse`](docs/USAGE.md#optional-typed-json-parsing) for typed parsing or [`zjson`](docs/USAGE.md#optional-json-lookups) for dynamic field lookups. Both are optional. Existing serde_json calls stay unchanged.
-
 | Operation | Measured speedup | When it helps |
 |:--|:--|:--|
-| [Typed JSON parsing](zjson/#typed-json-parsing) | **1.321–1.323×** with `zjson-parse` vs serde_json 1.0.157 | An importer reads three fields from 100 GitHub issues. [Integer arrays can slow down](docs/TYPED-JSON.md). |
-| [Dynamic JSON fields](zjson/#packaged-benchmark) | **1.50–1.53×** with the feature, **1.72–1.75×** in a separate scanner-only patch study, vs serde_json 1.0.157 | Parse an owned document and visit 521–4,096 paths. For a single field the helper was near even. |
+| [Dynamic JSON fields](zjson/#packaged-benchmark) | **1.50–1.53×** with [`zjson`](docs/USAGE.md#optional-json-lookups), **1.72–1.75×** in a separate scanner-only patch study, vs serde_json 1.0.157 | Parse an owned document and visit 521–4,096 paths. For a single field the helper was near even. |
 
 ### What to try first
 
@@ -107,7 +104,7 @@ assert_eq!(ids, [0, 2]); // Ties stay in input order.
 | Module | Measured result | Baseline | Real-world example |
 |:--|:--|:--|:--|
 | [**zpeg**](zpeg/) | **1.44–1.45× JSON, 1.27–1.28× TOML** | pest 2.9.7, default diagnostics | A configuration checker parses hundreds of valid TOML files. Build detailed error messages only when needed. |
-| [**zjson**](zjson/) | **1.321–1.323×** typed parsing · **1.50–1.53×** dynamic fields | serde_json 1.0.157, 100 issues for parsing or nine documents for lookups | An analytics service reads or updates hundreds of fields chosen by a customer. Prepare the paths once if they recur. |
+| [**zjson**](zjson/) | **1.321–1.323×** [typed parsing](docs/USAGE.md#optional-typed-json-parsing) · **1.50–1.53×** [dynamic fields](docs/USAGE.md#optional-json-lookups) | serde_json 1.0.157, 100 issues for parsing or nine documents for lookups | An analytics service reads or updates hundreds of fields chosen by a customer. Prepare the paths once if they recur. |
 | [**zglob**](zglob/) | **4.34×** | glob 0.3.4, mixed patterns on real paths | A backup tool filters a manifest of file paths against exclusion patterns before uploading files. |
 | [**zunicode**](zunicode/) | **2.25× NFC, 2.31× NFKC** | unicode-normalization 0.1.26, 31 text inputs | A catalog search matches full-width product codes to ordinary Latin letters and digits using NFKC. |
 | [**ztoken**](ztoken/) | **3.62–3.63× BERT · 2.89–2.90× MiniLM** | Hugging Face tokenizers 1.0.0, warm IDs, full stack | A search indexer converts documents into token IDs before generating embeddings. Check the model’s punctuation rules before switching. |
