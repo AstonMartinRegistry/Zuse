@@ -49,7 +49,31 @@ def alternatives(path):
               f"joint vs control {median(ratios):.4f}x", sum(r > 1 for r in ratios), "wins")
 
 
+def holdout():
+    """Each value is a process median for eight parses in nanoseconds."""
+    import csv
+    groups = {}
+    with (BASE / "holdout.csv").open(newline="") as f:
+        for run, name, i, first, stock, patched in list(csv.reader(f))[1:]:
+            i = int(i)
+            assert run in ("A", "B", "C", "D")
+            assert first == ("stock", "patched")[(i % 2) ^ int(run in ("B", "D"))]
+            pairs = groups.setdefault((run, name), {})
+            assert i not in pairs and min(int(stock), int(patched)) > 0
+            pairs[i] = int(stock), int(patched)
+    inputs = {name for run, name in groups if run == "A"}
+    assert len(inputs) == 9
+    assert set(groups) == {(r, name) for r in "AB" for name in inputs} | {
+        ("C", "integer-array"), ("D", "integer-array")
+    }
+    for (run, name), pairs in sorted(groups.items()):
+        assert set(pairs) == set(range(16))
+        stock, patched = zip(*pairs.values())
+        print("holdout", run, name, paired(stock, patched))
+
+
 def main():
+    holdout()
     old = load("replay")
     assert len(old) == 7
     for i, (stock, patch) in enumerate(old):

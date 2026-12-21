@@ -56,7 +56,7 @@ The JSON lookup helper is available with the optional [`zjson` feature](docs/USA
 
 | Operation | Measured speedup | When it helps |
 |:--|:--|:--|
-| [Typed JSON parsing](zjson/#parsing-typed-github-issues) | **1.323×** on the original benchmark, **1.275×** in separate default release builds vs serde_json 1.0.157 | An importer reads title, number and body from 100 issues. These experimental parser patches require no field lookups after parsing. |
+| [Typed JSON parsing](zjson/#parsing-typed-github-issues) | **1.323×** on the original benchmark, **1.275×** in separate default release builds vs serde_json 1.0.157 | An importer reads three fields from 100 issues. [Separate parser patches](docs/TYPED-JSON.md) can slow down integer arrays. |
 | [Dynamic JSON fields](zjson/#packaged-benchmark) | **1.50–1.53×** with the feature, **1.72–1.75×** with the parser patch too, vs serde_json 1.0.157 | Parse an owned document and visit 521–4,096 paths. For a single field the helper was near even. |
 
 ### What to try first
