@@ -62,6 +62,20 @@ We [built each variant separately](../docs/samples/typed/independent.json) to se
 
 **Evidence.** Run `python3 scripts/typed_json.py` from the repository root. [Original harness](../docs/samples/typed/fresh.rs) · [Independent harness](../docs/samples/typed/solo.rs). Both ran on Linux x86-64 with Rust 1.100.1 and a pinned CPU. The original harness used one code generation unit and selected the parser by argument. The separate builds used distinct target directories and binary hashes. We discarded a preliminary build that reused the same executable, along with parallel trials that shared an output file. The original fixture was 489,103 bytes with SHA-256 `518bfc969f3061d398ce0d3bed11cc93cb6d2fe7c1b3595ea23fcd85220e63b7`. Input contents are excluded.
 
+### Comparing with simd-json on the same issues
+
+The [separate comparison](../docs/samples/typed/alternatives.rs) checks equality of all 100 typed records before timing. All methods return owned titles and bodies. A caller who can borrow a full document has a different tradeoff, covered in the dynamic lookup study below.
+
+| Parse and drop 100 typed records | Median time, two process orders | Zuse speed relative to that method |
+|:--|--:|--:|
+| Scanner with both inlining hints | 271.0–271.3 µs | 1.00× |
+| Stock serde_json 1.0.157 | 340.4–343.3 µs | 1.25–1.27× |
+| simd-json 0.15.1, reused work buffers and input copy | 399.3–400.3 µs | 1.47–1.48× |
+| simd-json, reused work buffers and prepared mutable inputs | 411.2–420.3 µs | 1.51–1.54× |
+| simd-json, fresh allocation and input copy | 792.5–800.2 µs | 2.90–2.96× |
+
+This comparison used one release executable with one code generation unit. It rotated the five methods over 24 measured rounds after warmup and reversed the order on repeat. Each time is a median per parse. Each ratio is the median of paired times. The prepared mutable case uses eight distinct input copies created outside the timer. Reusing one scratch copy can have different cache behavior. Compare only within this study. [Forward samples](../docs/samples/typed/control-A.csv) · [Reverse samples](../docs/samples/typed/control-B.csv). Columns give method, round, parses and total nanoseconds.
+
 ## Packaged benchmark
 
 We ran the same [example program](bench.rs) from the Cargo archive against the released and patched parsers. With each parser the program measured standard and Zuse lookups on owned documents. Each cell compares with the released parser and standard lookup in the corresponding build profile.

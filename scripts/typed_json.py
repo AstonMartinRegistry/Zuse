@@ -30,6 +30,25 @@ def summarize(label, data, orders=6):
             print(" ", method, "vs", ref, paired(times[ref], times[method]))
 
 
+def alternatives(path):
+    import csv
+    samples = {}
+    with path.open() as f:
+        for method, i, reps, ns in csv.reader(f):
+            values = samples.setdefault(method, {})
+            assert int(i) not in values and int(reps) == 8
+            values[int(i)] = int(ns) / int(reps)
+    assert set(samples) == {"stock", "joint", "simd_fresh", "simd_reuse", "simd_ready"}
+    for method, values in sorted(samples.items()):
+        assert set(values) == set(range(1, 25))
+        if method == "joint":
+            print(path.name, method, f"{median(values.values())/1000:.2f} us")
+            continue
+        ratios = [t / samples["joint"][i] for i, t in values.items()]
+        print(path.name, method, f"{median(values.values())/1000:.2f} us",
+              f"joint vs control {median(ratios):.4f}x", sum(r > 1 for r in ratios), "wins")
+
+
 def main():
     old = load("replay")
     assert len(old) == 7
@@ -50,6 +69,8 @@ def main():
         for i, run in enumerate(runs):
             assert set(run) == {"stock", "patch", "inline", "joint"}
             summarize(f"{profile}-{i}", run, 24)
+    for order in ("A", "B"):
+        alternatives(BASE / f"control-{order}.csv")
     for batch in load("controls"):
         for name, trial in batch.items():
             summarize(name, dict(zip(names, trial)))
