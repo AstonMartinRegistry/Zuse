@@ -1,0 +1,14 @@
+owner-reuse mi-reuse speed=0.9341x wins=1/8 range=0.7575..1.0021 cold=0.6780 p95=0.8789
+owner-reuse system-reuse speed=1.1012x wins=7/8 range=0.9971..1.3998 cold=1.2630 p95=1.1806
+owner-fresh mi-fresh speed=0.4533x wins=0/8 range=0.2760..0.9752 cold=0.5059 p95=0.4647
+mi-reuse system-reuse speed=1.1820x wins=8/8 range=1.0574..1.4794 cold=1.8479 p95=1.3482
+owner-reserve owner-fresh speed=1.0144x wins=5/8 range=0.9587..1.0721 cold=1.0445 p95=1.0293
+mi-reserve mi-fresh speed=0.9922x wins=2/8 range=0.9684..1.0219 cold=0.9998 p95=0.9800
+system-reserve system-fresh speed=0.9944x wins=4/8 range=0.9630..1.0086 cold=0.9198 p95=0.9775
+owner-reuse owner-fresh speed=2.1181x wins=8/8 range=1.0107..3.2259 cold=1.3385 p95=2.0242
+mi-reuse mi-fresh speed=1.0306x wins=6/8 range=0.9843..1.1159 cold=0.9921 p95=1.0570
+system-reuse system-fresh speed=3.1196x wins=8/8 range=2.5742..3.6421 cold=1.0746 p95=2.6290
+owner-fresh fault=27893.0 rss=15730.0 released=15738.0 sparse=15789.0 kept=0.0 max_peak=42620
+owner-reuse fault=5.0 rss=23971.0 released=16168.0 sparse=16188.0 kept=15857960.0 max_peak=41864
+mi-reuse fault=0.0 rss=29048.0 released=29048.0 sparse=29056.0 kept=15857960.0 max_peak=39320
+system-reuse fault=0.0 rss=17772.0 released=2275.0 sparse=2310.0 kept=15857960.0 max_peak=28816

@@ -28,14 +28,22 @@ ZUSE
 
 > **Private research preview.** These results describe experiments. A speedup alone does not qualify a component for release. Keep the existing implementation whenever safety, edge cases or behavior remain unresolved.
 
+### How much faster was the combined build?
+
+On six Rust workloads, the original build recipe reached **1.234–1.236×** against stock release. Adding applicable library and application changes reached **1.425–1.429×** by CPU cycles, about **15.5% faster than build tuning alone**. Wall-clock speedup against stock was **1.345–1.346×**. Most of the extra gain came from the web app. A second configuration kept position-independent executables and reached **1.419–1.420×** by cycles. This study includes source changes.
+
+In a separate comparison, hand-tuned Rust reached **1.442×** and Zuse reached **1.426×** against the same stock binaries. Hand tuning led by about 1.1% overall, mainly in the web handler.
+
+[See the six workloads, controls and limitations](docs/COMBINED.md)
+
 ### What to try first
 
 | Workload | Established option | Zuse alternative |
 |:--|:--|:--|
-| Frequent allocation of response buffers | [Test mimalloc against Rust System](docs/CHOICES.md#memory-allocation) | [zalloc](zalloc/) is on hold for safety and inconsistent gains. |
-| BERT tokenization | [Reuse a released Hugging Face tokenizer](docs/CHOICES.md#bert-tokenization) | [ztoken](ztoken/) still differs on punctuation. |
-| Small, fragmented reads | [Preallocate a BytesMut buffer](docs/CHOICES.md#fragmented-network-reads) | The existing crate delivered 2.91–3.15× vs an empty buffer in our fragment tests. |
-| Huffman decoding | [Check format compatibility and compare optimized decoders](docs/CHOICES.md#huffman-decoding) | [zhuff](zhuff/) trailed Zstandard HUF on real files. |
+| Frequent allocation of response buffers | [Test mimalloc against Rust System](docs/CHOICES.md#memory-allocation) | [zalloc](zalloc/) passed targeted fork tests. Reusing buffers with mimalloc still won 7 of 8 file-serving comparisons. |
+| BERT tokenization | [Reuse a released Hugging Face tokenizer](docs/CHOICES.md#bert-tokenization) | [WordPiece patch](ztoken/) reached 1.051–1.058× on new rows using the released API. The development stack has separate offset limitations. |
+| Small, fragmented reads | [Preallocate a BytesMut buffer](docs/CHOICES.md#fragmented-network-reads) | [Bounded reader example](zio/fragmented.rs) using bytes. Earlier 4 KiB preallocation tests reached 2.91–3.15× vs starting empty. |
+| Huffman decoding | [Check format compatibility and compare optimized decoders](docs/CHOICES.md#huffman-decoding) | [zhuff](zhuff/) uses a different frame format. Zstandard HUF won on all six real-file slices. |
 
 [Compare measurements, trade-offs and setup steps](docs/CHOICES.md)
 
@@ -67,7 +75,7 @@ Run `python3 scripts/preview.py > Zuse.html` from the repository root and open t
 | Module | Measured result | Baseline | Real-world example |
 |:--|:--|:--|:--|
 | [**zsort**](zsort/) | **5.84–5.90×** | Rust sort_by_key on random keys | A store shows the 50 cheapest matching products. Select that page and preserve the order of ties. |
-| [**zstats**](zstats/) | **Hold · 0.067× worst case** | Rust sort_unstable for multiple ranks | A monitoring dashboard computes p50, p95 and p99 from one latency sample. Keep standard sorting until the rank regressions are resolved. |
+| [**zstats**](zstats/) | **7.73–7.84× · 128 ranks in a narrow range** | Rust copy and sort_unstable | A monitoring dashboard requests 128 percentiles from one batch of tightly clustered latency readings. |
 | [**ztext**](ztext/) | **3.22×** | heck 0.5.0, Python identifiers | An API client generator converts thousands of field names from camelCase to snake_case. |
 | [**zmap**](zmap/) | **1.15×** | Rust HashMap::entry with owned strings, ten books | A log analyzer counts requests by route. Look up each route before allocating another copy of its name. |
 | [**zio**](zio/) | **2.00×** | Rust BufRead::read_until, five warm files | A log collector reads long records split across socket buffers. Resume partial lines after a blocked read. |
@@ -86,8 +94,8 @@ assert_eq!(ids, [0, 2]); // Ties stay in input order.
 | [**zjson**](zjson/) | **1.176×** | serde_json 1.0.157, typed GitHub issues | An issue tracker imports JSON containing long titles, comments and labels. Numeric feeds can be slower. |
 | [**zglob**](zglob/) | **4.34×** | glob 0.3.4, mixed patterns on real paths | A backup tool filters a manifest of file paths against exclusion patterns before uploading files. |
 | [**zunicode**](zunicode/) | **2.25× NFC, 2.31× NFKC** | unicode-normalization 0.1.26, 31 text inputs | A catalog search matches full-width product codes to ordinary Latin letters and digits using NFKC. |
-| [**ztoken**](ztoken/) | **Hold · punctuation differs** | Hugging Face tokenizers 0.23.2 | A search engine tokenizes multilingual documents for BERT. Keep the released tokenizer when punctuation or highlight offsets matter. |
-| [**zmacro**](zmacro/) | **Unverified together** | syn 2.0.119 and proc-macro2 1.0.107 | A generated Rust SDK derives serialization traits on hundreds of structs. Measure macro expansion during clean builds. |
+| [**ztoken**](ztoken/) | **12.96–14.40× · first ID batch, full development stack** | Hugging Face tokenizers 0.23.2 encode_fast | A search indexer needs BERT token IDs for batches of documents. Use the released encoder for highlighting offsets. |
+| [**zmacro**](zmacro/) | **Tested together · mixed timings** | syn 2.0.119 and proc-macro2 1.0.107 | A generated SDK derives serialization traits on hundreds of structs. Keep stock dependencies unless clean rebuilds improve consistently. |
 | [**zminiz**](zminiz/) | **38.5% less memory** | miniz_oxide 7600725, level 1 after reset | A WebSocket gateway keeps a compression stream per connection. Smaller buffers save memory across thousands of mostly idle clients. |
 | [**zembed**](zembed/) | **1.35× short prose, 1.49× paragraphs** | Hugging Face TEI 1.10.1, MiniLM CPU inference | A help center batches short search queries for CPU embeddings. Grouping them reduces work on padding. |
 | [**zhuff**](zhuff/) | **No matched baseline** | External decoder for the same bitstream required | A telemetry reader decodes blocks with a complete eight-bit Huffman codebook. Check format compatibility first. |
@@ -96,7 +104,7 @@ assert_eq!(ids, [0, 2]); // Ties stay in input order.
 
 | Module | Measured result | Baseline | Real-world example |
 |:--|:--|:--|:--|
-| [**zalloc**](zalloc/) | **Hold · 1.078× measured** | mimalloc 0.1.52, nine workloads | A job runner creates many short-lived objects across threads. Keep mimalloc while fork safety remains unresolved. |
+| [**zalloc**](zalloc/) | **Experimental · 1.047× across nine tests** | mimalloc 0.1.52, eight pairs per case | A job runner creates short-lived objects across threads. Test real traffic before changing allocators. |
 | [**zray**](zray/) | **1.023–1.030×** | Morton encoding by shifts and masks in spread10 | A molecular viewer casts thousands of rays through the same atoms. A spatial index can pay off when many rays share one scene. |
 | [**zweb**](zweb/) | **2.04× all three handler changes, 1.80× page only** | Rust sort_unstable_by and sort_unstable in HTTP handlers | A sales dashboard displays the top ten orders and median sale value. Return just those results without sorting every order. |
 | [**zasync**](zasync/) | **15.37 → 1.04 ms p99** | Inline CPU work on one Tokio event loop, eight streams | A large report stalls a service’s health checks. Move the calculation to a bounded worker and monitor throughput. |

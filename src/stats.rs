@@ -1,189 +1,221 @@
-//! Non-mutating rank selection with an adaptive histogram.
-
-/// Values of ranks `ks` (each < v.len()), in the order given.
-/// Pass 1: OR of (x ^ x0) finds the highest varying bit; pass 2: 2048-bucket histogram of the 11 bits below
-/// it (L1-resident); pass 3: copy only the elements of the buckets holding the wanted ranks and
-/// `select_nth_unstable` within them.
+//! Read-only u32 rank selection. All histograms live on the heap.
+#![forbid(unsafe_code)]
+/// Returns zero-based ranks in the requested order without changing the input.
+/// One rank uses copy and select. Multiple ranks may use ordered indexing,
+/// a heap histogram, selected buckets or ordinary sorting. Values can repeat.
+/// For a small one-off query, benchmark copying and selecting directly.
+///
+/// # Panics
+/// Panics if any rank is greater than or equal to the input length.
 pub fn nth_many_u32(v: &[u32], ks: &[usize]) -> Vec<u32> {
     let n = v.len();
     assert!(ks.iter().all(|&k| k < n), "rank out of bounds");
     if ks.is_empty() {
         return Vec::new();
     }
-    if n <= 4096 && ks.len() > 8 {
-        return sorted_ranks(v, ks);
+    // One rank needs only one selection. Skip every histogram, range scan and sample.
+    if let &[k] = ks {
+        let mut copy = v.to_vec();
+        return vec![*copy.select_nth_unstable(k).1];
     }
     if n <= 4096 {
-        let mut c = v.to_vec();
-        return ks.iter().map(|&k| *c.select_nth_unstable(k).1).collect();
+        return resolve(v.to_vec(), ks);
     }
-    let x0 = v[0];
-    let diff = v.iter().fold(0u32, |a, &x| a | (x ^ x0));
-    if diff == 0 {
-        return vec![x0; ks.len()];
+
+    if v.is_sorted() {
+        return ks.iter().map(|&k| v[k]).collect();
     }
-    let top = 32 - diff.leading_zeros(); // varying bits are below `top`
-    let shift = top.saturating_sub(11);
-    const NB: usize = 2048;
-    // Split frequent updates across independent counters on long, narrow input.
-    // The length bound guarantees even the final prefix sum fits in u32.
-    if shift == 0 && (16384..=u32::MAX as usize).contains(&n) {
-        return narrow::<false>(v, ks, x0 & !2047);
+    if v.is_sorted_by(|a, b| a >= b) {
+        return ks.iter().map(|&k| v[n - 1 - k]).collect();
     }
-    // A single outlier can otherwise force repeated selection in a hot bucket.
-    // Only build a larger exact histogram when its size is bounded by n.
-    if (12..=16).contains(&top) && n >= (1usize << top) && ks.len() >= 4 {
-        let mask = (1u32 << top) - 1;
-        let mut bins = vec![0usize; mask as usize + 1];
-        for &x in v {
-            bins[(x & mask) as usize] += 1;
+    let (lo, hi) = v
+        .iter()
+        .fold((u32::MAX, 0u32), |(a, b), &x| (a.min(x), b.max(x)));
+    let span = hi - lo;
+    if span < 65536 && (span as usize) < n && (span < 4096 || ks.len() >= 4) {
+        return exact::<false>(v, ks, lo, span as usize + 1).unwrap();
+    }
+    // A handful of extreme values can hide a dense center. The sample only
+    // decides whether to try the window. Every rank is checked against exact
+    // counts below and above it before returning a result.
+    let center = v[n / 2];
+    if span >= 65536
+        && v.iter()
+            .step_by(n / 32)
+            .take(32)
+            .filter(|&&x| x.abs_diff(center) < 4096)
+            .count()
+            >= 24
+    {
+        let base = center.saturating_sub(4096).min(u32::MAX - 8191);
+        if let Some(r) = exact::<true>(v, ks, base, 8192) {
+            return r;
         }
-        for i in 1..bins.len() {
-            bins[i] += bins[i - 1];
-        }
-        return ks
-            .iter()
-            .map(|&k| (x0 & !mask) | bins.partition_point(|&c| c <= k) as u32)
-            .collect();
+        return resolve(v.to_vec(), ks);
     }
-    let mut h = [0usize; NB];
-    let bk = |x: u32| ((x >> shift) as usize) & (NB - 1);
+
+    let shift = (32 - span.leading_zeros()).saturating_sub(11);
+    let bin = |x: u32| ((x - lo) >> shift) as usize;
+    let mut h = vec![0usize; 2048];
     for &x in v {
-        h[bk(x)] += 1;
+        h[bin(x)] += 1
     }
-    // With no low bits left each bucket is an exact value. Reuse
-    // the histogram to answer every rank without rescanning the input.
     if shift == 0 {
-        for i in 1..NB {
-            h[i] += h[i - 1];
-        }
-        let prefix = x0 & !((NB - 1) as u32);
-        return ks
-            .iter()
-            .map(|&k| prefix | h.partition_point(|&c| c <= k) as u32)
-            .collect();
+        return prefix(&mut h, lo, ks);
     }
-    // bucket and in-bucket rank of every k
-    let mut slot_of = [u8::MAX; NB];
-    let mut slots: Vec<(usize, Vec<u32>)> = Vec::new(); // (bucket, elements)
-    let mut want: Vec<(usize, usize)> = Vec::with_capacity(ks.len()); // (slot, rank in bucket)
-    for &k in ks {
-        let (mut acc, mut b) = (0usize, 0usize);
-        while acc + h[b] <= k {
-            acc += h[b];
-            b += 1;
-        }
-        if slot_of[b] == u8::MAX {
-            if slots.len() >= 254 {
-                drop(slots);
-                return sorted_ranks(v, ks);
-            }
-            slot_of[b] = slots.len() as u8;
-            slots.push((b, Vec::with_capacity(h[b])));
-        }
-        want.push((slot_of[b] as usize, k - acc));
+    for i in 1..h.len() {
+        h[i] += h[i - 1]
     }
-    if slots.len() == 1 {
-        let b = slots[0].0;
-        let e = &mut slots[0].1;
-        e.extend(v.iter().copied().filter(|&x| bk(x) == b));
-    } else {
-        for &x in v {
-            let s = slot_of[bk(x)];
-            if s != u8::MAX {
-                slots[s as usize].1.push(x);
-            }
+    let mut map = vec![usize::MAX; 2048];
+    let mut groups: Vec<(Vec<u32>, Vec<usize>, Vec<usize>)> = Vec::new();
+    for (j, &k) in ks.iter().enumerate() {
+        let b = h.partition_point(|&x| x <= k);
+        let start = if b == 0 { 0 } else { h[b - 1] };
+        if map[b] == usize::MAX {
+            map[b] = groups.len();
+            groups.push((Vec::with_capacity(h[b] - start), Vec::new(), Vec::new()));
+        }
+        let g = &mut groups[map[b]];
+        g.1.push(k - start);
+        g.2.push(j);
+    }
+    for &x in v {
+        let slot = map[bin(x)];
+        if slot != usize::MAX {
+            groups[slot].0.push(x)
         }
     }
-    want.iter()
-        .map(|&(s, r)| *slots[s].1.select_nth_unstable(r).1)
+    let mut ans = vec![0; ks.len()];
+    for (vals, ranks, inds) in groups {
+        let resolved = resolve(vals, &ranks);
+        for (i, x) in inds.into_iter().zip(resolved) {
+            ans[i] = x
+        }
+    }
+    ans
+}
+
+fn prefix(h: &mut [usize], lo: u32, ks: &[usize]) -> Vec<u32> {
+    for i in 1..h.len() {
+        h[i] += h[i - 1]
+    }
+    ks.iter()
+        .map(|&k| lo + h.partition_point(|&x| x <= k) as u32)
         .collect()
 }
 
-/// Value of rank `k` (as `select_nth_unstable(k)` would place it), without mutating `v`.
+fn resolve(mut vals: Vec<u32>, ks: &[usize]) -> Vec<u32> {
+    if ks.iter().all(|&k| k == ks[0]) {
+        return vec![*vals.select_nth_unstable(ks[0]).1; ks.len()];
+    }
+    if ks.len() <= 3 {
+        return ks.iter().map(|&k| *vals.select_nth_unstable(k).1).collect();
+    }
+    vals.sort_unstable();
+    ks.iter().map(|&k| vals[k]).collect()
+}
+
+/// Returns the value at zero-based rank `k` without changing `v`.
+///
+/// # Panics
+/// Panics if `k >= v.len()`.
 pub fn nth_u32(v: &[u32], k: usize) -> u32 {
     nth_many_u32(v, &[k])[0]
 }
-
-/// Bounded-histogram select for data known to lie in `0..bound` (small bound, e.g. prices in cents < 2^20):
-/// one counting pass. Panics if a value is >= bound.
-pub fn nth_many_bounded(v: &[u32], bound: u32, ks: &[usize]) -> Vec<u32> {
-    let mut h = vec![0usize; bound as usize];
-    for &x in v {
-        h[x as usize] += 1;
-    }
-    let mut idx: Vec<(usize, usize)> = ks
-        .iter()
-        .copied()
-        .enumerate()
-        .map(|(i, k)| (k, i))
-        .collect();
-    idx.sort_unstable();
-    let mut out = vec![0u32; ks.len()];
-    let (mut acc, mut b) = (0usize, 0usize);
-    for (k, i) in idx {
-        assert!(k < v.len());
-        while acc + h[b] <= k {
-            acc += h[b];
-            b += 1;
-        }
-        out[i] = b as u32;
-    }
-    out
-}
-
-fn sorted_ranks(v: &[u32], ks: &[usize]) -> Vec<u32> {
-    let mut c = v.to_vec();
-    c.sort_unstable();
-    ks.iter().map(|&k| c[k]).collect()
-}
-
-// Four 8 KiB lanes avoid serial updates on repeated keys.
-#[inline(never)]
-fn narrow<const OFFSET: bool>(v: &[u32], ks: &[usize], first: u32) -> Vec<u32> {
-    let bucket = |x: u32| if OFFSET { x - first } else { x & 2047 };
-    let mut h = [[0u32; 2048]; 4];
-    let (chunks, rest) = v.as_chunks::<4>();
-    for c in chunks {
-        for i in 0..4 {
-            h[i][bucket(c[i]) as usize] += 1;
-        }
-    }
-    for x in rest {
-        h[0][bucket(*x) as usize] += 1;
-    }
-    let mut total = 0;
-    for b in 0..2048 {
-        total += h[0][b] + h[1][b] + h[2][b] + h[3][b];
-        h[0][b] = total;
-    }
-    ks.iter()
-        .map(|&k| first + h[0].partition_point(|&c| c <= k as u32) as u32)
-        .collect()
-}
-
-/// Rank queries for tightly clustered values at arbitrary offsets, such as
-/// timestamps spanning at most 2,047 ticks. Uses a range check on the entire
-/// input before indexing. Wider inputs fall back to [nth_many_u32].
-/// The extra scan can be slower for general data. Ranks are zero-based.
+/// Returns zero-based ranks in the requested order without changing the input.
+/// Uses the same adaptive algorithm as [nth_many_u32], including exact
+/// histogram counting for compact ranges at arbitrary offsets.
+///
+/// # Panics
+/// Panics if any rank is greater than or equal to the input length.
 ///
 /// ```
 /// let times = [65536, 65535, 65534, 65537];
 /// assert_eq!(zuse::stats::nth_many_clustered_u32(&times, &[3, 1]), [65537, 65535]);
 /// ```
 pub fn nth_many_clustered_u32(v: &[u32], ks: &[usize]) -> Vec<u32> {
-    if (16384..=u32::MAX as usize).contains(&v.len())
-        && !ks.is_empty()
-        && v[1..17].iter().any(|&x| (x ^ v[0]) >= 2048)
-        && v[1..17].iter().all(|&x| x.abs_diff(v[0]) < 2048)
-    {
-        let (lo, hi) = v
-            .iter()
-            .fold((u32::MAX, 0u32), |(lo, hi), &x| (lo.min(x), hi.max(x)));
-        if hi - lo < 2048 {
-            assert!(ks.iter().all(|&k| k < v.len()), "rank out of bounds");
-            return narrow::<true>(v, ks, lo);
+    nth_many_u32(v, ks)
+}
+/// Selects ranks for values in `0..bound`. Dense ranges up to 2^20 bins use one
+/// heap counter per value. Larger or sparse bounds use validated adaptive selection
+/// to avoid allocating a histogram proportional to a sparse value range.
+///
+/// # Panics
+/// Panics if any rank is out of range or any value is at least `bound`.
+pub fn nth_many_bounded(v: &[u32], bound: u32, ks: &[usize]) -> Vec<u32> {
+    assert!(ks.iter().all(|&k| k < v.len()), "rank out of bounds");
+    if bound > (1 << 20) || bound as usize > v.len() || ks.is_empty() {
+        assert!(v.iter().all(|&x| x < bound), "value out of bounds");
+        return nth_many_u32(v, ks);
+    }
+    let mut h = vec![0usize; bound as usize];
+    for &x in v {
+        h[x as usize] += 1
+    }
+    prefix(&mut h, 0, ks)
+}
+
+fn exact<const CLIP: bool>(v: &[u32], ks: &[usize], lo: u32, size: usize) -> Option<Vec<u32>> {
+    let mut h = vec![0usize; size * 4];
+    let mut below = 0usize;
+    let (chunks, tail) = v.as_chunks::<4>();
+    for chunk in chunks {
+        for j in 0..4 {
+            let x = chunk[j];
+            let idx = x.wrapping_sub(lo) as usize;
+            if CLIP && idx >= size {
+                below += usize::from(x < lo);
+                continue;
+            }
+            h[j * size + idx] += 1;
         }
     }
-    nth_many_u32(v, ks)
+    for &x in tail {
+        let idx = x.wrapping_sub(lo) as usize;
+        if CLIP && idx >= size {
+            below += usize::from(x < lo);
+            continue;
+        }
+        h[idx] += 1;
+    }
+    let mut acc = below;
+    for i in 0..size {
+        acc += h[i] + h[i + size] + h[i + 2 * size] + h[i + 3 * size];
+        h[i] = acc;
+    }
+    if CLIP && ks.iter().any(|&k| k < below || k >= acc) {
+        // The exact counts partition the sorted data into low tail,
+        // central window and high tail. When tails are sparse, sort only
+        // those values. Otherwise let the caller use ordinary selection.
+        let inside = acc - below;
+        let outside = v.len() - inside;
+        if outside > v.len() / 4 {
+            return None;
+        }
+        let mut tails = Vec::with_capacity(outside);
+        tails.extend(
+            v.iter()
+                .copied()
+                .filter(|&x| x.wrapping_sub(lo) as usize >= size),
+        );
+        tails.sort_unstable();
+        return Some(
+            ks.iter()
+                .map(|&k| {
+                    if k < below {
+                        tails[k]
+                    } else if k >= acc {
+                        tails[k - inside]
+                    } else {
+                        lo + h[..size].partition_point(|&x| x <= k) as u32
+                    }
+                })
+                .collect(),
+        );
+    }
+    Some(
+        ks.iter()
+            .map(|&k| lo + h[..size].partition_point(|&x| x <= k) as u32)
+            .collect(),
+    )
 }

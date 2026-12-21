@@ -20,8 +20,8 @@
     "zstats",
     "Rank queries",
     "Library",
-    "A 128-rank case took 15× as long as standard sorting. Both general and clustered rank queries have overflowed small thread stacks. Keep them out of production.",
-    "[Implementation](../src/stats.rs) · [Standard-library comparison](../scripts/offset.rs) · [Results](../docs/BASELINES.md). When many ranks fall into a single large bucket the algorithm can repeatedly scan that bucket. The narrow histogram also needs 32 KiB of stack space."
+    "One rank copies and selects. For multiple ranks the algorithm checks the actual span, uses heap counters for compact ranges and avoids repeatedly selecting from one crowded bucket. It keeps duplicate ranks in request order. The clustered entry point shares this logic.",
+    "The old cross-boundary case took 15 times longer than sorting. With 300,001 values across a 4,096-value range the revised code reached 7.80× and 7.84× on the two old seeds, then 7.73× on a new one. A different data distribution can favor ordinary selection. In a web handler computing two percentiles, the margin over median-first Rust selection was only 0.6–1.5%."
   ],
   [
     2,
@@ -84,16 +84,16 @@
     "ztoken",
     "BERT WordPiece",
     "Patch",
-    "Start with SBrandeis PR 2893 at 7ad599ee6582dd9b27e6982aa3fde94245bbcd75. Apply 01-guarded.patch in the tokenizers directory. Verify base.sha256 after that first step.",
-    "Apply 02-starter.patch and place default.bin in tk-encode/src/normalizers/. Regenerate with generate.rs against the same guarded dependency versions. Projected offsets matched on the sampled documents. The development API returns IDs only. Eleven legacy punctuation differences remain inherited from the underlying tokenizer."
+    "Choose the standalone WordPiece patch or the full research stack. The latter lacks native offsets.",
+    "The standalone patch improved warm ID throughput by 5.1–5.8% on 3,005 new rows using released tokenizers 0.23.2. Test on the exact model before adoption."
   ],
   [
     3,
     "zmacro",
     "Derive expansion",
     "Patch",
-    "The syn 2.0.119 patch copies unchanged literal runs. The proc-macro2 1.0.107 change avoids avoidable conversions while building token streams.",
-    "Apply syn.patch and pm2.patch to their respective crate roots. Compare downstream expansion, diagnostic spans, clean builds and true incremental edits. Benchmark both changes together before making a combined claim."
+    "Test both patches when derives dominate clean builds.",
+    "The syn 2.0.119 patch copies unchanged literal runs. The proc-macro2 1.0.107 change avoids avoidable conversions while building token streams."
   ],
   [
     3,
@@ -116,16 +116,16 @@
     "zhuff",
     "Huffman decoder",
     "Standalone crate",
-    "A specialized path decodes complete eight-bit canonical codebooks. Joined lookup changes improve general decoding. The checked-in source already includes decoder.patch.",
-    "Run `cargo test --manifest-path zhuff/Cargo.toml --release --lib` from the root. Test malformed frames and compare equivalent formats."
+    "Check frame compatibility first. HUF beat the default decoder on all six file slices.",
+    "See [codec comparisons](../docs/CHOICES.md) for format and performance limits."
   ],
   [
     4,
     "zalloc",
     "Thread-local allocator",
     "Experimental crate",
-    "The Linux v3 allocator uses thread-local heaps, sharded free lists and abandoned-segment adoption. It is separate from the installed Zuse library. Do not use it as a production default.",
-    "See [historical design notes](NOTES.md). Source snapshot 5e83769. Optional delayed.patch measured 7.83% over mimalloc on nine workloads. A child process hung when a multithreaded parent forked during allocator initialization and the child allocated before exec. Later dense-allocation policies caused sparse-memory regressions. Recheck startup, alignment, cross-thread frees, RSS and long-running stress."
+    "Experimental Linux patch only. Keep mimalloc for the measured response buffers.",
+    "The guarded patch passed the targeted fork and TLS tests. It can still lose substantially to mimalloc when serving files."
   ],
   [
     4,

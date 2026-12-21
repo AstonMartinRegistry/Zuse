@@ -1,0 +1,50 @@
+--- a/tk-encode/Cargo.toml
++++ b/tk-encode/Cargo.toml
+@@ -52,6 +52,7 @@
+ dary_heap = { version = "0.3.9", optional = true }
+ 
+ [features]
++release-bert-punctuation=[]
+ default = ["bpe"]
+ bpe = []
+ unigram = ["dep:dary_heap"]
+--- a/tk-encode/src/pre_tokenizers/bert.rs
++++ b/tk-encode/src/pre_tokenizers/bert.rs
+@@ -83,6 +83,37 @@
+         if printable_split(text.as_bytes(), out) {
+             return Ok(());
+         }
++        // Optional release-compatible segmentation. The newer bitcannon
++        // classes use a different Unicode snapshot from tokenizers 0.23.2.
++        #[cfg(feature = "release-bert-punctuation")]
++        if !text.is_ascii() {
++            // Generated against the exact 0.23.2 predicate. Each tag takes two bits.
++            let classes = include_bytes!("bert_release.bin");
++            let end = u32::try_from(text.len()).map_err(|_| "pre-tokenizer text exceeds u32")?;
++            let mut start = 0;
++            for (offset, c) in text.char_indices() {
++                let scalar = c as usize;
++                let page = classes[scalar >> 8] as usize;
++                let packed = classes[0x1100 + page * 64 + ((scalar >> 2) & 63)];
++                let class = (packed >> (2 * (scalar & 3))) & 3;
++                let space = class == 1;
++                if class == 0 {
++                    continue;
++                }
++                let here = offset as u32;
++                if start < here {
++                    out.push(pipeline::Span::new(start, here));
++                }
++                start = here + c.len_utf8() as u32;
++                if !space {
++                    out.push(pipeline::Span::new(here, start));
++                }
++            }
++            if start < end {
++                out.push(pipeline::Span::new(start, end));
++            }
++            return Ok(());
++        }
+         scratch.split_on_bits(
+             text.as_bytes(),
+             |b, t, st, fk, _, s| {

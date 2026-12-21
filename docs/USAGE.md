@@ -56,7 +56,7 @@ Use `cargo test --locked --release` here. To try whole-program optimization in a
 
 ## Choosing an API
 
-- For many ranks on the same input, call `stats::nth_many_u32` once. Ranks are zero-based and may repeat. Invalid ranks panic. Bounded selection allocates one usize per bucket, so reserve it for small trusted bounds.
+- For many ranks on the same input, call `stats::nth_many_u32` once. Ranks are zero-based and may repeat. Invalid ranks panic. Bounded selection uses one usize per bucket up to 2²⁰ bins. Larger bounds use the general algorithm after validation.
 - For small records with few varying key bytes, measure `sort::copy_by_u64`. The general `sort::by_u64` keeps indices for non-Copy values. Both have linear scratch costs. Compare against standard stable sorting on your inputs.
 - Build `find::Finder` once per repeated query. Use `ShortFinder` for short patterns only. Repeated prefix matches can make it slow.
 - Reuse `itoa::Buffer` for formatting. A custom Integer implementation must return a valid slice offset and UTF-8 or formatting will panic.
@@ -73,6 +73,6 @@ let timestamps = [65_536, 65_535, 65_534, 65_537];
 assert_eq!(zuse::stats::nth_many_clustered_u32(&timestamps, &[1, 3]), [65_535, 65_537]);
 ```
 
-Choose `page_by` for a small page of a large unsorted collection. It returns original indices, breaks ties in input order and leaves the data alone. It can allocate one index per element. Use `nth_many_clustered_u32` for large inputs in an interval of at most 2,048 consecutive values that might cross a high bit. The range is verified before indexing. For broader values use `nth_many_u32`. Neither rank function accepts out-of-bounds ranks.
+Choose `page_by` for a small page of a large unsorted collection. It returns original indices, breaks ties in input order and leaves the data alone. It can allocate one index per element. The clustered and general rank entry points now share the same adaptive implementation. Neither rank function accepts out-of-bounds ranks.
 
 Check the entire distribution with `cargo test --release --locked --all-features`. See [the measurements](../zbuild/profile-matrix.csv).

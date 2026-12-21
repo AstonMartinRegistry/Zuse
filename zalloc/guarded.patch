@@ -1,0 +1,263 @@
+--- a/src/heap.rs
++++ b/src/heap.rs
+@@ -29,13 +29,10 @@
+ const GAINS_PER_SWEEP: usize = 8;
+ const PAGES_PER_GAIN: usize = 4;
+ 
+-/// After Rattle `local.rt` `size_to_map`: a heap first has to show that it fills segments before it asks for
+-/// transparent huge pages (one 2 MiB fault instead of 512 small ones, but all 2 MiB resident at once). The
+-/// first two heaps ask after taking 2 plain segments, later heaps after 4. Unlike Rattle, medium-page
+-/// segments count and get huge pages too, for every heap: in the web benchmarks most segments are medium
+-/// (I/O buffers), and leaving them small cost thousands of page faults per run.
+-const FEWEST_PLAIN: usize = 2;
+-const MOST_PLAIN: usize = 4;
++/// Count only small-object segments before requesting transparent huge pages.
++/// Medium pages and stand-alone buffers do not promote the small-object heap.
++const FEWEST_PLAIN: usize = 4;
++const MOST_PLAIN: usize = 8;
+ const LAST_EARLY: usize = 2;
+ 
+ #[repr(C)]
+@@ -104,6 +101,7 @@
+ 
+ thread_local! {
+     /// Const-initialized and without `Drop`: reading it never allocates or registers a destructor.
++    static INITIALIZING: Cell<bool> = const { Cell::new(false) };
+     static TLS: Cell<*mut Heap> = const { Cell::new(EMPTY.0.get()) };
+ }
+ 
+@@ -199,23 +197,27 @@
+     }
+ }
+ 
+-static KEY_STATE: AtomicU8 = AtomicU8::new(0); // 0 none, 1 creating, 2 ready, 3 failed
++static KEY_STATE: AtomicU8 = AtomicU8::new(0); // 0 none, 1 creating, 2 ready
+ static KEY: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(0);
+ 
+ fn thread_key() -> Option<libc::pthread_key_t> {
+     loop {
+         match KEY_STATE.load(Ordering::Acquire) {
+             2 => return Some(KEY.load(Ordering::Relaxed)),
+-            3 => return None,
+             0 => {
+                 if KEY_STATE.compare_exchange(0, 1, Ordering::Acquire, Ordering::Relaxed).is_ok() {
+                     let mut k: libc::pthread_key_t = 0;
+                     debug_assert_eq!(KEY_STATE.load(Ordering::Relaxed), 1);
+                     // SAFETY: plain FFI call with a valid out pointer and an `extern "C"` destructor.
+                     let r = unsafe { libc::pthread_key_create(&mut k, Some(thread_exit)) };
+-                    register_atfork();
++                    if r != 0 {
++                        // No key was acquired. Use the orphan for this allocation
++                        // and let a later request retry after resource recovery.
++                        KEY_STATE.store(0, Ordering::Release);
++                        return None;
++                    }
+                     KEY.store(k, Ordering::Relaxed);
+-                    KEY_STATE.store(if r == 0 { 2 } else { 3 }, Ordering::Release);
++                    KEY_STATE.store(2, Ordering::Release);
+                 }
+             }
+             _ => core::hint::spin_loop(),
+@@ -223,18 +225,36 @@
+     }
+ }
+ 
+-/// 0 not registered, 1 registering, 2 registered. Separate from `KEY_STATE` (review v2): a fork child resets a
+-/// `KEY_STATE` of 1 and creates the key again, and must not register the handlers a second time (they would
+-/// run twice per fork, and `fork_prepare` would wait forever on a lock it took itself).
+-static ATFORK: AtomicU8 = AtomicU8::new(0);
+-
+-/// Review F2: hold every global lock across fork() so that a child never inherits a lock held by a thread
+-/// that does not exist there. Registers once per process image; nobody waits on it.
+-fn register_atfork() {
+-    if ATFORK.compare_exchange(0, 1, Ordering::AcqRel, Ordering::Relaxed).is_ok() {
+-        // SAFETY: FFI; the handlers are `extern "C"` and never allocate.
+-        unsafe { libc::pthread_atfork(Some(fork_prepare), Some(fork_parent), Some(fork_child)) };
+-        ATFORK.store(2, Ordering::Release);
++// Linux process IDs are positive signed integers. An interrupted registration
++// inherited in a child belongs to a different process, and can be retried there.
++const REGISTERED: u32 = u32::MAX;
++static ATFORK: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(0);
++
++#[inline]
++pub(crate) fn fork_ready() -> bool {
++    ATFORK.load(Ordering::Acquire) == REGISTERED
++}
++
++fn register_atfork() -> bool {
++    if ATFORK.load(Ordering::Acquire) == REGISTERED {
++        return true;
++    }
++    let pid = std::process::id();
++    loop {
++        let owner = ATFORK.load(Ordering::Acquire);
++        if owner == REGISTERED {
++            return true;
++        }
++        if owner == pid {
++            std::thread::yield_now();
++            continue;
++        }
++        if ATFORK.compare_exchange(owner, pid, Ordering::AcqRel, Ordering::Acquire).is_ok() {
++            // SAFETY: the callbacks are extern C and never allocate.
++            let ok = unsafe { libc::pthread_atfork(Some(fork_prepare), Some(fork_parent), Some(fork_child)) } == 0;
++            ATFORK.store(if ok { REGISTERED } else { 0 }, Ordering::Release);
++            return ok;
++        }
+     }
+ }
+ 
+@@ -266,7 +286,7 @@
+     // A thread that was creating the key does not exist in the child: let the child create it again.
+     // (Our handlers ran, so they are registered in the child too, whatever ATFORK read at fork time.)
+     let _ = KEY_STATE.compare_exchange(1, 0, Ordering::AcqRel, Ordering::Relaxed);
+-    ATFORK.store(2, Ordering::Release);
++    ATFORK.store(REGISTERED, Ordering::Release);
+     fork_parent();
+ }
+ 
+@@ -280,14 +300,21 @@
+ 
+ #[cold]
+ fn init_thread_heap() -> *mut Heap {
++    // Acquire a destructor key before reserving any heap from the pool.
++    let Some(k) = thread_key() else { return ptr::null_mut() };
+     let h = pool_take();
+     if h.is_null() {
+         return h;
+     }
+-    if let Some(k) = thread_key() {
+-        debug_assert!(is_live(h));
+-        // SAFETY: FFI; `k` is a created key. glibc's own storage for it never calls our allocator.
+-        unsafe { libc::pthread_setspecific(k, h.cast()) };
++    debug_assert!(is_live(h));
++    // SAFETY: k is a live key. On failure pthread_setspecific leaves its
++    // previous null value intact. The empty heap has no TLS association,
++    // owns no segments and is still exclusively ours to return to the pool.
++    unsafe {
++        if libc::pthread_setspecific(k, h.cast()) != 0 {
++            pool_give(h);
++            return ptr::null_mut();
++        }
+     }
+     TLS.with(|c| c.set(h));
+     h
+@@ -487,7 +514,17 @@
+             return generic(h, c);
+         }
+         if h == EMPTY.0.get() {
++            // Registration and pthread TLS setup may be interposed. A nested
++            // allocation cannot wait for itself, nor touch unprotected locks.
++            if INITIALIZING.with(|cell| cell.replace(true)) {
++                return ptr::null_mut();
++            }
++            if !register_atfork() {
++                INITIALIZING.with(|cell| cell.set(false));
++                return ptr::null_mut();
++            }
+             let h2 = init_thread_heap();
++            INITIALIZING.with(|cell| cell.set(false));
+             if !h2.is_null() {
+                 return generic(h2, c);
+             }
+@@ -607,7 +644,7 @@
+             seg = (*h).segs_avail[k];
+         }
+         if seg.is_null() {
+-            seg = take_segment(medium, wants_huge(h));
++            seg = take_segment(medium, !medium && wants_huge(h));
+             if seg.is_null() {
+                 return ptr::null_mut();
+             }
+--- a/src/large.rs
++++ b/src/large.rs
+@@ -38,9 +38,13 @@
+ /// what makes reuse worth it (a fresh mapping costs one page fault per 4 KiB written: `Vec` growth past
+ /// 128 KiB was 2x slower than mimalloc on the held-out `vecgrow`, all of it in the kernel).
+ ///
+-/// `most` is `4 * need` only for growth (`realloc`, where the next doublings fill the rest in place) and
+-/// `2 * need` for a new block: a 4 MiB block in a resident 16 MiB mapping was 4x RSS (review v2, `amp`).
++/// Bound excess length at cache checkout to 12.5% of the rounded request.
+ fn from_cache(need: usize, most: usize) -> Option<(*mut u8, usize)> {
++    // Until fork handlers are installed, a child could inherit a
++    // permanently locked cache. Use a plain mapping on this cold path.
++    if !crate::heap::fork_ready() {
++        return None;
++    }
+     let mut g = CACHE.try_lock()?;
+     let mut best = usize::MAX;
+     for i in 0..CACHE_SLOTS {
+@@ -61,11 +65,10 @@
+ /// Most bytes a cached mapping may have for a block that needs `need`.
+ #[inline]
+ fn most_for(need: usize, growth: bool) -> usize {
+-    if growth { need.saturating_mul(4) } else { need.saturating_mul(2) }
++    let _ = growth; need.saturating_add(need / 8)
+ }
+ 
+-/// A new large block. `growth`: it replaces a smaller block being reallocated, so a larger cached mapping
+-/// is welcome (see [`from_cache`]).
++/// New and growing large blocks share the same cache checkout bound.
+ pub fn alloc(size: usize, align: usize, zero: bool, growth: bool) -> *mut u8 {
+     if align <= OS_PAGE {
+         let off = offset_for(align);
+@@ -122,7 +125,7 @@
+     unsafe {
+         let Header { base, len } = p.sub(HDR).cast::<Header>().read();
+         debug_assert!(base.addr() < p.addr() && p.addr() < base.addr() + len);
+-        if len <= CACHE_ONE && !cfg!(zalloc_tsan) {
++        if len <= CACHE_ONE && !cfg!(zalloc_tsan) && crate::heap::fork_ready() {
+             if let Some(mut g) = CACHE.try_lock() {
+                 if g.total + len <= CACHE_TOTAL {
+                     if let Some(i) = g.slots.iter().position(|s| s.0.is_null()) {
+--- a/src/segment.rs
++++ b/src/segment.rs
+@@ -17,8 +17,8 @@
+ 
+ pub const SEGMENT: usize = 2 << 20;
+ pub const HEADER: usize = 4096;
+-/// Whether segments may ask for transparent huge pages (see NOTES: off, it did not help here).
+-const HUGE_PAGES: bool = false;
++/// Only mature small-object heaps request huge pages. Standalone buffers remain demand-paged.
++const HUGE_PAGES: bool = true;
+ pub const SMALL_SHIFT: usize = 16;
+ pub const MEDIUM_SHIFT: usize = 18;
+ pub const MAX_PAGES: usize = SEGMENT >> SMALL_SHIFT;
+@@ -602,7 +602,7 @@
+     SEG_MAPPED.fetch_add(1, Ordering::Relaxed);
+     if !s.is_null() {
+         debug_assert!(s.addr() % SEGMENT == 0);
+-        if HUGE_PAGES && huge {
++        if HUGE_PAGES && huge && !medium {
+             // SAFETY: the mapping is ours and untouched; MADV_HUGEPAGE changes no contents.
+             unsafe { libc::madvise(s.cast(), SEGMENT, libc::MADV_HUGEPAGE) };
+         }
+--- a/src/sizes.rs
++++ b/src/sizes.rs
+@@ -79,12 +79,20 @@
+ 
+ #[inline]
+ fn class_of_large(s: usize) -> usize {
+-    let b = (usize::BITS - 1 - (s - 1).leading_zeros()) as usize; // s in (2^b, 2^(b+1)]
+-    if s <= SMALL_MAX {
+-        36 + (b - 9) * 8 + ((s - 1) >> (b - 3)) - 8
+-    } else {
+-        68 + (b - 13) * 4 + ((s - 1) >> (b - 2)) - 4
+-    }
++    // The next 56 bins cover 1025..8192 at 128-byte resolution.
++    // The last 60 bins cover 8193..131072 at 2048-byte resolution.
++    static UPPER: [u8; 116] = {
++        let mut entries = [0; 116];
++        let mut i = 0;
++        while i < entries.len() {
++            let limit = if i < 56 { 1024 + (i+1)*128 } else { 8192 + (i-55)*2048 };
++            entries[i] = class_of_slow(limit) as u8;
++            i += 1;
++        }
++        entries
++    };
++    let idx = if s <= SMALL_MAX { (s - 1025) >> 7 } else { 56 + ((s - 8193) >> 11) };
++    UPPER[idx] as usize
+ }
+ 
+ #[inline(always)]

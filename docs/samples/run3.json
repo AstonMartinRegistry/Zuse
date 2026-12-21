@@ -1,0 +1,1541 @@
+{
+ "runs": {
+  "alloc": {
+   "base": [
+    {
+     "cycles": 1030423859,
+     "cycles_u": 964494415,
+     "instructions": 2722594263,
+     "task_ms": 457.8,
+     "ctx_switches": 5473,
+     "page_faults": 2299,
+     "wall_s": 0.4339017230013269
+    },
+    {
+     "cycles": 1027015745,
+     "cycles_u": 961954614,
+     "instructions": 2722719922,
+     "task_ms": 459.94,
+     "ctx_switches": 5472,
+     "page_faults": 2302,
+     "wall_s": 0.4373929239991412
+    },
+    {
+     "cycles": 1030601749,
+     "cycles_u": 964993059,
+     "instructions": 2722639970,
+     "task_ms": 461.2,
+     "ctx_switches": 5473,
+     "page_faults": 2301,
+     "wall_s": 0.43738970599952154
+    },
+    {
+     "cycles": 1037268835,
+     "cycles_u": 970784064,
+     "instructions": 2722682761,
+     "task_ms": 463.7,
+     "ctx_switches": 5471,
+     "page_faults": 2299,
+     "wall_s": 0.4394964439998148
+    },
+    {
+     "cycles": 1028019057,
+     "cycles_u": 962204609,
+     "instructions": 2722764993,
+     "task_ms": 460.21,
+     "ctx_switches": 5472,
+     "page_faults": 2297,
+     "wall_s": 0.43902735899973777
+    },
+    {
+     "cycles": 1027746717,
+     "cycles_u": 962525090,
+     "instructions": 2725069360,
+     "task_ms": 460.18,
+     "ctx_switches": 5473,
+     "page_faults": 2300,
+     "wall_s": 0.43299668399777147
+    },
+    {
+     "cycles": 1024744300,
+     "cycles_u": 961271750,
+     "instructions": 2722852798,
+     "task_ms": 458.06,
+     "ctx_switches": 5472,
+     "page_faults": 2301,
+     "wall_s": 0.43042139299723203
+    },
+    {
+     "cycles": 1036679252,
+     "cycles_u": 975133124,
+     "instructions": 2725592242,
+     "task_ms": 461.2,
+     "ctx_switches": 5472,
+     "page_faults": 2299,
+     "wall_s": 0.4337696779984981
+    },
+    {
+     "cycles": 1022509771,
+     "cycles_u": 961651726,
+     "instructions": 2722719350,
+     "task_ms": 455.8,
+     "ctx_switches": 5472,
+     "page_faults": 2302,
+     "wall_s": 0.42873167200013995
+    }
+   ],
+   "cand": [
+    {
+     "cycles": 661653302,
+     "cycles_u": 602342497,
+     "instructions": 1548667770,
+     "task_ms": 344.08,
+     "ctx_switches": 5471,
+     "page_faults": 240,
+     "wall_s": 0.33189580399994156
+    },
+    {
+     "cycles": 664428255,
+     "cycles_u": 604823154,
+     "instructions": 1548624449,
+     "task_ms": 348.5,
+     "ctx_switches": 5472,
+     "page_faults": 241,
+     "wall_s": 0.3351071770011913
+    },
+    {
+     "cycles": 662010949,
+     "cycles_u": 602899649,
+     "instructions": 1548683700,
+     "task_ms": 348.9,
+     "ctx_switches": 5472,
+     "page_faults": 241,
+     "wall_s": 0.33484241100086365
+    },
+    {
+     "cycles": 661744633,
+     "cycles_u": 602588161,
+     "instructions": 1548732071,
+     "task_ms": 350.14,
+     "ctx_switches": 5471,
+     "page_faults": 240,
+     "wall_s": 0.3350030850015173
+    },
+    {
+     "cycles": 660502280,
+     "cycles_u": 601926570,
+     "instructions": 1548651592,
+     "task_ms": 344.33,
+     "ctx_switches": 5472,
+     "page_faults": 242,
+     "wall_s": 0.3302641179980128
+    },
+    {
+     "cycles": 662284367,
+     "cycles_u": 603215931,
+     "instructions": 1548652564,
+     "task_ms": 346.06,
+     "ctx_switches": 5471,
+     "page_faults": 242,
+     "wall_s": 0.3331482680005138
+    },
+    {
+     "cycles": 660514298,
+     "cycles_u": 602702553,
+     "instructions": 1548650224,
+     "task_ms": 346.03,
+     "ctx_switches": 5471,
+     "page_faults": 242,
+     "wall_s": 0.3315217540002777
+    },
+    {
+     "cycles": 663544078,
+     "cycles_u": 608755723,
+     "instructions": 1548636806,
+     "task_ms": 343.69,
+     "ctx_switches": 5471,
+     "page_faults": 243,
+     "wall_s": 0.3285445849978714
+    },
+    {
+     "cycles": 658556251,
+     "cycles_u": 602325591,
+     "instructions": 1548719192,
+     "task_ms": 345.45,
+     "ctx_switches": 5471,
+     "page_faults": 240,
+     "wall_s": 0.3301005739995162
+    }
+   ],
+   "inc": [
+    {
+     "cycles": 672035626,
+     "cycles_u": 610452220,
+     "instructions": 1548654500,
+     "task_ms": 348.4,
+     "ctx_switches": 5470,
+     "page_faults": 241,
+     "wall_s": 0.33401924499776214
+    },
+    {
+     "cycles": 673504563,
+     "cycles_u": 613497817,
+     "instructions": 1548708382,
+     "task_ms": 347.73,
+     "ctx_switches": 5471,
+     "page_faults": 239,
+     "wall_s": 0.3357756520017574
+    },
+    {
+     "cycles": 666470933,
+     "cycles_u": 607449976,
+     "instructions": 1548668286,
+     "task_ms": 350.6,
+     "ctx_switches": 5472,
+     "page_faults": 240,
+     "wall_s": 0.33584738900026423
+    },
+    {
+     "cycles": 667308574,
+     "cycles_u": 607705571,
+     "instructions": 1548640705,
+     "task_ms": 351.31,
+     "ctx_switches": 5471,
+     "page_faults": 242,
+     "wall_s": 0.33703639800296514
+    },
+    {
+     "cycles": 667612276,
+     "cycles_u": 608343624,
+     "instructions": 1548667567,
+     "task_ms": 347.46,
+     "ctx_switches": 5471,
+     "page_faults": 241,
+     "wall_s": 0.3322262940018845
+    },
+    {
+     "cycles": 667408035,
+     "cycles_u": 608786476,
+     "instructions": 1548658053,
+     "task_ms": 348.81,
+     "ctx_switches": 5472,
+     "page_faults": 243,
+     "wall_s": 0.33297722399947816
+    },
+    {
+     "cycles": 669288292,
+     "cycles_u": 614770883,
+     "instructions": 1548672151,
+     "task_ms": 345.3,
+     "ctx_switches": 5471,
+     "page_faults": 242,
+     "wall_s": 0.33148198900016723
+    },
+    {
+     "cycles": 671494577,
+     "cycles_u": 616973595,
+     "instructions": 1548679875,
+     "task_ms": 346.53,
+     "ctx_switches": 5471,
+     "page_faults": 242,
+     "wall_s": 0.33304175800003577
+    },
+    {
+     "cycles": 663284449,
+     "cycles_u": 609552254,
+     "instructions": 1548684357,
+     "task_ms": 345.96,
+     "ctx_switches": 5471,
+     "page_faults": 241,
+     "wall_s": 0.33108331299808924
+    }
+   ]
+  },
+  "aosoa": {
+   "base": [
+    {
+     "cycles": 1950139909,
+     "cycles_u": 1930422933,
+     "instructions": 7753421058,
+     "task_ms": 603.57,
+     "ctx_switches": 2,
+     "page_faults": 2305,
+     "wall_s": 0.6381717809999827
+    },
+    {
+     "cycles": 1950229712,
+     "cycles_u": 1932089317,
+     "instructions": 7753420995,
+     "task_ms": 602.4,
+     "ctx_switches": 2,
+     "page_faults": 2306,
+     "wall_s": 0.6383297960019263
+    },
+    {
+     "cycles": 1953214875,
+     "cycles_u": 1934741765,
+     "instructions": 7753420703,
+     "task_ms": 606.47,
+     "ctx_switches": 2,
+     "page_faults": 2306,
+     "wall_s": 0.6439408439982799
+    },
+    {
+     "cycles": 1948587111,
+     "cycles_u": 1930540607,
+     "instructions": 7753419718,
+     "task_ms": 601.75,
+     "ctx_switches": 4,
+     "page_faults": 2306,
+     "wall_s": 0.6368422930027009
+    },
+    {
+     "cycles": 1947781277,
+     "cycles_u": 1929221186,
+     "instructions": 7753420671,
+     "task_ms": 603.01,
+     "ctx_switches": 2,
+     "page_faults": 2305,
+     "wall_s": 0.6377734050001891
+    },
+    {
+     "cycles": 1949247547,
+     "cycles_u": 1929918773,
+     "instructions": 7753420345,
+     "task_ms": 614.05,
+     "ctx_switches": 2,
+     "page_faults": 2306,
+     "wall_s": 0.6485902029999124
+    },
+    {
+     "cycles": 1950087574,
+     "cycles_u": 1930277360,
+     "instructions": 7753420259,
+     "task_ms": 607.47,
+     "ctx_switches": 3,
+     "page_faults": 2307,
+     "wall_s": 0.643006387999776
+    },
+    {
+     "cycles": 1949527787,
+     "cycles_u": 1929113998,
+     "instructions": 7753420127,
+     "task_ms": 596.92,
+     "ctx_switches": 7,
+     "page_faults": 2307,
+     "wall_s": 0.6317325470008655
+    },
+    {
+     "cycles": 1952338022,
+     "cycles_u": 1931389924,
+     "instructions": 7753420622,
+     "task_ms": 597.89,
+     "ctx_switches": 6,
+     "page_faults": 2305,
+     "wall_s": 0.6341763990021718
+    }
+   ],
+   "cand": [
+    {
+     "cycles": 1663456541,
+     "cycles_u": 1648492492,
+     "instructions": 5253258916,
+     "task_ms": 516.42,
+     "ctx_switches": 2,
+     "page_faults": 231,
+     "wall_s": 0.5520802649989491
+    },
+    {
+     "cycles": 1664170236,
+     "cycles_u": 1648824750,
+     "instructions": 5253258907,
+     "task_ms": 516.36,
+     "ctx_switches": 1,
+     "page_faults": 230,
+     "wall_s": 0.5539634570013732
+    },
+    {
+     "cycles": 1666320420,
+     "cycles_u": 1651570315,
+     "instructions": 5253258527,
+     "task_ms": 515.61,
+     "ctx_switches": 1,
+     "page_faults": 230,
+     "wall_s": 0.5504686330023105
+    },
+    {
+     "cycles": 1664426314,
+     "cycles_u": 1649650186,
+     "instructions": 5253258296,
+     "task_ms": 515.48,
+     "ctx_switches": 2,
+     "page_faults": 231,
+     "wall_s": 0.5503710840021085
+    },
+    {
+     "cycles": 1665824282,
+     "cycles_u": 1650249903,
+     "instructions": 5253258598,
+     "task_ms": 519.85,
+     "ctx_switches": 2,
+     "page_faults": 230,
+     "wall_s": 0.562876755000616
+    },
+    {
+     "cycles": 1654958486,
+     "cycles_u": 1639624137,
+     "instructions": 5253258377,
+     "task_ms": 511.21,
+     "ctx_switches": 1,
+     "page_faults": 230,
+     "wall_s": 0.5459821540025587
+    },
+    {
+     "cycles": 1660141180,
+     "cycles_u": 1642773015,
+     "instructions": 5253258581,
+     "task_ms": 513.11,
+     "ctx_switches": 5,
+     "page_faults": 231,
+     "wall_s": 0.5508790019994194
+    },
+    {
+     "cycles": 1656223979,
+     "cycles_u": 1639237182,
+     "instructions": 5253258348,
+     "task_ms": 512.97,
+     "ctx_switches": 3,
+     "page_faults": 230,
+     "wall_s": 0.5484074300002248
+    },
+    {
+     "cycles": 1656842647,
+     "cycles_u": 1639849083,
+     "instructions": 5253258383,
+     "task_ms": 509.09,
+     "ctx_switches": 4,
+     "page_faults": 231,
+     "wall_s": 0.5465285780010163
+    }
+   ],
+   "inc": [
+    {
+     "cycles": 1664446373,
+     "cycles_u": 1648959478,
+     "instructions": 5253258529,
+     "task_ms": 516.66,
+     "ctx_switches": 2,
+     "page_faults": 230,
+     "wall_s": 0.5538601670014032
+    },
+    {
+     "cycles": 1667236516,
+     "cycles_u": 1651858609,
+     "instructions": 5253258593,
+     "task_ms": 517.68,
+     "ctx_switches": 10,
+     "page_faults": 231,
+     "wall_s": 0.5534615389988176
+    },
+    {
+     "cycles": 1663057948,
+     "cycles_u": 1647439670,
+     "instructions": 5253258656,
+     "task_ms": 514.67,
+     "ctx_switches": 2,
+     "page_faults": 229,
+     "wall_s": 0.551193281000451
+    },
+    {
+     "cycles": 1654000272,
+     "cycles_u": 1639257313,
+     "instructions": 5253258447,
+     "task_ms": 512.82,
+     "ctx_switches": 2,
+     "page_faults": 232,
+     "wall_s": 0.5475623839993204
+    },
+    {
+     "cycles": 1654962499,
+     "cycles_u": 1639360599,
+     "instructions": 5253258589,
+     "task_ms": 514.13,
+     "ctx_switches": 1,
+     "page_faults": 233,
+     "wall_s": 0.5485053129996231
+    },
+    {
+     "cycles": 1655378574,
+     "cycles_u": 1639689696,
+     "instructions": 5253258119,
+     "task_ms": 518.36,
+     "ctx_switches": 1,
+     "page_faults": 229,
+     "wall_s": 0.5534382590012683
+    },
+    {
+     "cycles": 1666124489,
+     "cycles_u": 1648069356,
+     "instructions": 5253259192,
+     "task_ms": 512.03,
+     "ctx_switches": 2,
+     "page_faults": 231,
+     "wall_s": 0.5487234550018911
+    },
+    {
+     "cycles": 1667211799,
+     "cycles_u": 1650503925,
+     "instructions": 5253257829,
+     "task_ms": 512.47,
+     "ctx_switches": 4,
+     "page_faults": 231,
+     "wall_s": 0.548246158999973
+    },
+    {
+     "cycles": 1655030049,
+     "cycles_u": 1638974257,
+     "instructions": 5253258577,
+     "task_ms": 507.59,
+     "ctx_switches": 3,
+     "page_faults": 231,
+     "wall_s": 0.5429538390017115
+    }
+   ]
+  },
+  "classic": {
+   "base": [
+    {
+     "cycles": 2085181644,
+     "cycles_u": 1960294111,
+     "instructions": 5117737662,
+     "task_ms": 641.21,
+     "ctx_switches": 4,
+     "page_faults": 25025,
+     "wall_s": 0.6796792530003586
+    },
+    {
+     "cycles": 2094204938,
+     "cycles_u": 1968920731,
+     "instructions": 5122251177,
+     "task_ms": 643.75,
+     "ctx_switches": 4,
+     "page_faults": 25025,
+     "wall_s": 0.6818670610009576
+    },
+    {
+     "cycles": 2117565810,
+     "cycles_u": 1990735557,
+     "instructions": 5127455126,
+     "task_ms": 650.99,
+     "ctx_switches": 4,
+     "page_faults": 25025,
+     "wall_s": 0.6898324310022872
+    },
+    {
+     "cycles": 2117489353,
+     "cycles_u": 1996178127,
+     "instructions": 5130574557,
+     "task_ms": 652.42,
+     "ctx_switches": 4,
+     "page_faults": 25024,
+     "wall_s": 0.6900790779982344
+    },
+    {
+     "cycles": 2097356161,
+     "cycles_u": 1973039221,
+     "instructions": 5117176287,
+     "task_ms": 651.84,
+     "ctx_switches": 4,
+     "page_faults": 25023,
+     "wall_s": 0.6904750859976048
+    },
+    {
+     "cycles": 2078630609,
+     "cycles_u": 1960552106,
+     "instructions": 5117839173,
+     "task_ms": 647.98,
+     "ctx_switches": 5,
+     "page_faults": 25024,
+     "wall_s": 0.6853177459997823
+    },
+    {
+     "cycles": 2138428272,
+     "cycles_u": 2008572990,
+     "instructions": 5122362696,
+     "task_ms": 659.9,
+     "ctx_switches": 1,
+     "page_faults": 25022,
+     "wall_s": 0.6973678470021696
+    },
+    {
+     "cycles": 2084268106,
+     "cycles_u": 1962232383,
+     "instructions": 5116763246,
+     "task_ms": 642.67,
+     "ctx_switches": 3,
+     "page_faults": 25021,
+     "wall_s": 0.6809428780034068
+    },
+    {
+     "cycles": 2063168996,
+     "cycles_u": 1941803679,
+     "instructions": 5117017322,
+     "task_ms": 636.75,
+     "ctx_switches": 3,
+     "page_faults": 25027,
+     "wall_s": 0.6738594770031341
+    }
+   ],
+   "cand": [
+    {
+     "cycles": 1422347870,
+     "cycles_u": 1375501416,
+     "instructions": 3180224821,
+     "task_ms": 437.77,
+     "ctx_switches": 2,
+     "page_faults": 294,
+     "wall_s": 0.4720358529993973
+    },
+    {
+     "cycles": 1432173812,
+     "cycles_u": 1383971790,
+     "instructions": 3180442572,
+     "task_ms": 440.58,
+     "ctx_switches": 3,
+     "page_faults": 296,
+     "wall_s": 0.489970901999186
+    },
+    {
+     "cycles": 1436655608,
+     "cycles_u": 1390986975,
+     "instructions": 3180419479,
+     "task_ms": 442.18,
+     "ctx_switches": 3,
+     "page_faults": 294,
+     "wall_s": 0.47923580600036075
+    },
+    {
+     "cycles": 1429636396,
+     "cycles_u": 1382454915,
+     "instructions": 3180370975,
+     "task_ms": 442.06,
+     "ctx_switches": 3,
+     "page_faults": 291,
+     "wall_s": 0.47801676699964446
+    },
+    {
+     "cycles": 1434194241,
+     "cycles_u": 1389161683,
+     "instructions": 3180495344,
+     "task_ms": 448.57,
+     "ctx_switches": 2,
+     "page_faults": 294,
+     "wall_s": 0.48320699900068576
+    },
+    {
+     "cycles": 1435393429,
+     "cycles_u": 1393814336,
+     "instructions": 3180131771,
+     "task_ms": 445.14,
+     "ctx_switches": 2,
+     "page_faults": 294,
+     "wall_s": 0.48682803599876934
+    },
+    {
+     "cycles": 1429623039,
+     "cycles_u": 1383562435,
+     "instructions": 3180457533,
+     "task_ms": 441.99,
+     "ctx_switches": 2,
+     "page_faults": 295,
+     "wall_s": 0.47834186700129067
+    },
+    {
+     "cycles": 1436851079,
+     "cycles_u": 1389249933,
+     "instructions": 3180278721,
+     "task_ms": 443.53,
+     "ctx_switches": 2,
+     "page_faults": 294,
+     "wall_s": 0.48222899900065386
+    },
+    {
+     "cycles": 1420274344,
+     "cycles_u": 1374088225,
+     "instructions": 3179950437,
+     "task_ms": 444.86,
+     "ctx_switches": 2,
+     "page_faults": 294,
+     "wall_s": 0.47999101899767993
+    }
+   ],
+   "inc": [
+    {
+     "cycles": 1533228777,
+     "cycles_u": 1486329234,
+     "instructions": 3496689451,
+     "task_ms": 471.96,
+     "ctx_switches": 3,
+     "page_faults": 293,
+     "wall_s": 0.507631118001882
+    },
+    {
+     "cycles": 1535427485,
+     "cycles_u": 1487951316,
+     "instructions": 3496710453,
+     "task_ms": 472.63,
+     "ctx_switches": 5,
+     "page_faults": 293,
+     "wall_s": 0.5083648489999177
+    },
+    {
+     "cycles": 1535905122,
+     "cycles_u": 1488059517,
+     "instructions": 3496725639,
+     "task_ms": 471.64,
+     "ctx_switches": 2,
+     "page_faults": 293,
+     "wall_s": 0.5072749479986669
+    },
+    {
+     "cycles": 1543312690,
+     "cycles_u": 1495288219,
+     "instructions": 3496717498,
+     "task_ms": 475.2,
+     "ctx_switches": 3,
+     "page_faults": 292,
+     "wall_s": 0.5114440719989943
+    },
+    {
+     "cycles": 1539921728,
+     "cycles_u": 1494367871,
+     "instructions": 3496723744,
+     "task_ms": 479.79,
+     "ctx_switches": 4,
+     "page_faults": 294,
+     "wall_s": 0.5149918879978941
+    },
+    {
+     "cycles": 1536361590,
+     "cycles_u": 1488823758,
+     "instructions": 3496666361,
+     "task_ms": 479.08,
+     "ctx_switches": 2,
+     "page_faults": 292,
+     "wall_s": 0.5136814190009318
+    },
+    {
+     "cycles": 1538817582,
+     "cycles_u": 1491758382,
+     "instructions": 3496624304,
+     "task_ms": 474.49,
+     "ctx_switches": 2,
+     "page_faults": 293,
+     "wall_s": 0.5112969590009016
+    },
+    {
+     "cycles": 1560651702,
+     "cycles_u": 1509159879,
+     "instructions": 3496704573,
+     "task_ms": 481.36,
+     "ctx_switches": 1,
+     "page_faults": 294,
+     "wall_s": 0.5189356089977082
+    },
+    {
+     "cycles": 1529329815,
+     "cycles_u": 1484037650,
+     "instructions": 3496702694,
+     "task_ms": 471.5,
+     "ctx_switches": 2,
+     "page_faults": 293,
+     "wall_s": 0.5065891960002773
+    }
+   ]
+  },
+  "generics": {
+   "base": [
+    {
+     "cycles": 1453065333,
+     "cycles_u": 1440577674,
+     "instructions": 3080739578,
+     "task_ms": 454.63,
+     "ctx_switches": 1,
+     "page_faults": 1127,
+     "wall_s": 0.4896316550002666
+    },
+    {
+     "cycles": 1453045078,
+     "cycles_u": 1440806292,
+     "instructions": 3080739768,
+     "task_ms": 454.66,
+     "ctx_switches": 1,
+     "page_faults": 1124,
+     "wall_s": 0.4899084689968731
+    },
+    {
+     "cycles": 1453841949,
+     "cycles_u": 1441423548,
+     "instructions": 3080739927,
+     "task_ms": 452.84,
+     "ctx_switches": 1,
+     "page_faults": 1127,
+     "wall_s": 0.48818175300039
+    },
+    {
+     "cycles": 1456589537,
+     "cycles_u": 1443720021,
+     "instructions": 3080740421,
+     "task_ms": 449.23,
+     "ctx_switches": 3,
+     "page_faults": 1125,
+     "wall_s": 0.48908967599709285
+    },
+    {
+     "cycles": 1456159682,
+     "cycles_u": 1442587698,
+     "instructions": 3080739311,
+     "task_ms": 451.59,
+     "ctx_switches": 3,
+     "page_faults": 1127,
+     "wall_s": 0.48870127400005003
+    },
+    {
+     "cycles": 1454026767,
+     "cycles_u": 1441175965,
+     "instructions": 3080740792,
+     "task_ms": 452.89,
+     "ctx_switches": 1,
+     "page_faults": 1126,
+     "wall_s": 0.49091430000044056
+    },
+    {
+     "cycles": 1452854156,
+     "cycles_u": 1440442981,
+     "instructions": 3080741114,
+     "task_ms": 451.14,
+     "ctx_switches": 2,
+     "page_faults": 1125,
+     "wall_s": 0.4919016579988238
+    },
+    {
+     "cycles": 1454790641,
+     "cycles_u": 1442410265,
+     "instructions": 3080739933,
+     "task_ms": 447.49,
+     "ctx_switches": 2,
+     "page_faults": 1126,
+     "wall_s": 0.4828970080016006
+    },
+    {
+     "cycles": 1452783338,
+     "cycles_u": 1440336112,
+     "instructions": 3080739212,
+     "task_ms": 447.44,
+     "ctx_switches": 1,
+     "page_faults": 1127,
+     "wall_s": 0.48287220500060357
+    }
+   ],
+   "cand": [
+    {
+     "cycles": 1253862813,
+     "cycles_u": 1232626844,
+     "instructions": 2164339882,
+     "task_ms": 391.48,
+     "ctx_switches": 2,
+     "page_faults": 264,
+     "wall_s": 0.4269621570019808
+    },
+    {
+     "cycles": 1253101122,
+     "cycles_u": 1232882733,
+     "instructions": 2164340307,
+     "task_ms": 391.45,
+     "ctx_switches": 1,
+     "page_faults": 264,
+     "wall_s": 0.4269400349985517
+    },
+    {
+     "cycles": 1253008200,
+     "cycles_u": 1233301489,
+     "instructions": 2164340332,
+     "task_ms": 389.54,
+     "ctx_switches": 2,
+     "page_faults": 262,
+     "wall_s": 0.423856457000511
+    },
+    {
+     "cycles": 1314630239,
+     "cycles_u": 1292946308,
+     "instructions": 2164339999,
+     "task_ms": 408.81,
+     "ctx_switches": 3,
+     "page_faults": 262,
+     "wall_s": 0.4457658179999271
+    },
+    {
+     "cycles": 1255504769,
+     "cycles_u": 1234571270,
+     "instructions": 2164339349,
+     "task_ms": 391.07,
+     "ctx_switches": 1,
+     "page_faults": 264,
+     "wall_s": 0.42840921500101103
+    },
+    {
+     "cycles": 1257405057,
+     "cycles_u": 1234882614,
+     "instructions": 2164342453,
+     "task_ms": 391.57,
+     "ctx_switches": 3,
+     "page_faults": 264,
+     "wall_s": 0.428707304999989
+    },
+    {
+     "cycles": 1252904317,
+     "cycles_u": 1232212295,
+     "instructions": 2164340291,
+     "task_ms": 385.15,
+     "ctx_switches": 5,
+     "page_faults": 266,
+     "wall_s": 0.4213044549978804
+    },
+    {
+     "cycles": 1252820637,
+     "cycles_u": 1232293345,
+     "instructions": 2164340020,
+     "task_ms": 384.35,
+     "ctx_switches": 4,
+     "page_faults": 265,
+     "wall_s": 0.42018759900020086
+    },
+    {
+     "cycles": 1253897795,
+     "cycles_u": 1233177576,
+     "instructions": 2164339811,
+     "task_ms": 388.33,
+     "ctx_switches": 3,
+     "page_faults": 263,
+     "wall_s": 0.42319685500115156
+    }
+   ],
+   "inc": [
+    {
+     "cycles": 1253345833,
+     "cycles_u": 1232846978,
+     "instructions": 2164339299,
+     "task_ms": 390.42,
+     "ctx_switches": 2,
+     "page_faults": 263,
+     "wall_s": 0.42696368399992934
+    },
+    {
+     "cycles": 1254226867,
+     "cycles_u": 1234485033,
+     "instructions": 2164340017,
+     "task_ms": 390.55,
+     "ctx_switches": 1,
+     "page_faults": 262,
+     "wall_s": 0.426329865000298
+    },
+    {
+     "cycles": 1254816238,
+     "cycles_u": 1235047457,
+     "instructions": 2164340183,
+     "task_ms": 390.25,
+     "ctx_switches": 2,
+     "page_faults": 262,
+     "wall_s": 0.42570652900030836
+    },
+    {
+     "cycles": 1252609232,
+     "cycles_u": 1233030467,
+     "instructions": 2164339671,
+     "task_ms": 384.21,
+     "ctx_switches": 1,
+     "page_faults": 265,
+     "wall_s": 0.41923979399871314
+    },
+    {
+     "cycles": 1256812865,
+     "cycles_u": 1234738896,
+     "instructions": 2164340230,
+     "task_ms": 392.51,
+     "ctx_switches": 1,
+     "page_faults": 264,
+     "wall_s": 0.4300174089985376
+    },
+    {
+     "cycles": 1254267530,
+     "cycles_u": 1233661285,
+     "instructions": 2164340387,
+     "task_ms": 390.15,
+     "ctx_switches": 2,
+     "page_faults": 264,
+     "wall_s": 0.4257892589994299
+    },
+    {
+     "cycles": 1250690573,
+     "cycles_u": 1230868112,
+     "instructions": 2164340344,
+     "task_ms": 384.03,
+     "ctx_switches": 2,
+     "page_faults": 264,
+     "wall_s": 0.4200464329987881
+    },
+    {
+     "cycles": 1254031638,
+     "cycles_u": 1233542919,
+     "instructions": 2164340191,
+     "task_ms": 384.99,
+     "ctx_switches": 3,
+     "page_faults": 266,
+     "wall_s": 0.42124869000326726
+    },
+    {
+     "cycles": 1252659176,
+     "cycles_u": 1232082059,
+     "instructions": 2164340676,
+     "task_ms": 384.57,
+     "ctx_switches": 3,
+     "page_faults": 263,
+     "wall_s": 0.41974328799915384
+    }
+   ]
+  },
+  "huffman": {
+   "base": [
+    {
+     "cycles": 1351067679,
+     "cycles_u": 1330385855,
+     "instructions": 3864147650,
+     "task_ms": 416.27,
+     "ctx_switches": 2,
+     "page_faults": 2639,
+     "wall_s": 0.4513110330008203
+    },
+    {
+     "cycles": 1346975496,
+     "cycles_u": 1326779447,
+     "instructions": 3864148117,
+     "task_ms": 418.14,
+     "ctx_switches": 3,
+     "page_faults": 2640,
+     "wall_s": 0.45367435699881753
+    },
+    {
+     "cycles": 1348795170,
+     "cycles_u": 1328538525,
+     "instructions": 3864147879,
+     "task_ms": 416.43,
+     "ctx_switches": 4,
+     "page_faults": 2643,
+     "wall_s": 0.45180858700041426
+    },
+    {
+     "cycles": 1348914388,
+     "cycles_u": 1328616715,
+     "instructions": 3864148346,
+     "task_ms": 414.68,
+     "ctx_switches": 2,
+     "page_faults": 2640,
+     "wall_s": 0.45109963600043557
+    },
+    {
+     "cycles": 1349579941,
+     "cycles_u": 1329485793,
+     "instructions": 3864147754,
+     "task_ms": 417.66,
+     "ctx_switches": 6,
+     "page_faults": 2640,
+     "wall_s": 0.45355630999983987
+    },
+    {
+     "cycles": 1347855000,
+     "cycles_u": 1328887543,
+     "instructions": 3864147885,
+     "task_ms": 413.55,
+     "ctx_switches": 2,
+     "page_faults": 2640,
+     "wall_s": 0.44888355000148294
+    },
+    {
+     "cycles": 1348424898,
+     "cycles_u": 1328188095,
+     "instructions": 3864148729,
+     "task_ms": 413.76,
+     "ctx_switches": 2,
+     "page_faults": 2640,
+     "wall_s": 0.4528017420016113
+    },
+    {
+     "cycles": 1348207888,
+     "cycles_u": 1328731366,
+     "instructions": 3864148275,
+     "task_ms": 417.74,
+     "ctx_switches": 1,
+     "page_faults": 2640,
+     "wall_s": 0.4515484199982893
+    },
+    {
+     "cycles": 1349330327,
+     "cycles_u": 1329203051,
+     "instructions": 3864148275,
+     "task_ms": 415.48,
+     "ctx_switches": 1,
+     "page_faults": 2639,
+     "wall_s": 0.450693520000641
+    }
+   ],
+   "cand": [
+    {
+     "cycles": 1215365690,
+     "cycles_u": 1197663938,
+     "instructions": 3002098383,
+     "task_ms": 374.9,
+     "ctx_switches": 2,
+     "page_faults": 249,
+     "wall_s": 0.4087534809987119
+    },
+    {
+     "cycles": 1252483382,
+     "cycles_u": 1232268175,
+     "instructions": 3002098223,
+     "task_ms": 391.81,
+     "ctx_switches": 5,
+     "page_faults": 248,
+     "wall_s": 0.4293025740007579
+    },
+    {
+     "cycles": 1215988521,
+     "cycles_u": 1199569178,
+     "instructions": 3002098255,
+     "task_ms": 374.96,
+     "ctx_switches": 5,
+     "page_faults": 249,
+     "wall_s": 0.40985827400072594
+    },
+    {
+     "cycles": 1214675358,
+     "cycles_u": 1198493604,
+     "instructions": 3002098196,
+     "task_ms": 373.77,
+     "ctx_switches": 3,
+     "page_faults": 251,
+     "wall_s": 0.40932013999918127
+    },
+    {
+     "cycles": 1213039753,
+     "cycles_u": 1197349448,
+     "instructions": 3002098146,
+     "task_ms": 374.48,
+     "ctx_switches": 2,
+     "page_faults": 249,
+     "wall_s": 0.4092390410005464
+    },
+    {
+     "cycles": 1211756006,
+     "cycles_u": 1196597274,
+     "instructions": 3002095669,
+     "task_ms": 372.76,
+     "ctx_switches": 1,
+     "page_faults": 248,
+     "wall_s": 0.406911834001221
+    },
+    {
+     "cycles": 1213753633,
+     "cycles_u": 1196680269,
+     "instructions": 3002095116,
+     "task_ms": 373.87,
+     "ctx_switches": 2,
+     "page_faults": 251,
+     "wall_s": 0.40926186599972425
+    },
+    {
+     "cycles": 1216365834,
+     "cycles_u": 1200000471,
+     "instructions": 3002097919,
+     "task_ms": 374.93,
+     "ctx_switches": 1,
+     "page_faults": 248,
+     "wall_s": 0.41045383799792035
+    },
+    {
+     "cycles": 1216227173,
+     "cycles_u": 1198400389,
+     "instructions": 3002094754,
+     "task_ms": 376.29,
+     "ctx_switches": 2,
+     "page_faults": 248,
+     "wall_s": 0.4136459859983006
+    }
+   ],
+   "inc": [
+    {
+     "cycles": 1212920246,
+     "cycles_u": 1195977870,
+     "instructions": 3004880133,
+     "task_ms": 376.3,
+     "ctx_switches": 2,
+     "page_faults": 246,
+     "wall_s": 0.4122378359970753
+    },
+    {
+     "cycles": 1215575708,
+     "cycles_u": 1196967905,
+     "instructions": 3004881434,
+     "task_ms": 378.93,
+     "ctx_switches": 1,
+     "page_faults": 250,
+     "wall_s": 0.41510832700078026
+    },
+    {
+     "cycles": 1212002427,
+     "cycles_u": 1194952537,
+     "instructions": 3004881263,
+     "task_ms": 373.9,
+     "ctx_switches": 2,
+     "page_faults": 249,
+     "wall_s": 0.4089307459980773
+    },
+    {
+     "cycles": 1211162822,
+     "cycles_u": 1195055662,
+     "instructions": 3004885305,
+     "task_ms": 372.93,
+     "ctx_switches": 1,
+     "page_faults": 248,
+     "wall_s": 0.40782146000128705
+    },
+    {
+     "cycles": 1212039458,
+     "cycles_u": 1195619375,
+     "instructions": 3004883357,
+     "task_ms": 372.64,
+     "ctx_switches": 2,
+     "page_faults": 248,
+     "wall_s": 0.40870174399969983
+    },
+    {
+     "cycles": 1211920865,
+     "cycles_u": 1195750864,
+     "instructions": 3004882520,
+     "task_ms": 372.99,
+     "ctx_switches": 3,
+     "page_faults": 248,
+     "wall_s": 0.40804754300188506
+    },
+    {
+     "cycles": 1211179822,
+     "cycles_u": 1195123749,
+     "instructions": 3004880890,
+     "task_ms": 371.64,
+     "ctx_switches": 1,
+     "page_faults": 245,
+     "wall_s": 0.4067570639999758
+    },
+    {
+     "cycles": 1210864039,
+     "cycles_u": 1195303034,
+     "instructions": 3004885169,
+     "task_ms": 373.24,
+     "ctx_switches": 2,
+     "page_faults": 247,
+     "wall_s": 0.4085419209986867
+    },
+    {
+     "cycles": 1211956046,
+     "cycles_u": 1195364401,
+     "instructions": 3004880598,
+     "task_ms": 377.38,
+     "ctx_switches": 2,
+     "page_faults": 248,
+     "wall_s": 0.4114418079989264
+    }
+   ]
+  },
+  "webapp": {
+   "base": [
+    {
+     "cycles": 3532099143,
+     "cycles_u": 3432933517,
+     "instructions": 6019264722,
+     "task_ms": 1142.76,
+     "ctx_switches": 2005,
+     "page_faults": 1,
+     "wall_s": 1.218275323,
+     "requests": 2000
+    },
+    {
+     "cycles": 3483293448,
+     "cycles_u": 3385425738,
+     "instructions": 6019170072,
+     "task_ms": 1126.79,
+     "ctx_switches": 2003,
+     "page_faults": 1,
+     "wall_s": 1.186218562,
+     "requests": 2000
+    },
+    {
+     "cycles": 3496476706,
+     "cycles_u": 3399420560,
+     "instructions": 6019264964,
+     "task_ms": 1133.31,
+     "ctx_switches": 2003,
+     "page_faults": 1,
+     "wall_s": 1.209149051,
+     "requests": 2000
+    },
+    {
+     "cycles": 3482490909,
+     "cycles_u": 3382732776,
+     "instructions": 6018868273,
+     "task_ms": 1124.49,
+     "ctx_switches": 2004,
+     "page_faults": 1,
+     "wall_s": 1.204467755,
+     "requests": 2000
+    },
+    {
+     "cycles": 3485801286,
+     "cycles_u": 3390547445,
+     "instructions": 6019698861,
+     "task_ms": 1125.31,
+     "ctx_switches": 2002,
+     "page_faults": 1,
+     "wall_s": 1.192015544,
+     "requests": 2000
+    },
+    {
+     "cycles": 3452029722,
+     "cycles_u": 3352142048,
+     "instructions": 6018868050,
+     "task_ms": 1114.12,
+     "ctx_switches": 2003,
+     "page_faults": 1,
+     "wall_s": 1.171537036,
+     "requests": 2000
+    },
+    {
+     "cycles": 3454813842,
+     "cycles_u": 3355695685,
+     "instructions": 6019718273,
+     "task_ms": 1116.51,
+     "ctx_switches": 2002,
+     "page_faults": 1,
+     "wall_s": 1.1747076220000001,
+     "requests": 2000
+    },
+    {
+     "cycles": 3455205062,
+     "cycles_u": 3361044693,
+     "instructions": 6020022832,
+     "task_ms": 1113.6,
+     "ctx_switches": 2001,
+     "page_faults": 1,
+     "wall_s": 1.172092689,
+     "requests": 2000
+    },
+    {
+     "cycles": 3450908622,
+     "cycles_u": 3352351557,
+     "instructions": 6019938465,
+     "task_ms": 1114.97,
+     "ctx_switches": 2003,
+     "page_faults": 1,
+     "wall_s": 1.173581173,
+     "requests": 2000
+    }
+   ],
+   "cand": [
+    {
+     "cycles": 1452597342,
+     "cycles_u": 1373344224,
+     "instructions": 2006924479,
+     "task_ms": 498.81,
+     "ctx_switches": 2004,
+     "page_faults": 2,
+     "wall_s": 0.573555023,
+     "requests": 2000
+    },
+    {
+     "cycles": 1455950081,
+     "cycles_u": 1380824628,
+     "instructions": 2006924706,
+     "task_ms": 499.16,
+     "ctx_switches": 2002,
+     "page_faults": 2,
+     "wall_s": 0.558122086,
+     "requests": 2000
+    },
+    {
+     "cycles": 1425507949,
+     "cycles_u": 1351742944,
+     "instructions": 2006924457,
+     "task_ms": 488.94,
+     "ctx_switches": 2003,
+     "page_faults": 2,
+     "wall_s": 0.547808993,
+     "requests": 2000
+    },
+    {
+     "cycles": 1428492391,
+     "cycles_u": 1353032213,
+     "instructions": 2006924615,
+     "task_ms": 489.8,
+     "ctx_switches": 2002,
+     "page_faults": 2,
+     "wall_s": 0.548368053,
+     "requests": 2000
+    },
+    {
+     "cycles": 1428207712,
+     "cycles_u": 1355168725,
+     "instructions": 2006924465,
+     "task_ms": 488.38,
+     "ctx_switches": 2001,
+     "page_faults": 2,
+     "wall_s": 0.547074944,
+     "requests": 2000
+    },
+    {
+     "cycles": 1421663009,
+     "cycles_u": 1346599832,
+     "instructions": 2006924359,
+     "task_ms": 486.69,
+     "ctx_switches": 2001,
+     "page_faults": 2,
+     "wall_s": 0.544870328,
+     "requests": 2000
+    },
+    {
+     "cycles": 1420147633,
+     "cycles_u": 1345743631,
+     "instructions": 2006924444,
+     "task_ms": 487.26,
+     "ctx_switches": 2002,
+     "page_faults": 2,
+     "wall_s": 0.545664521,
+     "requests": 2000
+    },
+    {
+     "cycles": 1438748512,
+     "cycles_u": 1362869372,
+     "instructions": 2006924616,
+     "task_ms": 492.15,
+     "ctx_switches": 2002,
+     "page_faults": 2,
+     "wall_s": 0.550811685,
+     "requests": 2000
+    },
+    {
+     "cycles": 1418697626,
+     "cycles_u": 1343616730,
+     "instructions": 2006924606,
+     "task_ms": 487.27,
+     "ctx_switches": 2001,
+     "page_faults": 2,
+     "wall_s": 0.544937585,
+     "requests": 2000
+    }
+   ],
+   "inc": [
+    {
+     "cycles": 3139081821,
+     "cycles_u": 3050958502,
+     "instructions": 4554425433,
+     "task_ms": 1022.09,
+     "ctx_switches": 2003,
+     "page_faults": 0,
+     "wall_s": 1.085099047,
+     "requests": 2000
+    },
+    {
+     "cycles": 3117378945,
+     "cycles_u": 3029141351,
+     "instructions": 4554425386,
+     "task_ms": 1012.74,
+     "ctx_switches": 2002,
+     "page_faults": 0,
+     "wall_s": 1.074100523,
+     "requests": 2000
+    },
+    {
+     "cycles": 3130324251,
+     "cycles_u": 3041355399,
+     "instructions": 4554425306,
+     "task_ms": 1013.5,
+     "ctx_switches": 2003,
+     "page_faults": 0,
+     "wall_s": 1.07532516,
+     "requests": 2000
+    },
+    {
+     "cycles": 3141001443,
+     "cycles_u": 3053427409,
+     "instructions": 4554425451,
+     "task_ms": 1018.22,
+     "ctx_switches": 2002,
+     "page_faults": 0,
+     "wall_s": 1.099494483,
+     "requests": 2000
+    },
+    {
+     "cycles": 3139006580,
+     "cycles_u": 3050122955,
+     "instructions": 4554424930,
+     "task_ms": 1016.21,
+     "ctx_switches": 2001,
+     "page_faults": 0,
+     "wall_s": 1.090637111,
+     "requests": 2000
+    },
+    {
+     "cycles": 3101624704,
+     "cycles_u": 3015154347,
+     "instructions": 4554424479,
+     "task_ms": 1002.48,
+     "ctx_switches": 2003,
+     "page_faults": 0,
+     "wall_s": 1.06331403,
+     "requests": 2000
+    },
+    {
+     "cycles": 3126680612,
+     "cycles_u": 3038543085,
+     "instructions": 4554425041,
+     "task_ms": 1011.93,
+     "ctx_switches": 2004,
+     "page_faults": 0,
+     "wall_s": 1.073661396,
+     "requests": 2000
+    },
+    {
+     "cycles": 3123600904,
+     "cycles_u": 3035662186,
+     "instructions": 4554425293,
+     "task_ms": 1012.08,
+     "ctx_switches": 2001,
+     "page_faults": 0,
+     "wall_s": 1.073910216,
+     "requests": 2000
+    },
+    {
+     "cycles": 3119455270,
+     "cycles_u": 3033676114,
+     "instructions": 4554424858,
+     "task_ms": 1009.46,
+     "ctx_switches": 2002,
+     "page_faults": 0,
+     "wall_s": 1.071033026,
+     "requests": 2000
+    }
+   ]
+  }
+ },
+ "bench_cpus": [
+  "6",
+  "14"
+ ]
+}

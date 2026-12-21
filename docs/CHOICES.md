@@ -22,19 +22,19 @@ static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 Rebuild the original and candidate with the same profile. Measure steady traffic, sudden changes in buffer size, tail latency, peak RSS and memory retained after the burst. Keep the original if the change fails the project's safety or resource checks.
 
-**Zuse status** — [zalloc](../zalloc/) remains experimental. An earlier version won a nine-workload comparison but could hang during a fork. A later cache policy failed to beat mimalloc consistently. Keep testing against the faster verified option for each workload.
+**Zuse status** — [zalloc](../zalloc/) remains experimental. An earlier version won a nine-workload comparison but could hang during a fork. A guarded patch resolved the reproduced hangs but lost on several workloads. Reusing existing response buffers improved System by 3.12× and the guarded candidate by 2.12× against fresh allocation. With [equal reuse](samples/reuse.txt) the candidate delivered 0.934× mimalloc across eight file workloads. Keep testing against the faster verified option for each workload.
 
 ## BERT tokenization
 
 **Use the released [Hugging Face tokenizers API](https://docs.rs/tokenizers/0.23.2/tokenizers/tokenizer/struct.TokenizerImpl.html#method.encode_fast).** Load the tokenizer once when the process handles multiple requests. Test `encode_fast` for ID-only callers. Keep `encode` if callers use offsets for highlighting. Verify IDs, special tokens and punctuation on the exact model. Time model loading and repeated calls separately.
 
-**Zuse status** — [ztoken](../ztoken/) still differs on punctuation. A separate experimental WordPiece loader reduced median load time from 24.75 to 11.02 ms on a reserved sample against 0.23.2, but repeated single-row calls lost up to about 10% of throughput. The loader is a research result, separate from the packaged patch. Neither qualifies as a general replacement.
+**Zuse status** — [ztoken](../ztoken/) now has an opt-in compatibility table that passed the tested punctuation cases. The development API still lacks native offsets. A separate experimental WordPiece loader reduced median load time from 24.75 to 11.02 ms on a reserved sample against 0.23.2, but repeated single-row calls lost up to about 10% of throughput. The loader is a research result, separate from the packaged patch. Neither qualifies as a general replacement.
 
 ## Fragmented network reads
 
 **Try [BytesMut::with_capacity](https://docs.rs/bytes/latest/bytes/struct.BytesMut.html#method.with_capacity) on the first nonempty read.** With bytes 1.12.2, constructing a 4 KiB buffer at that point and using `split_to` and `freeze` produced 2.91–3.15× the throughput of starting with an empty buffer. Four local framed-file workloads used 1–57 byte fragments and a 32-message queue. An existing eager 8 KiB buffer was slightly faster, so keep it for busy connections. Try copying when a small retained message keeps a large allocation alive.
 
-**Zuse status** — This uses the upstream crate directly. No custom replacement is needed.
+**Zuse status** — The [tested blocking example](../zio/fragmented.rs) uses bytes 1.12.2 directly. It rejects lengths over 1 MiB, keeps at most 32 recent messages and treats WouldBlock as terminal. The preallocation timings above refer to the earlier workload. The example requires a separate bytes dependency.
 
 ## Huffman decoding
 

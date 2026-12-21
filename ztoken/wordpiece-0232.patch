@@ -1,0 +1,53 @@
+--- a/src/models/wordpiece/mod.rs
++++ b/src/models/wordpiece/mod.rs
+@@ -6,7 +6,6 @@
+ use ahash::AHashMap;
+ use std::collections::HashMap;
+ use std::{
+-    borrow::Cow,
+     fs::File,
+     io::prelude::*,
+     io::{BufRead, BufReader},
+@@ -238,25 +237,30 @@
+         let mut start = 0;
+         let mut sub_tokens: Vec<Token> = vec![];
+ 
++        let mut scratch = String::new();
+         while start < sequence.len() {
+             let mut end = sequence.len();
+             let mut cur_str = None;
+ 
++            let prefix = if start == 0 { "" } else { &self.continuing_subword_prefix };
++            let word = if prefix.is_empty() {
++                &sequence[start..]
++            } else {
++                scratch.clear();
++                scratch.reserve(prefix.len() + sequence.len() - start);
++                scratch.push_str(prefix);
++                scratch.push_str(&sequence[start..]);
++                scratch.as_str()
++            };
+             while start < end {
+-                let mut substr: Cow<str> = Cow::Borrowed(&sequence[start..end]);
+-
+-                if start > 0 {
+-                    substr = Cow::Owned(format!("{}{}", self.continuing_subword_prefix, substr));
+-                }
+-                if self.vocab.contains_key(substr.as_ref()) {
+-                    cur_str = Some(Token {
+-                        id: self.vocab[substr.as_ref()],
+-                        value: substr.to_string(),
+-                        offsets: (start, end),
+-                    });
++                let len = prefix.len() + (end - start);
++                let piece = &word[..len];
++                if let Some(&id) = self.vocab.get(piece) {
++                    // Copy only the match, never the capacity of the whole suffix.
++                    cur_str = Some(Token { id, value: piece.to_owned(), offsets: (start, end) });
+                     break;
+                 }
+-                end -= substr.chars().last().map_or(1, |c| c.len_utf8());
++                end -= sequence[start..end].chars().next_back().unwrap().len_utf8();
+             }
+ 
+             if cur_str.is_none() {
