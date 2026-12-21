@@ -26,7 +26,9 @@ Rebuild the original and candidate with the same profile. Measure steady traffic
 
 ## BERT tokenization
 
-**Use the released [Hugging Face tokenizers API](https://docs.rs/tokenizers/0.23.2/tokenizers/tokenizer/struct.TokenizerImpl.html#method.encode_fast).** Load the tokenizer once when the process handles multiple requests. Test `encode_fast` for ID-only callers. Keep `encode` if callers use offsets for highlighting. Verify IDs, special tokens and punctuation on the exact model. Time model loading and repeated calls separately.
+**Start with [tokenizers 1.0.0](https://docs.rs/crate/tokenizers/1.0.0)** for new ID-only benchmarks. Compare the [three-patch development stack](../ztoken/#comparison-with-tokenizers-100) only when the model and output requirements match.
+
+**For applications pinned to [tokenizers 0.23.2](https://docs.rs/tokenizers/0.23.2/tokenizers/tokenizer/struct.TokenizerImpl.html#method.encode_fast).** Load the tokenizer once when the process handles multiple requests. Test `encode_fast` for ID-only callers. Keep `encode` if callers use offsets for highlighting. Verify IDs, special tokens and punctuation on the exact model. Time model loading and repeated calls separately.
 
 **Zuse status** — [ztoken](../ztoken/) now has an opt-in compatibility table that passed the tested punctuation cases. The development API still lacks native offsets. A separate experimental WordPiece loader reduced median load time from 24.75 to 11.02 ms on a reserved sample against 0.23.2, but repeated single-row calls lost up to about 10% of throughput. The loader is a research result, separate from the packaged patch. Neither qualifies as a general replacement.
 

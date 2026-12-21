@@ -4,9 +4,30 @@
 
 **Patch**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**2.13–2.26× on two selective highlighting streams** · Baseline — faster released tokenizers 0.23.2 strategy per stream. [Details](#highlight-only-matching-documents)
+**3.62–3.63× BERT · 2.89–2.90× MiniLM** vs [tokenizers 1.0.0](https://docs.rs/crate/tokenizers/1.0.0). Warm token IDs only. [Selective highlighting](#highlight-only-matching-documents) uses a separate baseline.
 
 [Compare established options and Zuse results](../docs/CHOICES.md#bert-tokenization)
+
+## Comparison with tokenizers 1.0.0
+
+**Real-world example**
+
+A search indexer turns multilingual documents into BERT IDs or pads MiniLM inputs to 128 tokens. Check punctuation rules before switching.
+
+The full development stack includes [upstream PR 2893](https://github.com/huggingface/tokenizers/pull/2893), all three Zuse patches and the optional 0.23.2 punctuation rules. The [two-patch comparison](#zuse-gain-over-upstream) measures a different question, how much Zuse added to the PR itself.
+
+| Model and paired samples | Forward | Reverse | IDs checked | Files won per run |
+|:--|--:|--:|--:|--:|
+| [BERT-base-uncased](../docs/samples/bert-v1.csv) | 3.630× | 3.617× | 3,891,500 | 36/36 |
+| [all-MiniLM-L6-v2](../docs/samples/minilm-v1.csv) | 2.892× | 2.897× | 32,069,120 | 36/36 |
+
+MiniLM shared the BERT vocabulary and preprocessing. Its configuration truncated or padded each row to 128 tokens. These results cover tokenization only. We did not time generating embeddings, model inference or original-document offsets.
+
+For each model, every ID and row length on 250,540 nonempty lines matched both 1.0.0 and 0.23.2. On a separate set of 305 punctuation probes selected for known differences, the opt-in rules matched 0.23.2 throughout and differed from 1.0.0 on 299 rows. Keep the 1.0.0 rules if that is the behavior your application expects.
+
+Both sides used the same Cargo release driver, Rust 1.100.1 and single-threaded encoding on a Xeon Platinum 8488C. Automatic special tokens were disabled. We timed warm encoding and ID hashing, excluding file reads and model loading. Each input group ran on a pinned CPU with its sibling reserved. The repeat reversed file order within each group and switched which binary ran first. Each file had six alternating process pairs. After one warmup per process, we used the median of three passes, then the median paired ratio per file and the geometric mean across files. Run `python3 scripts/bert_ids.py` to verify the tables.
+
+## Selective highlighting and setup
 
 **Real-world example**
 

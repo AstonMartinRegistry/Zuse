@@ -1,11 +1,16 @@
-"""Recalculate BERT ID throughput against the release and the upstream PR from anonymized process medians."""
+"""Recalculate BERT ID throughput against released versions and the upstream PR from anonymized process medians."""
 import csv
 from collections import defaultdict
 from pathlib import Path
 from statistics import geometric_mean, median
 
 samples = Path(__file__).resolve().parents[1] / "docs/samples"
-for filename, baseline in [("bert-ids.csv", "released_ns"), ("bert-pr.csv", "upstream_ns")]:
+for filename, baseline in [
+    ("bert-v1.csv", "released_ns"),
+    ("minilm-v1.csv", "released_ns"),
+    ("bert-ids.csv", "released_ns"),
+    ("bert-pr.csv", "upstream_ns"),
+]:
     print(filename)
     source = samples / filename
     pairs = defaultdict(dict)
