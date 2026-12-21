@@ -1,0 +1,9 @@
+[package]
+name = "router-search"
+default-run = "router-search"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[workspace]
+[dependencies]
+memchr = "=2.8.4"

@@ -1,0 +1,9 @@
+[package]
+name = "router-pages"
+edition = "2021"
+version = "0.0.1"
+publish = false
+[workspace]
+[dependencies]
+itertools = "=0.14.0"
+zuse = {path = "../../../.."}

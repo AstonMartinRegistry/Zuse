@@ -1,0 +1,5 @@
+MISMATCH pattern=?.rs path=é.rs glob=true globset=false
+MISMATCH pattern=*.{rs,md} path=a.md glob=false globset=true
+agree pattern=src/* path=src/nested/a.rs glob=true globset=true
+agree pattern=*.rs path=.hidden.rs glob=true globset=true
+agree pattern=*.rs path=a.RS glob=false globset=false

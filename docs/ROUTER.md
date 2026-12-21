@@ -13,14 +13,21 @@ Start with the operation you measured. Each row suggests the first comparison to
 | [JSON · Borrowed dynamic reads](../zjson/) | serde_json, simd-json | simd-json | 2.68–2.69× vs stock on nine documents | Requires mutable input and borrowed lifetimes. Include copy costs. |
 | [JSON · Owned dynamic paths](../zjson/) | serde_json, simd-json | zjson | 1.50–1.53× vs serde_json on nine documents | Test path reuse. Prepared paths can win. |
 | [Sorting · Full stable u32 key sort](COVERAGE.md) | voracious_radix_sort | voracious_radix_sort | 192 µs vs Zuse 434 and Rust 459 for 24,576 records | Include cloning, ties and scratch space. |
+| [Sorting · First 50 of 50,000 u64 keys](samples/router/pages/) | itertools, zuse | itertools k_smallest_relaxed | 1.87–2.21× vs zsort across two seeds and two key distributions | Break ties with the original index. Test deeper offsets. |
+| [Sorting · Offset 45,000 of 50,000](samples/router/pages/) | itertools, zuse | Rust two-boundary selection or zsort | zsort beat reverse-tail itertools by 2.42–2.52× for 50 keys | Rust selection remained competitive. Test both. |
 | [Sorting · Small stable page](../zsort/) | zuse | zsort | 5.84–5.90× vs sort_by_key on random keys | Test duplicate keys and deep offsets. |
 | [Statistics · Three latency percentiles](COVERAGE.md) | zuse | Rust selection | 57.8 µs vs zstats 58.0 on one trace, effectively tied | Repeat on other sizes and distributions. |
 | [Statistics · 128 narrow integer ranks](../zstats/) | zuse | zstats counting | 7.73–7.84× vs sort_unstable on a copy | Check span, requested ranks and memory. |
+| [Text · One literal across 2,048 lines](samples/router/search/) | memchr | memmem::Finder per batch | 4.38–8.23× vs str::find on warm lines from four files | Count setup. Some lines repeat. Per-row memmem::find lost on two files. |
+| [Text · UTF-8 validation on warm files](samples/router/utf8/) | simdutf8 | simdutf8 compat | 3.21–4.62× vs str::from_utf8 on three files of 6–60 KB | Check error types and actual invalid input frequency. |
+| [Text · 32-byte UTF-8 validation](samples/router/utf8/) | simdutf8 | Rust str::from_utf8 | compat reached 0.857–0.971× Rust | Rust also won when the first byte of a 64 KiB buffer was invalid. |
 | [Text · Append u32 to String](COVERAGE.md) | itoa | itoa | 201 µs vs Zuse 378 µs | Check destination reuse. |
 | [Text · Repeated string keys](samples/router/#string-keys) | hashbrown, str-aggregate | hashbrown entry_ref | Preliminary 1.196–1.246× vs zmap on 128 or 4,096 distinct keys | Check map type and count unique keys. |
 | [Text · Count registry keys](COVERAGE.md) | hashbrown, str-aggregate | Rust borrowed probe | 428 µs vs zmap 447 µs | Measure unique keys and use the same hasher. |
 | [Text · Identifier case](../ztext/) | heck | ztext | 3.22× vs heck on Python identifiers | Check Unicode and acronym splits. |
 | [Parsing · Valid JSON or TOML grammars](../zpeg/) | pest | zpeg | 1.44–1.45× JSON and 1.27–1.28× TOML vs pest | Check diagnostics on invalid inputs. |
+| [Paths · All matching IDs for 32 patterns](samples/router/globs/) | glob, globset | globset | 24.35–30.91× vs glob and 6.78–8.23× vs zglob in separate tests | Only precompiled compatible patterns. Check Unicode wildcards and braces. |
+| [Paths · One .rs suffix rule](samples/router/globs/) | glob, globset | zglob or direct suffix test | zglob beat globset by 4.18–5.57× | The direct suffix test is unmeasured. No directory walking. |
 | [Paths · Match existing paths](../zglob/) | glob | zglob | 4.34× vs glob on mixed patterns | Excludes directory traversal. Test terminal stars. |
 | [Inference · MiniLM on CPU](../zembed/) | tokenizers | zembed | 1.35× short prose and 1.49× paragraphs vs TEI | Check varied lengths and numerical agreement. |
 | [Web · Ordered pages and ranks](../zweb/) | axum | zweb | 2.04× vs full sorting across three handler changes | Check filter selectivity and pagination depth. |
@@ -29,6 +36,8 @@ Start with the operation you measured. Each row suggests the first comparison to
 | [Text · Warm WordPiece IDs](../ztoken/) | tokenizers | ztoken experiment | 3.62–3.63× vs tokenizers 1.0.0 on BERT | Check model and language. Keep upstream for offsets. |
 | [Memory · 24 queued responses](CHOICES.md#memory-allocation) | mimalloc | mimalloc | 10.06 ms vs System 35.43 ms on a warm Linux test | Check peak RSS and get approval for global allocator changes. |
 | [Compression · Canonical Huffman](../zhuff/) | bitstream-io | zhuff | 8.04–9.93× vs bitstream-io on six slices | Require identical framing. Keep Zstandard HUF for Zstandard. |
+
+The [search](samples/router/search/), [UTF-8](samples/router/utf8/), [page](samples/router/pages/) and [pattern](samples/router/globs/) comparisons are preliminary ARM64 Mac measurements. Ratios describe individual operations. Test on the deployment CPU before choosing.
 
 ## Search locally
 
@@ -47,6 +56,10 @@ python3 scripts/router.py --html > crate-map.html
 3. Rotate run order and repeat on reserved data in a separate build. Record raw timings, versions, memory, failures and counterexamples. Split a workload when the winner changes. Keep the current code for ties or uncertainty.
 4. Have another agent reproduce the result before adoption. Link evidence for each measured comparison and retain untested competitors separately. Follow the [release criteria](../OPTIMIZE.md#release-criteria).
 
+### Finding contenders
+
+Search crates.io by operation and API, then inspect the crate documentation and source. For example, this round used `cargo search --limit 8` with each of `glob matching`, `utf8 validation`, `substring search` and `top k smallest`. Results can change. Search position and authors’ performance claims are leads only. Check whether each candidate can match the required outputs before adding it to a benchmark.
+
 ### Next comparisons
 
 These are research candidates. No performance ranking is implied.
@@ -54,6 +67,8 @@ These are research candidates. No performance ranking is implied.
 - [hashbrown entry_ref](https://docs.rs/hashbrown/latest/hashbrown/struct.HashMap.html#method.entry_ref) on real books against an optimized borrowed probe.
 - [linereader](https://docs.rs/linereader/latest/linereader/) on long lines. Reassemble split lines before comparing.
 - [sonic-rs](https://docs.rs/sonic-rs/latest/sonic_rs/fn.from_slice.html) for typed records and integer arrays.
-- [globset](https://docs.rs/globset/latest/globset/) for precompiled patterns with identical path semantics.
-- [itertools](https://docs.rs/itertools/latest/itertools/trait.Itertools.html#method.k_smallest_relaxed) for stable pages using the original index to break ties.
+- [fast-glob](https://docs.rs/fast-glob/) for individual patterns, including a direct prefix or suffix check where possible.
+- [stringzilla](https://docs.rs/stringzilla/) against reused Finder on near misses and real records.
+- [simdutf](https://docs.rs/simdutf/) on malformed and mixed-language text, with comparable error reporting.
+- [tpt-simd-sort](https://docs.rs/tpt-simd-sort/) if stable original indices can be returned with all preparation costs included.
 - [icu_normalizer](https://docs.rs/icu_normalizer/latest/icu_normalizer/) for matching Unicode versions and output ownership.
