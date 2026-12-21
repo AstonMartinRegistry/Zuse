@@ -65,6 +65,19 @@ A second experiment fixed the live queued payload and compared 54 processes on t
 
 Idle memory was sampled 125 ms after draining with the workers still alive. After joining workers in the two deep cases, zalloc fell to 8,358 and 4,558 KiB. A service with persistent workers may retain substantially more memory than System. The 12.5% policy limits excess size at cache checkout. It does not bound resident memory. Run `python3 scripts/allocators.py` at the repository root to recalculate these results.
 
+### Reusing buffer slots
+
+**The earlier win against mimalloc reversed when we changed how the application managed buffers.** Four workers each handed off 80 buffers to the next worker. Each buffer was checked byte for byte. The [fixed-slot implementation](../docs/samples/slots/main.rs) either dropped each buffer or cleared it for reuse. Lengths stayed fixed per slot or rotated while preserving total bytes.
+
+| Confirmation workload | Fresh vs mimalloc | Reuse vs mimalloc | Reuse vs System |
+|:--|--:|--:|--:|
+| Fixed lengths | 0.956× | 0.932× | 1.014× |
+| Rotating lengths | 0.877× | 0.905× | 1.002× |
+
+Ratios above one favor guarded zalloc. Mimalloc won 11 of 12 unpaced reuse pairs. Reusing buffers alone improved System throughput by 9.4% for fixed lengths and 6.7% for rotating lengths. Under pacing, all three allocators delivered nearly identical throughput. The [first study](../docs/samples/slots/primary-0.csv), [confirmation](../docs/samples/slots/confirm-0.csv) and [paced comparison](../docs/samples/slots/paced-0.csv) cover 360 processes across three files per stage, including 64-slot controls.
+
+A separate [36-process comparison](../docs/samples/slots/calibration.csv) used the same CPU pair and input seeds for both programs, with fresh allocation in both. At 80 slots, guarded zalloc reached 1.655× mimalloc in the original push-and-drain test and 0.921× in the fixed-slot test. The drivers differ in several ways, so reuse alone cannot explain the reversal. Benchmark the actual buffer lifecycle before choosing an allocator. Run `python3 scripts/slots.py` to check the data.
+
 ### Saturated response buffers
 
 With four workers, 512 slots each and 15.75 MiB queued, removing the pauses between batches gave guarded zalloc **1.614× delivered throughput vs mimalloc** (range 1.397–1.756×) and **1.382× vs System**. It won six of six paired comparisons against each allocator. All 737,280 responses passed byte and digest checks. The 18 fresh processes used new seeds and different CPU pairs from the paced run, so the difference between the two studies cannot be attributed to pacing alone. [First order](../docs/samples/steady-A.csv) · [Reverse](../docs/samples/steady-B.csv).

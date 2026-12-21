@@ -63,6 +63,8 @@ if __name__ == '__main__':
         report(name, 9, ['build', 'combined', 'incremental'])
     for name in ['runpie.json', 'runpie2.json']:
         report(name, 6, ['combined', 'PIE', 'relative'])
+    for name in ['selector-pie-0.json', 'selector-pie-1.json']:
+        report(name, 12, ['selector static', 'selector PIE', 'relative'])
     report('tuned.json', 12, ['hand-tuned', 'combined', 'relative'])
     report('cat.json', 12, ['hand-tuned', 'compact', 'relative'])
     report('layout.json', 12, ['matched layout', 'compact', 'relative'])

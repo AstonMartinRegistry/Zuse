@@ -1,6 +1,6 @@
 # Six Rust workloads with Zuse
 
-The [latest study](#hybrid-scans-and-numeric-pages) reached 1.570–1.5845× by cycles. The original study below measured how much the first integration added to build tuning.
+The [numeric selector study](#hybrid-scans-and-numeric-pages) reached 1.570–1.5845× by cycles. The original study below measured how much the first integration added to build tuning.
 
 ## Initial integration
 
@@ -122,3 +122,14 @@ The large p99 regression disappeared on these mixes. [Startup through the first 
 ### Large page offsets and narrow filters
 
 [24 additional trials](samples/numeric-depth.json) measured 393,216 requests across four servers. Each workload used four seeds and included both initial pages and deep offsets. Response digests matched. Against the original hand-tuned Rust server, the median ratios of mean request time were 1.89× for price, 1.86× for stock and rating, 1.32× for general requests and 2.58× for category listings. Rare filters were close at 1.01×. Name searches fell to 0.955×. These comparisons include the effect of the data layout. Against hybrid scans alone, numeric selection reached 1.89× for prices and 1.76× for stock and rating.
+
+### Position-independent executables with the numeric selector
+
+The same six applications kept most of their measured gains with position-independent code. Both optimized builds used the grouped catalog, numeric selector and BOLT. Each table entry divides stock time or cycles by the corresponding optimized result, then takes the geometric mean across the six programs.
+
+| Build | Cycles, first / repeat | Elapsed time, first / repeat |
+|:--|--:|--:|
+| Static relocation | 1.572× / 1.570× | 1.449× / 1.464× |
+| Position-independent | 1.566× / 1.561× | 1.440× / 1.452× |
+
+All six position-independent executables had ELF type DYN and BOLT-rewritten code. Tests and baseline checksums passed. Each [first run](samples/selector-pie-0.json) and [repeat](samples/selector-pie-1.json) used 12 rotating rounds after warmup. The machine was busier during the repeat. Compare the two builds within each run. The results support retaining position-independent code on this machine. They do not establish portability or production readiness.

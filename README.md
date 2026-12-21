@@ -34,6 +34,8 @@ On the original six Rust workloads, Zuse reached **1.570–1.5845× by CPU cycle
 
 In the repeat, hand-tuned Rust reached 1.444× and Zuse reached 1.5845× by cycles. The applications used different data layouts. A separate run isolated the [numeric page selector](zsort/#numeric-pages-on-a-read-only-catalog) by using identical layouts. It improved the web workload by **15.7%** and the suite by **2.2%**. The layout added around 2 MiB of startup memory. The selector can lose badly with extreme outliers.
 
+With [position-independent executables](docs/COMBINED.md#position-independent-executables-with-the-numeric-selector), the same six workloads reached **1.440–1.452× by elapsed time** against stock in two further runs.
+
 [See the six workloads, controls and limitations](docs/COMBINED.md)
 
 ### New experiments
@@ -47,7 +49,7 @@ In the repeat, hand-tuned Rust reached 1.444× and Zuse reached 1.5845× by cycl
 
 | Workload | Established option | Zuse alternative |
 |:--|:--|:--|
-| Frequent allocation of response buffers | [Test mimalloc against Rust System](docs/CHOICES.md#memory-allocation) | [zalloc](zalloc/) passed targeted fork tests. Reusing buffers with mimalloc still won 7 of 8 file-serving comparisons. |
+| Frequent allocation of response buffers | [Test mimalloc against Rust System](docs/CHOICES.md#memory-allocation) | [zalloc](zalloc/) passed targeted fork tests. With [reusable buffer slots](zalloc/#reusing-buffer-slots), mimalloc won 11 of 12 unpaced confirmation pairs at 80 slots per worker. |
 | BERT tokenization | [Reuse a released Hugging Face tokenizer](docs/CHOICES.md#bert-tokenization) | [WordPiece patch](ztoken/) reached 1.051–1.058× on new rows using the released API. The development stack has separate offset limitations. |
 | Small, fragmented reads | [Preallocate a BytesMut buffer](docs/CHOICES.md#fragmented-network-reads) | [Bounded reader example](zio/fragmented.rs) using bytes. Earlier 4 KiB preallocation tests reached 2.91–3.15× vs starting empty. |
 | Huffman decoding | [Check format compatibility and compare optimized decoders](docs/CHOICES.md#huffman-decoding) | [zhuff](zhuff/) uses a different frame format. Zstandard HUF won on all six real-file slices. |
