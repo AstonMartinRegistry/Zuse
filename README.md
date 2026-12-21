@@ -39,23 +39,15 @@ python3 scripts/router.py --project ../my-rust-project --summary
 
 ### Choose a workload
 
-Expand a category for measured results, baselines and when to use each option. **Origin** distinguishes Zuse code and patches from standard tools and third-party crates. Some measurements used previously compiled binaries. Speedups apply to individual workloads and cannot be multiplied together.
+**Origin** distinguishes Zuse code and patches from standard tools and third-party crates. Some measurements used previously compiled binaries. Speedups apply to individual workloads and cannot be multiplied together.
 
 ![Build](art/build.svg)
-
-<details>
-<summary>Tune compiler settings with Cargo</summary>
 
 | Module | Origin | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|:--|
 | [**zbuild**](zbuild/) | Cargo | **1.220×** | Cargo release defaults, nom_parse | Try ThinLTO when parsing dominates CPU time and longer release builds are acceptable. |
 
-</details>
-
 ![Algorithms](art/algorithms.svg)
-
-<details>
-<summary>Sort, search, count and read data</summary>
 
 | Module | Origin | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|:--|
@@ -71,12 +63,7 @@ Expand a category for measured results, baselines and when to use each option. *
 | [**zmap**](zmap/) | Zuse | **1.174×** | Rust HashMap::entry with owned strings, ten books | Use borrowed lookups when the same string keys recur often and copying each key would waste memory. |
 | [**zio**](zio/) | Zuse | **1.952×** | Rust BufRead::read_until, five warm files | Read lines with a known size limit when a record can span buffers or a read can block partway through. |
 
-</details>
-
 ![Crates](art/crates.svg)
-
-<details>
-<summary>Choose a dependency or test a patch</summary>
 
 | Module | Origin | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|:--|
@@ -90,12 +77,7 @@ Expand a category for measured results, baselines and when to use each option. *
 | [**zembed**](zembed/) | Zuse patch | **1.371× short prose, 1.483× paragraphs** | Hugging Face TEI 1.10.1, MiniLM CPU inference | Pack short CPU embedding requests when they vary in length and padding wastes computation. |
 | [**zstd**](zstd/) | Third-party | **3.46–3.50× · full-frame decoding** | zstd 0.14.5 vs ruzstd 0.9.1 on five identical Zstandard frames, Apple Silicon | Test zstd when decoding many small Zstandard frames and native dependencies are acceptable. Keep ruzstd when pure Rust is required. |
 
-</details>
-
 ![Systems](art/systems.svg)
-
-<details>
-<summary>Manage buffers, memory and request latency</summary>
 
 | Module | Origin | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|:--|
@@ -105,8 +87,6 @@ Expand a category for measured results, baselines and when to use each option. *
 | [**zray**](zray/) | Zuse | **0.978× default, 1.025× native** | Rust shifts and masks in spread10 | Keep shifts and masks by default. Test the table with deployment flags and include index construction in the timing. |
 | [**zweb**](zweb/) | Zuse integration | **1.525× combined, 1.462× page only** | Rust sort_unstable_by and sort_unstable in HTTP handlers | Use partial selection when an HTTP handler sorts every match to return one page, the top few results or a few percentiles. |
 | [**zasync**](zasync/) | Zuse integration | **14.07 → 1.26 ms p99** | Inline CPU work on one Tokio event loop, eight streams | Move CPU work to a bounded worker when it stalls the Tokio event loop and tail latency matters more than peak throughput. |
-
-</details>
 
 ---
 
