@@ -1,6 +1,6 @@
 # Crate Map
 
-[Latest performance review](samples/selected-six-7229113/) · Includes rebuilds, saved-binary replays and regressions. Replay denotes a fresh measurement of a saved binary. Each row describes a particular benchmark.
+[Latest performance review](samples/selected-six-7229113/) · Some measurements used previously compiled binaries. See the review for build details and regressions.
 
 [Route by workload](ROUTING.md) · [Local routing trials](samples/routing/) · [Source inventory](samples/phase-three/sources.csv)
 
@@ -18,7 +18,7 @@ Start with the operation you measured. Each row suggests the first comparison to
 | [I/O · Warm lines, 64 KiB buffer](samples/router/#byte-lines) | bstr, linereader, zuse-byte-lines | zio | Preliminary 1.065× vs bstr, 1.421× vs linereader and 1.992× vs read_until | All lines fit. Excludes disk and network. |
 | [I/O · Registry lines, 128-byte buffer](COVERAGE.md) | bstr, zuse-byte-lines | zio | 1.12 ms vs bstr 1.51 ms | Test long lines and interrupted reads. |
 | [I/O · Registry lines, 7-byte buffer](COVERAGE.md) | bstr, zuse-byte-lines | bstr | 6.59 ms vs zio 8.36 ms | Verify line limits and recovery after a stall. |
-| [I/O · Fragmented messages](CHOICES.md#fragmented-network-reads) | bytes | BytesMut with 4 KiB | Replay 2.91–3.14× vs empty on 1–57 byte fragments | Keep existing 8 KiB buffers if memory permits. |
+| [I/O · Fragmented messages](CHOICES.md#fragmented-network-reads) | bytes | BytesMut with 4 KiB | 2.91–3.14× vs empty on 1–57 byte fragments | Keep existing 8 KiB buffers if memory permits. |
 | [JSON · Typed text records](TYPED-JSON.md) | serde_json, simd-json | zjson-parse | 1.333–1.339× vs serde_json on 100 issues | Check error types, options and text length. |
 | [JSON · Integer arrays](TYPED-JSON.md#integer-arrays) | serde_json | serde_json | zjson-parse reached 0.984–0.986× stock in the larger program | Repeat in the full binary. |
 | [JSON · Borrowed dynamic reads](../zjson/) | serde_json, simd-json | simd-json | 2.68–2.69× vs stock on nine documents | Requires mutable input and borrowed lifetimes. Include copy costs. |
@@ -39,18 +39,18 @@ Start with the operation you measured. Each row suggests the first comparison to
 | [Text · Append u32 to String](COVERAGE.md) | itoa | itoa | 201 µs vs Zuse 378 µs | Check destination reuse. |
 | [Text · Repeated string keys](samples/router/#string-keys) | hashbrown, str-aggregate | hashbrown entry_ref | Preliminary 1.196–1.246× vs zmap on 128 or 4,096 distinct keys | Check map type and count unique keys. |
 | [Text · Count registry keys](COVERAGE.md) | hashbrown, str-aggregate | Rust borrowed probe | 428 µs vs zmap 447 µs | Measure unique keys and use the same hasher. |
-| [Text · Identifier case](../ztext/) | heck | ztext | Replay 3.227× vs heck on Python identifiers | Check Unicode and acronym splits. |
-| [Parsing · Valid JSON or TOML grammars](../zpeg/) | pest | zpeg | Replay 1.38–1.42× JSON and 1.266–1.269× TOML vs pest | Check diagnostics on invalid inputs. |
+| [Text · Identifier case](../ztext/) | heck | ztext | 3.227× vs heck on Python identifiers | Check Unicode and acronym splits. |
+| [Parsing · Valid JSON or TOML grammars](../zpeg/) | pest | zpeg | 1.38–1.42× JSON and 1.266–1.269× TOML vs pest | Check diagnostics on invalid inputs. |
 | [Paths · All matching IDs for 32 patterns](samples/router/globs/) | glob, globset | globset | 24.35–30.91× vs glob and 6.78–8.23× vs zglob in separate tests | Only precompiled compatible patterns. Check Unicode wildcards and braces. |
 | [Paths · One .rs suffix rule](samples/router/literals/) | glob, globset, fast-glob | Rust ends_with | 2.40–2.90× vs zglob and 14.67–15.56× vs globset in separate runs | Fixed case-sensitive suffix only. Wildcards must span separators. |
 | [Paths · Single fixed substring](samples/router/literals/) | glob, globset, fast-glob | Rust contains | 13.50–18.28× vs zglob for the literal src/ anywhere in a path | Only when both stars can cross separators. No general glob syntax. |
-| [Paths · Match existing paths](../zglob/) | glob | zglob | Replay 4.55–4.60× vs glob on mixed patterns | Excludes directory traversal. Test terminal stars. |
-| [Inference · MiniLM on CPU](../zembed/) | tokenizers | zembed | Replay 1.371× short prose and 1.483× paragraphs vs TEI | Check varied lengths and numerical agreement. |
-| [Web · Ordered pages and ranks](../zweb/) | axum | zweb | 1.525× vs full sorting across three handler changes in a saved-binary replay | Check filter selectivity and pagination depth. |
-| [Async · CPU work on a Tokio loop](../zasync/) | tokio | bounded worker | p99 fell from 14.07 to 1.26 ms on eight streams in a saved-binary replay. Throughput fell 1.63% | Monitor throughput and cancellation. |
+| [Paths · Match existing paths](../zglob/) | glob | zglob | 4.55–4.60× vs glob on mixed patterns | Excludes directory traversal. Test terminal stars. |
+| [Inference · MiniLM on CPU](../zembed/) | tokenizers | zembed | 1.371× short prose and 1.483× paragraphs vs TEI | Check varied lengths and numerical agreement. |
+| [Web · Ordered pages and ranks](../zweb/) | axum | zweb | 1.525× vs full sorting across three handler changes | Check filter selectivity and pagination depth. |
+| [Async · CPU work on a Tokio loop](../zasync/) | tokio | bounded worker | p99 fell from 14.07 to 1.26 ms on eight streams. Throughput fell 1.63% | Monitor throughput and cancellation. |
 | [Text · Normalize Unicode](../zunicode/) | unicode-normalization | zunicode | 2.478× NFC and 2.546× NFKC vs unicode-normalization | Match normalization form and Unicode version. |
-| [Text · Warm WordPiece IDs](../ztoken/) | tokenizers | ztoken experiment | Full-stack replay 3.609× BERT, 2.892× MiniLM vs tokenizers 1.0.0 | Check model and language. Keep upstream for offsets. |
-| [Memory · 24 queued responses](CHOICES.md#memory-allocation) | mimalloc | mimalloc | Replay 8.03 ms vs System 30.02 ms on a warm Linux test | Check peak RSS and get approval for global allocator changes. |
+| [Text · Warm WordPiece IDs](../ztoken/) | tokenizers | ztoken experiment | Full stack · 3.609× BERT, 2.892× MiniLM vs tokenizers 1.0.0 | Check model and language. Keep upstream for offsets. |
+| [Memory · 24 queued responses](CHOICES.md#memory-allocation) | mimalloc | mimalloc | 8.03 ms vs System 30.02 ms on a warm Linux test | Check peak RSS and get approval for global allocator changes. |
 | [Encoding · Padded Base64](samples/router/base64/) | base64, base64-simd | base64-simd | 2.92–2.99× vs base64 0.23.1 on 1, 4 and 64 KiB inputs | Standard alphabet and reused output slices. Check actual sizes. |
 | [Decoding · Padded Base64](samples/router/base64/) | base64, base64-simd | base64-simd | 2.27–2.31× vs base64 0.23.1 for 1, 4 and 64 KiB outputs | Verify errors, capacity and padding rules. Streaming was untested. |
 | [Image · JPEG to owned RGBA8](samples/router/jpeg/) | image, zune-jpeg | zune-jpeg 0.5.17 with direct RGBA output | 1.21–1.24× vs image 0.25.10 on synthetic 256–257 × 193 tiles | Both use the same decoder. Grain reached 1.02–1.03×. Test real photos and color conversion. |

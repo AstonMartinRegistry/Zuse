@@ -256,7 +256,7 @@
         "bytes"
       ],
       "try_first": "BytesMut with 4 KiB",
-      "evidence": "Replay 2.91–3.14× vs empty on 1–57 byte fragments",
+      "evidence": "2.91–3.14× vs empty on 1–57 byte fragments",
       "check": "Keep existing 8 KiB buffers if memory permits.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/CHOICES.md#fragmented-network-reads",
       "bundle": "zio",
@@ -715,7 +715,7 @@
         "heck"
       ],
       "try_first": "ztext",
-      "evidence": "Replay 3.227× vs heck on Python identifiers",
+      "evidence": "3.227× vs heck on Python identifiers",
       "check": "Check Unicode and acronym splits.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/ztext/README.md",
       "bundle": null,
@@ -736,7 +736,7 @@
         "pest"
       ],
       "try_first": "zpeg",
-      "evidence": "Replay 1.38–1.42× JSON and 1.266–1.269× TOML vs pest",
+      "evidence": "1.38–1.42× JSON and 1.266–1.269× TOML vs pest",
       "check": "Check diagnostics on invalid inputs.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zpeg/README.md",
       "bundle": null,
@@ -824,7 +824,7 @@
         "glob"
       ],
       "try_first": "zglob",
-      "evidence": "Replay 4.55–4.60× vs glob on mixed patterns",
+      "evidence": "4.55–4.60× vs glob on mixed patterns",
       "check": "Excludes directory traversal. Test terminal stars.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zglob/README.md",
       "bundle": null,
@@ -844,7 +844,7 @@
         "tokenizers"
       ],
       "try_first": "zembed",
-      "evidence": "Replay 1.371× short prose and 1.483× paragraphs vs TEI",
+      "evidence": "1.371× short prose and 1.483× paragraphs vs TEI",
       "check": "Check varied lengths and numerical agreement.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zembed/README.md",
       "bundle": null,
@@ -864,7 +864,7 @@
         "axum"
       ],
       "try_first": "zweb",
-      "evidence": "1.525× vs full sorting across three handler changes in a saved-binary replay",
+      "evidence": "1.525× vs full sorting across three handler changes",
       "check": "Check filter selectivity and pagination depth.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zweb/README.md",
       "bundle": null,
@@ -885,7 +885,7 @@
         "tokio"
       ],
       "try_first": "bounded worker",
-      "evidence": "p99 fell from 14.07 to 1.26 ms on eight streams in a saved-binary replay. Throughput fell 1.63%",
+      "evidence": "p99 fell from 14.07 to 1.26 ms on eight streams. Throughput fell 1.63%",
       "check": "Monitor throughput and cancellation.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zasync/README.md",
       "bundle": null,
@@ -927,7 +927,7 @@
         "tokenizers"
       ],
       "try_first": "ztoken experiment",
-      "evidence": "Full-stack replay 3.609× BERT, 2.892× MiniLM vs tokenizers 1.0.0",
+      "evidence": "Full stack · 3.609× BERT, 2.892× MiniLM vs tokenizers 1.0.0",
       "check": "Check model and language. Keep upstream for offsets.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/ztoken/README.md",
       "bundle": null,
@@ -948,7 +948,7 @@
         "mimalloc"
       ],
       "try_first": "mimalloc",
-      "evidence": "Replay 8.03 ms vs System 30.02 ms on a warm Linux test",
+      "evidence": "8.03 ms vs System 30.02 ms on a warm Linux test",
       "check": "Check peak RSS and get approval for global allocator changes.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/CHOICES.md#memory-allocation",
       "bundle": null,

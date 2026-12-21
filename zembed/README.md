@@ -2,7 +2,7 @@
 
 # zembed · CPU embeddings
 
-[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **1.371× short prose, 1.483× paragraphs · Replay**
+[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **1.371× short prose, 1.483× paragraphs**
 
 **Patch**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 

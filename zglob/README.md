@@ -2,7 +2,7 @@
 
 # zglob · Glob matching
 
-[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **4.55–4.60× · Replay**
+[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **4.55–4.60×**
 
 **Patch**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 

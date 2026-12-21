@@ -2,7 +2,7 @@
 
 # ztext · Search and formatting
 
-[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **3.227× · Replay**
+[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **3.227×**
 
 **Library**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 

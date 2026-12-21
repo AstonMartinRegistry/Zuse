@@ -4,7 +4,7 @@
 
 **Application diff**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**14.07 → 1.26 ms p99 · Replay** · Baseline — Inline CPU work on one Tokio event loop, eight streams.
+**14.07 → 1.26 ms p99** · Baseline — Inline CPU work on one Tokio event loop, eight streams.
 
 [Timing records and earlier results](../docs/samples/selected-six-7229113/#component-measurements)
 
@@ -14,7 +14,7 @@ Move CPU work to a bounded worker when it stalls the Tokio event loop and tail l
 
 The Tokio prototype hands CPU-heavy handlers to one bounded Rayon worker. A permit covers execution and one additional request can wait in the worker queue.
 
-On eight streams, the saved-binary replay reduced health-check p99 from 14.07 to 1.26 ms. Throughput fell 1.63%. The diff needs Rayon and application-specific admission control. Bound incoming work and cancellation separately.
+On eight streams, health-check p99 fell from 14.07 to 1.26 ms. Throughput fell 1.63%. The diff needs Rayon and application-specific admission control. Bound incoming work and cancellation separately.
 
 ```text
 ░░▒▒▓▓██    ZASYNC

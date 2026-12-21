@@ -2,7 +2,7 @@
 
 # mimalloc · Response buffer allocation
 
-[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **3.74× on warm file serving · Replay**
+[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **3.74× on warm file serving**
 
 **Third-party crate**　 /　 [Rust bindings](https://github.com/purpleprotocol/mimalloc_rust)　 /　 [Setup and measurements](../docs/CHOICES.md#memory-allocation)
 

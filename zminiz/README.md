@@ -2,7 +2,7 @@
 
 # zminiz · DEFLATE buffers
 
-[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **38.5% less memory · Replay**
+[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **38.5% less memory**
 
 **Patch**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 

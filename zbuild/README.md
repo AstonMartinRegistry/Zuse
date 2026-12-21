@@ -2,7 +2,7 @@
 
 # zbuild · Build profiles
 
-[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **1.220× · Replay**
+[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **1.220×**
 
 **Cargo tool**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
