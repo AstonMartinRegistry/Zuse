@@ -34,6 +34,9 @@ def reused_text():
     for case, methods in cases.items():
         assert len(methods) == 9 and all(len(x) == 36 for x in methods.values())
         elapsed = {k: median(x.values()) for k, x in methods.items()}
+        assert all(samples.keys() == methods['stock'].keys() for samples in methods.values())
+        fresh = min(('lex_new', 'itoap_new'), key=elapsed.get)
+        print('fresh text', case, fresh, round(elapsed[fresh] / elapsed['stock'], 4))
         best = min(('lex', 'itoa', 'itoap', 'itoap_vec'), key=elapsed.get)
         print('reused text', case, best, round(elapsed[best] / elapsed['reuse'], 4))
 

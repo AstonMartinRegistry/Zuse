@@ -56,7 +56,7 @@ The JSON lookup helper is available with the optional [`zjson` feature](docs/USA
 
 | Operation | Measured speedup | When it helps |
 |:--|:--|:--|
-| [Two-column CSV export](ztext/#two-integer-columns) | **1.29–1.35×** for a fresh string vs itoap or lexical-write-integer. A [buffer reuse prototype](ztext/#reusing-a-text-buffer) reached **1.005–1.075×** vs lexical-write-integer on different inputs. | Export 12,288 pairs of unsigned 32-bit request IDs and latencies in one batch. A single row was slower. |
+| [Two-column CSV export](ztext/#two-integer-columns) | [Same two traces](ztext/#reusing-a-text-buffer) vs lexical-write-integer 1.0.6 · **1.034–1.096×** with fresh buffers, **1.005–1.075×** with a reuse prototype | Export 12,288 unsigned 32-bit request IDs and latencies in one batch. The original owned-string test reached **1.29–1.35×** on different inputs. Single rows were slower. |
 | [Typed JSON parsing](zjson/#parsing-typed-github-issues) | **1.323×** on the original benchmark, **1.275×** in separate default release builds vs serde_json 1.0.157 | An importer reads title, number and body from 100 issues. These experimental parser patches require no field lookups after parsing. |
 | [Dynamic JSON fields](zjson/#packaged-benchmark) | **1.50–1.53×** with the feature, **1.72–1.75×** with the parser patch too, vs serde_json 1.0.157 | Parse an owned document and visit 521–4,096 paths. For a single field the helper was near even. |
 

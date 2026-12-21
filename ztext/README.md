@@ -38,7 +38,16 @@ The test covered empty input, 1,296 boundary pairs and over two million generate
 
 ### Reusing a text buffer
 
-When a telemetry exporter keeps a buffer between calls, the benefit shrinks. A separate prototype retained 22 initialized bytes per row of peak capacity and returned only the written prefix. The tested alternatives also reused their buffers. Byte writers validated UTF-8 before returning text. This comparison returns a borrowed view, while the original benchmark produced an owned String.
+A second experiment compared both allocation strategies on the **same two held-out traces** of 12,288 rows. Each writer produced checked UTF-8 text. The fastest external writer in both modes was lexical-write-integer 1.0.6.
+
+| Input | Fresh buffer per export | Reused buffer per export |
+|:--|--:|--:|
+| `hold-stock` | 1.096× | 1.075× |
+| `hold-merged` | 1.034× | 1.005× |
+
+On `hold-merged`, reusing memory brought the two writers close to a tie. Zuse took 61.48 µs per export and lexical-write-integer took 61.80 µs. The original 1.29–1.35× study used different inputs, timing methods and output ownership. Allocation alone cannot explain the difference between studies.
+
+The fresh Zuse writer allocated a new vector each time. The reusable prototype kept 22 initialized bytes per row of peak capacity and returned the written prefix. Both exposed a borrowed view after UTF-8 validation. The following table includes the smaller and larger reuse tests.
 
 | Checked text on separate traces | Relative to fastest tested reused writer |
 |:--|--:|
@@ -51,7 +60,7 @@ When a telemetry exporter keeps a buffer between calls, the benefit shrinks. A s
 
 The fastest control was itoap 1.0.1 for one row and lexical-write-integer 1.0.6 for the larger reports. The test also included itoa 1.0.19. Row count alone cannot predict the winner. The checked-in report function still returns a fresh vector.
 
-[Selected raw samples](../docs/samples/format/reuse.csv) contain run, input, rows, text check, rotation, method, ns per report and output length. The analysis script above divides each best control median by the reusable prototype median over 18 rotations in each of two orders. The initial owned results use different traces and a different timing method.
+[Selected raw samples](../docs/samples/format/reuse.csv) contain run, input, rows, text check, rotation, method, ns per report and output length. The analysis script pools 18 rotations in each of two orders and divides the fastest control median by the Zuse median for each allocation strategy. In this file, `stock` is the checked-in Zuse writer, `reuse` is the Zuse prototype and `lex_new` and `lex` are the fresh and reusable lexical-write-integer controls.
 
 ```text
 ░░▒▒▓▓██    ZTEXT
