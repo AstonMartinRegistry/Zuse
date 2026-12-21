@@ -1,0 +1,10 @@
+[package]
+name = "hunt-base64"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[workspace]
+[dependencies]
+base64 = "=0.23.1"
+old = { package = "base64", version = "=0.22.1" }
+base64-simd = "=0.8.0"

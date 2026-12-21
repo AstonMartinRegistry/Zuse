@@ -52,7 +52,7 @@ With [position-independent executables](docs/COMBINED.md#position-independent-ex
 
 ### Crate Map
 
-[Browse all 36 workload comparisons](docs/ROUTER.md) or [search by Cargo.lock](docs/ROUTER.md#search-locally). Start with the row closest to your workload. The fastest option can change with buffer size, ownership or key distribution.
+[Browse all 39 workload comparisons](docs/ROUTER.md) or [search by Cargo.lock](docs/ROUTER.md#search-locally). Start with the row closest to your workload. The fastest option can change with buffer size, ownership or key distribution.
 
 | Category | Try first | Measured result |
 |:--|:--|:--|
@@ -62,11 +62,12 @@ With [position-independent executables](docs/COMBINED.md#position-independent-ex
 | [Repeated search](docs/samples/router/search/) | memchr Finder for one literal across 2,048 warm lines | **4.38–8.23×** vs str::find on four files |
 | [UTF-8 validation](docs/samples/router/utf8/) | simdutf8 compat for larger buffers | **3.21–4.62×** vs str::from_utf8 on three warm files |
 | [First page](docs/samples/router/pages/) | itertools for the first 50 of 50,000 u64 keys | **1.87–2.21×** vs zsort with stable ties |
+| [Base64](docs/samples/router/base64/) | base64-simd with reused output slices | **2.92–2.99× encoding**, **2.27–2.31× decoding** vs base64 0.23.1 at 1, 4 and 64 KiB |
 | [JSON](zjson/) | simd-json for borrowed reads | **2.68–2.69×** vs serde_json on nine documents |
 | [Sorting](docs/COVERAGE.md) | voracious_radix_sort for a full stable sort | **192 µs** vs Rust 459 µs for 24,576 records with u32 keys |
 | [Integer formatting](docs/COVERAGE.md) | itoa for appending u32 values | **201 µs** vs Zuse 378 µs |
 
-The first six rows are preliminary ARM64 Mac results. [With seven-byte buffers](docs/COVERAGE.md), bstr beat zio on a separate registry workload.
+The first seven rows are preliminary ARM64 Mac results. [With seven-byte buffers](docs/COVERAGE.md), bstr beat zio on a separate registry workload.
 
 ### What to try first
 

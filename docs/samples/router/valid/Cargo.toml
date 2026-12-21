@@ -1,0 +1,8 @@
+[package]
+name="hunt-valid"
+edition="2024"
+publish=false
+version="0.1.0"
+[dependencies]
+simdutf8="=0.1.5"
+smoothutf8="=0.2.3"

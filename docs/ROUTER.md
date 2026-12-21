@@ -21,6 +21,7 @@ Start with the operation you measured. Each row suggests the first comparison to
 | [Text · Any of four fixed literals](samples/router/multi/) | memchr, aho-corasick | Reuse a list of Finders | 2.53–2.62× vs default Aho-Corasick on 7,162 lines | Boolean match only. Put likely hits first. |
 | [Text · Any of 16 fixed literals](samples/router/multi/) | memchr, aho-corasick | Compare Aho-Corasick with Finders | Reused Aho-Corasick reached 1.08–1.34× vs a Finder list | With setup included, original order reached only 0.95–0.97×. |
 | [Text · One literal across 2,048 lines](samples/router/search/) | memchr | memmem::Finder per batch | 4.38–8.23× vs str::find on warm lines from four files | Count setup. Some lines repeat. Per-row memmem::find lost on two files. |
+| [Text · Boolean UTF-8 checks on short path fields](samples/router/valid/) | smoothutf8, simdutf8 | smoothutf8 verify | 2.50–3.41× vs simdutf8 compat on path and filename bytes | Only 0.49–0.51× on 64-byte multilingual text. Skip validation for existing Rust strings. |
 | [Text · UTF-8 validation on warm files](samples/router/utf8/) | simdutf8 | simdutf8 compat | 3.21–4.62× vs str::from_utf8 on three files of 6–60 KB | Check error types and actual invalid input frequency. |
 | [Text · 32-byte UTF-8 validation](samples/router/utf8/) | simdutf8 | Rust str::from_utf8 | compat reached 0.857–0.971× Rust | Rust also won when the first byte of a 64 KiB buffer was invalid. |
 | [Text · Decimal samples into a reused String](samples/router/numbers/) | itoa, lexical-write-integer | itoa | 2.48–2.70× vs write! and 1.57–1.63× vs lexical-write-integer on 14,194 elapsed times | Includes checked UTF-8 for lexical. Check a byte sink separately. |
@@ -39,9 +40,11 @@ Start with the operation you measured. Each row suggests the first comparison to
 | [Text · Normalize Unicode](../zunicode/) | unicode-normalization | zunicode | 2.25× NFC and 2.31× NFKC vs unicode-normalization | Match normalization form and Unicode version. |
 | [Text · Warm WordPiece IDs](../ztoken/) | tokenizers | ztoken experiment | 3.62–3.63× vs tokenizers 1.0.0 on BERT | Check model and language. Keep upstream for offsets. |
 | [Memory · 24 queued responses](CHOICES.md#memory-allocation) | mimalloc | mimalloc | 10.06 ms vs System 35.43 ms on a warm Linux test | Check peak RSS and get approval for global allocator changes. |
+| [Encoding · Padded Base64](samples/router/base64/) | base64, base64-simd | base64-simd | 2.92–2.99× vs base64 0.23.1 on 1, 4 and 64 KiB inputs | Standard alphabet and reused output slices. Check actual sizes. |
+| [Decoding · Padded Base64](samples/router/base64/) | base64, base64-simd | base64-simd | 2.27–2.31× vs base64 0.23.1 for 1, 4 and 64 KiB outputs | Verify errors, capacity and padding rules. Streaming was untested. |
 | [Compression · Canonical Huffman](../zhuff/) | bitstream-io | zhuff | 8.04–9.93× vs bitstream-io on six slices | Require identical framing. Keep Zstandard HUF for Zstandard. |
 
-The [decimal](samples/router/numbers/), [multi-literal](samples/router/multi/), [fixed path](samples/router/literals/), [search](samples/router/search/), [UTF-8](samples/router/utf8/), [page](samples/router/pages/) and [pattern](samples/router/globs/) comparisons are preliminary ARM64 Mac measurements. Ratios describe individual operations. Test on the deployment CPU before choosing.
+The [Base64](samples/router/base64/), [short-field](samples/router/valid/), [decimal](samples/router/numbers/), [multi-literal](samples/router/multi/), [fixed path](samples/router/literals/), [search](samples/router/search/), [UTF-8](samples/router/utf8/), [page](samples/router/pages/) and [pattern](samples/router/globs/) comparisons are preliminary ARM64 Mac measurements. Ratios describe individual operations. Test on the deployment CPU before choosing.
 
 ## Search locally
 
@@ -61,6 +64,8 @@ python3 scripts/router.py --html > crate-map.html
 4. Have another agent reproduce the result before adoption. Link evidence for each measured comparison and retain untested competitors separately. Follow the [release criteria](../OPTIMIZE.md#release-criteria).
 
 ### Finding contenders
+
+The research team searches names, descriptions, categories and keywords from the [crates.io data export](https://crates.io/data-access). Its first full snapshot covered 418,128 crates. Search relevance, adoption and optimization terms help choose candidates for testing. The map includes only measured comparisons. The local router uses this table and needs no registry database.
 
 Search crates.io by operation and API, then inspect the crate documentation and source. For example, this round used `cargo search --limit 8` with each of `glob matching`, `utf8 validation`, `substring search` and `top k smallest`. Results can change. Search position and authors’ performance claims are leads only. Check whether each candidate can match the required outputs before adding it to a benchmark.
 
