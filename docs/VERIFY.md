@@ -5,6 +5,8 @@ Run commands from the repository root. The root crate uses Rust 2021. The comman
 ```sh
 cargo test --locked --release --all-features
 cargo test --release --locked --no-default-features
+cargo test --release --locked --features zjson-parse
+cargo test --release --locked --features zjson-parse,zjson --test typed_json
 cargo test --release --locked --features zjson
 cargo test --release --locked --features zjson,serde_json/preserve_order --test check_pointer
 bash scripts/check.sh
@@ -14,6 +16,10 @@ python3 scripts/profiles.py
 The script runs the root suite, tests for zio and zmap, library tests for the independent Huffman and ray crates, and a Linux compile check for allocator targets. A compile check is insufficient to approve a global allocator. The CSV script validates the 48 input records and regenerates the scorecard. It requires only Python's standard library.
 
 To exercise the installed command on synthetic data, run `bash zbuild/verify-tuner.sh`. This creates a small temporary project and four builds. It keeps its directory for inspection. Its purpose is to check the CLI and result format. A tiny synthetic program may show no improvement.
+
+## Verify typed JSON packaging
+
+Run `bash scripts/check-typed-json.sh` to compare the bundled parser sources with a freshly patched serde_json 1.0.157 archive and run the [parser checks](TYPED-JSON.md). Check `cargo tree --locked --no-default-features -e normal` for a default build free of both parsers. Run `bash scripts/package-source.sh` to build and test `target/package/zuse-source.tar.gz` in a fresh directory. The unpublished parser is a local dependency, so use the Git checkout or this source bundle. The root `.crate` alone loses that dependency path during Cargo packaging.
 
 ## Reproduce the library comparisons
 

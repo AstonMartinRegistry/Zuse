@@ -58,10 +58,10 @@
   [
     3,
     "zjson",
-    "Dynamic JSON fields",
-    "Optional feature and patch",
-    "Enable the zjson feature for dynamic JSON Pointer reads and edits on serde_json values. The feature leaves the parser unchanged.",
-    "Use zuse::zjson::resolve and resolve_mut. For recurring paths, benchmark a prepared plan. The separate strings.patch targets serde_json 1.0.157 and can regress on numeric inputs."
+    "Typed parsing and dynamic fields",
+    "Optional features",
+    "For text-heavy typed input, enable zjson-parse and benchmark zuse::zjson_parse::from_slice. Use zjson for dynamic JSON Pointer reads and edits.",
+    "The parser uses serde_json 1.0.157 defaults and its own error type. Keep stock for incompatible settings and check numeric regressions. Benchmark resolve and resolve_mut separately against prepared paths."
   ],
   [
     3,

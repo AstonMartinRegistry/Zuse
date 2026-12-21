@@ -72,7 +72,29 @@ def holdout():
         print("holdout", run, name, paired(stock, patched))
 
 
+def feature():
+    """Compare the two release executables using the public feature API."""
+    import csv
+    results = {}
+    with (BASE / "feature.csv").open(newline="") as f:
+        rows = csv.reader(f)
+        next(rows)
+        for run, pair, first, method, warmup, *samples in rows:
+            pair = int(pair)
+            assert run in ("A", "B") and first == ("stock", "candidate")[pair % 2 ^ (run == "B")]
+            assert int(warmup) > 0 and len(samples) == 5 and min(map(int, samples)) > 0
+            record = results.setdefault((run, pair), {})
+            assert method not in record and (record or method == first)
+            record[method] = median(map(int, samples)) / 8
+    assert set(results) == {(r, i) for r in "AB" for i in range(24)}
+    for run in "AB":
+        times = [results[run, i] for i in range(24)]
+        print("zjson-parse", run, paired([t["stock"] for t in times],
+                                       [t["candidate"] for t in times]))
+
+
 def main():
+    feature()
     holdout()
     old = load("replay")
     assert len(old) == 7

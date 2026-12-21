@@ -29,6 +29,11 @@ cd "$work/serde_json-1.0.157"
 git apply "$root/zjson/strings.patch"
 git apply "$root/zjson/inline.patch"
 verify src/read.rs 0d5cda5bd58ae97ffad9ec87a6fa1647ee8f43c2a439216d23a4e9d010ad7556
+# Test the same upstream source that ships behind the optional feature.
+diff -r src "$root/zjson/parser/src"
+for file in build.rs LICENSE-MIT LICENSE-APACHE; do
+    cmp "$file" "$root/zjson/parser/$file"
+done
 export CARGO_TARGET_DIR="$work/target" CARGO_INCREMENTAL=0
 export CARGO_PROFILE_TEST_DEBUG=0
 if [[ ${ZUSE_JSON_MIRI:-0} == 1 ]]; then

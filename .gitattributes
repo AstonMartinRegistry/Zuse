@@ -2,3 +2,5 @@
 *.diff -text
 *.bin binary
 *.svg linguist-generated
+zjson/parser/src/** linguist-vendored -text
+zjson/parser/build.rs linguist-vendored -text

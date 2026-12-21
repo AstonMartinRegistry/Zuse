@@ -2,6 +2,12 @@
 
 The [typed parser experiment](../zjson/#parsing-typed-github-issues) is worth testing when an application extracts a few fields and skips a lot of text. Keep stock serde_json as the default. The parser patches target **serde_json 1.0.157**. Enabling the Zuse `zjson` feature leaves the parser alone.
 
+## Public feature benchmark
+
+A separate consumer parsed the [original 100 GitHub issues](../zjson/#parsing-typed-github-issues) with `zuse::zjson_parse::from_slice` and with serde_json 1.0.157. Both builds returned byte-identical serialized records for title, number and optional body. The feature reached **1.321× and 1.323×**, winning all 24 pairs in each run. The executable grew from 580,632 to 593,880 bytes. Both builds used stock serde_json to serialize the untimed correctness check.
+
+Rust 1.100.1, Linux x86-64, default Cargo release builds, one pinned CPU per run. The timed operation parsed and dropped the records. Each process loaded the fixture outside timing and checked the record count. Each [sample row](samples/typed/feature.csv) holds one warmup and five measured groups of eight parses in nanoseconds. Process order alternated and reversed between runs. Run `python3 scripts/typed_json.py` to recompute median paired ratios. These numbers describe the separate issue importer. The broader tests below used directly patched dependencies.
+
 ## Independent inputs
 
 Two separate Cargo release builds parsed nine generated datasets. The control used released serde_json and the candidate applied [strings.patch](../zjson/strings.patch) followed by [inline.patch](../zjson/inline.patch). Both produced identical serialized records and matched an independent Python generator on 22,368 records. The table reports throughput relative to stock, with wins across 32 paired timings per row.
@@ -34,7 +40,7 @@ The new unchecked string conversion requires every borrowed byte to be ASCII. Th
 
 ## Repeat the upstream, stream and Miri checks
 
-From the repository root on a Unix system, run the following commands. The [verification script](../scripts/check-typed-json.sh) checks the crate archive and final patched source hashes, then builds in a new temporary directory. It leaves the files there for inspection. It needs Bash, Python 3, tar, Git and Cargo. The optional second run needs nightly with Miri and rust-src.
+From the repository root on a Unix system, run the following commands. The [verification script](../scripts/check-typed-json.sh) checks the crate archive and final patched source hashes, compares the bundled Rust sources, build script and licenses against the patched archive, then builds in a new temporary directory. It leaves the files there for inspection. It needs Bash, Python 3, tar, Git and Cargo. The optional second run needs nightly with Miri and rust-src.
 
 ```sh
 cargo fetch --locked

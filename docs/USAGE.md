@@ -1,6 +1,6 @@
 # Zuse 0.1.0-alpha.3
 
-Zuse helps you test build settings on your Rust project and use faster algorithms where they fit. The Cargo command is optional. The library keeps its small dependency set and forbids unsafe Rust in its own code.
+Zuse helps you test build settings on your Rust project and use faster algorithms where they fit. The Cargo command is optional. The root crate forbids unsafe Rust. The optional JSON parser dependency includes reviewed unsafe code for string handling.
 
 ## Try the tuner
 
@@ -56,6 +56,33 @@ assert_eq!(rows[1], (3, "a"));
 
 Use `cargo test --locked --release` here. To try whole-program optimization in a consumer, pass `--config /path/to/package/profiles/lto.toml` to Cargo before `build --release`. Measure build time, memory and runtime for your application. The profile leaves CPU targeting alone.
 
+## Optional typed JSON parsing
+
+Use a sibling Zuse checkout or the extracted source bundle. For a Git dependency, pin the reviewed commit in your project. Keep your existing serde_json dependency for other call sites.
+
+```toml
+[dependencies]
+zuse = { path = "../Zuse", features = ["zjson-parse"] }
+serde = { version = "1", features = ["derive"] }
+```
+
+```rust
+#[derive(serde::Deserialize)]
+struct Issue {
+    title: String,
+    number: u64,
+    body: Option<String>,
+}
+
+fn parse_issues(bytes: &[u8]) -> zuse::zjson_parse::Result<Vec<Issue>> {
+    zuse::zjson_parse::from_slice(bytes)
+}
+```
+
+This experimental feature bundles [a modified serde_json 1.0.157](../zjson/parser/) with default parser settings. It supports borrowed fields when the input permits borrowing. Its `Error` type is distinct from `serde_json::Error`. Check error handling at the call site. Your application's serde_json features, including `raw_value`, `float_roundtrip` and `arbitrary_precision`, do not carry over. Keep the existing parser where these settings matter.
+
+Try it when a typed importer reads selected fields from text-heavy records. [Verify behavior and benchmark the final application](TYPED-JSON.md), especially numeric inputs. To also use the dynamic helpers, enable `features = ["zjson-parse", "zjson"]`. Neither feature replaces the application's parser automatically.
+
 ## Optional JSON lookups
 
 Enable `zjson` when your application already parses JSON into a `serde_json::Value` and reads or edits many paths that change per request. This feature works independently of the Cargo tuner.
@@ -81,7 +108,7 @@ assert_eq!(order["items"][0]["price"], 39);
 
 Both functions borrow the document. Missing paths return `None`. An empty path selects the root. In a key, encode a slash as `~1` and a tilde as `~0`. The helper follows serde_json 1.0.157 lookup semantics for malformed escapes. Validate strict syntax separately. For a few stable paths, compare direct access or preparing the paths once.
 
-The feature keeps the installed parser unchanged. The independent string-scanning patch is an experiment in the repository. The package includes an example that compares standard lookup with the helper on your own inputs. From this checkout, provide a JSON document and a second file containing an array of pointer strings such as `["/items/0/price"]`.
+The feature keeps the installed parser unchanged. The package includes an example that compares standard lookup with the helper on your own inputs. From this checkout, provide a JSON document and a second file containing an array of pointer strings such as `["/items/0/price"]`.
 
 ```sh
 cargo run --release --locked --features zjson --example zjson -- order.json paths.json 10

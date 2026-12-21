@@ -1,16 +1,22 @@
 ![Crates](../art/crates.svg)
 
-# zjson · Dynamic JSON fields
+# zjson · Typed parsing and dynamic fields
 
-**Optional Cargo feature**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
+**Optional Cargo features**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**1.50–1.53×** for batches of dynamic reads or edits, including parsing, against serde_json 1.0.157 on nine documents.
+**1.321–1.323×** for typed parsing on 100 GitHub issues. **1.50–1.53×** for batches of dynamic reads or edits, including parsing, against serde_json 1.0.157 on nine documents.
 
 **Real-world example**
 
 An analytics service reads or updates hundreds of fields chosen by a customer. Prepare the paths once if they recur.
 
-## Enable the feature
+## Typed JSON parsing
+
+Enable `zjson-parse` and call `zuse::zjson_parse::from_slice` for the selected workload. [Cargo setup and a typed example](../docs/USAGE.md#optional-typed-json-parsing) show how to switch one importer. The optional [parser backend](parser/) includes both tested patches. No manual patching is required.
+
+An independent release application using the feature won [48 of 48 pairs](../docs/TYPED-JSON.md#public-feature-benchmark) against serde_json 1.0.157. Verify performance on your executable. The bundled parser uses its own error type and default settings. Retain the installed parser if it has required custom features.
+
+## Dynamic field lookups
 
 Add the feature to your existing Zuse dependency or use a sibling checkout.
 
@@ -58,7 +64,7 @@ We [built each variant separately](../docs/samples/typed/independent.json) to se
 
 **Where it helps.** An issue importer needs only three fields and skips most of the response. The combination also beat stock by 1.30–1.33× on two typed npm inputs. When the application built a complete JSON value for numeric coordinates, the result was 0.992–1.009× stock. [Other inputs](../docs/samples/typed/controls.json) include reformatted issue data and full JSON values.
 
-**Status.** Experimental. Both [strings.patch](strings.patch) and [inline.patch](inline.patch) apply to serde_json 1.0.157 in that order. The Cargo feature only enables dynamic lookups. [Independent verification](../docs/TYPED-JSON.md) found no output mismatch in the tested cases. A pure integer array ran at **0.921–0.923×** stock in a multi-schema program and **1.081–1.085×** in a dedicated program. Benchmark your actual executable before adopting the parser patches.
+**Status.** Experimental. The `zjson-parse` backend uses [strings.patch](strings.patch) and [inline.patch](inline.patch) in that order. The separate `zjson` feature only enables dynamic lookups. [Independent verification](../docs/TYPED-JSON.md) found no output mismatch in the tested cases. A pure integer array ran at **0.921–0.923×** stock in a multi-schema program and **1.081–1.085×** in a dedicated program. Benchmark your actual executable before adopting the parser patches.
 
 **Evidence.** Run `python3 scripts/typed_json.py` from the repository root. [Original harness](../docs/samples/typed/fresh.rs) · [Independent harness](../docs/samples/typed/solo.rs). Both ran on Linux x86-64 with Rust 1.100.1 and a pinned CPU. The original harness used one code generation unit and selected the parser by argument. The separate builds used distinct target directories and binary hashes. We discarded a preliminary build that reused the same executable, along with parallel trials that shared an output file. The original fixture was 489,103 bytes with SHA-256 `518bfc969f3061d398ce0d3bed11cc93cb6d2fe7c1b3595ea23fcd85220e63b7`. Input contents are excluded.
 
@@ -106,7 +112,7 @@ Each output row gives operation, path count, round, repetitions and elapsed nano
 
 ### Compare both changes
 
-The separate [string-scanning patch](strings.patch) targets serde_json 1.0.157. It searches for quotes, backslashes and control bytes together. The [typed issue study](#parsing-typed-github-issues) also tests two extra inlining hints. The packaged benchmark here used the scanner alone for its parser change. Numeric feeds can slow down.
+The separate [string-scanning patch](strings.patch) targets serde_json 1.0.157. It searches for quotes, backslashes and control bytes together. The [typed issue study](#parsing-typed-github-issues) also tests two extra inlining hints. The packaged lookup benchmark used the scanner alone for its parser change. Its combined numbers predate the two-patch `zjson-parse` feature. Numeric feeds can slow down.
 
 To reproduce the combined build, work in a disposable checkout. Apply the patch to a private copy of the matching dependency, then point the top-level Cargo workspace at the patched copy. Keep the registry cache unchanged.
 
