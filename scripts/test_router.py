@@ -17,7 +17,7 @@ class RouterTest(unittest.TestCase):
     def test_bundles(self):
         catalog = json.loads(run("--catalog"))
         self.assertEqual(catalog["bundles"]["ztext"]["itoa"], "zuse::ztext::itoa")
-        for feature in ("zio", "ztext", "zsort"):
+        for feature in catalog["bundles"]:
             rows = json.loads(run("--json", "--bundle", feature))
             self.assertTrue(rows)
             self.assertEqual(rows, [r for r in catalog["optimizations"] if r["bundle"] == feature])

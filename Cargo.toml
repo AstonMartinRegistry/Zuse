@@ -7,6 +7,7 @@ publish = false
 description = "Research preview of Zuse Rust performance utilities"
 include = [
     "/src/**",
+    "/examples/combined.rs",
     "/zjson/pointer.rs",
     "/zjson/check_pointer.rs",
     "/zjson/bench.rs",
@@ -20,6 +21,11 @@ include = [
 ]
 
 [dependencies]
+simdutf8 = { version = "=0.1.5", optional = true }
+smoothutf8 = { version = "=0.2.3", optional = true }
+str-aggregate = { path = "zmap", version = "=0.0.0", optional = true }
+base64-simd = { version = "=0.8.0", optional = true }
+lz4_flex = { version = "=0.11.7", default-features = false, features = ["std", "safe-encode", "safe-decode", "checked-decode"], optional = true }
 aho-corasick = { version = "1.1.5", optional = true }
 upstream-itoa = { package = "itoa", version = "1.0.19", optional = true }
 bstr = { version = "1.14", default-features = false, features = ["std"], optional = true }
@@ -35,6 +41,15 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
 [features]
+zutf8 = ["dep:simdutf8", "dep:smoothutf8"]
+zstats = []
+zmap = ["dep:str-aggregate"]
+ztoken = []
+zcompute = []
+zsystem = []
+zbase64 = ["dep:base64-simd"]
+zlz4 = ["dep:lz4_flex"]
+zcompress = ["zbase64", "zlz4"]
 ztext = ["dep:aho-corasick", "dep:upstream-itoa"]
 zio = ["dep:bstr", "dep:bytes", "dep:zuse-byte-lines"]
 zsort = ["dep:itertools"]
@@ -56,3 +71,7 @@ required-features = ["zjson"]
 name = "zjson"
 path = "zjson/bench.rs"
 required-features = ["zjson"]
+
+[[example]]
+name = "combined"
+required-features = ["zmap", "zstats", "ztext", "zsort"]

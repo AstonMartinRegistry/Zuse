@@ -11,11 +11,27 @@ Enable only the groups you use. For a checkout next to your project, add this de
 zuse = { path = "../Zuse", features = ["ztext", "zio", "zsort"] }
 ```
 
-| Feature and module | Upstream APIs | When to try it |
+| Feature and module | APIs | When to try it |
 | --- | --- | --- |
-| `zuse::ztext` | `memchr`, `aho_corasick`, `itoa` | Reuse a literal finder, match many patterns or append decimal integers. |
-| `zuse::zio` | `bytes`, `bstr` | Preallocate fragmented messages or compare byte readers with Zuse’s bounded `ByteLines` and `VisitError`. |
-| `zuse::zsort` | `itertools` | Compare shallow top-k selection with Zuse’s `page_by`, `by_u64` and `copy_by_u64` for pagination or full sorting. |
+| `ztext` | `memchr`, `aho_corasick`, `itoa` | Reuse a literal finder, match many patterns or append decimal integers. |
+| `zio` | `bytes`, `bstr` | Preallocate fragmented messages or compare byte readers with Zuse’s bounded `ByteLines` and `VisitError`. |
+| `zsort` | `itertools` | Compare shallow top-k selection with Zuse’s `page_by`, `by_u64` and `copy_by_u64` for pagination or full sorting. |
+| `zstats` | `percentiles`, `nth_many_u32` | Exact u32 ranks on a read-only batch. P0 is the minimum. Other integer percentiles use nearest rank, without interpolation. |
+| `zmap` | `sum_by_key`, `aggregate`, `aggregate_borrowed` | Sum u64 values by string with checked overflow or combine values with custom callbacks. |
+| `zutf8` | `verify`, `from_utf8` | Compare smoothutf8 for boolean checks and simdutf8 for complete buffers with error positions. Keep standard Rust for small or frequently invalid data when it wins. |
+| `zbase64`, `zlz4` | `zcompress::base64`, `zcompress::lz4` | Use base64-simd and lz4_flex raw blocks. Enable both with `zcompress`. Preserve alphabet, padding, output bounds and frame format. |
+| `zsystem` | `ResponseBuffer` | Reuse a byte buffer. Oversized capacity is released on the next write. No global allocator change or secure erasure. |
+| `zjson`, `zjson-parse` | `resolve`, `resolve_mut`, `zjson_parse::from_slice` | Enable the paths for dynamic lookup and typed parsing independently. See the compatibility details below. |
+
+### Development APIs
+
+Use a local checkout. These candidates need independent confirmation before deployment. The [combined dashboard example](samples/combined/) uses `ztext`, `zstats`, `zmap` and `zsort` in one program. Keep a tuned Rust control and test both repeated and unique keys.
+
+- `ztext::ByteMatcher` searches for a 2–64 byte literal with at most one byte edit, including adjacent swaps. Use exact search when no edits are allowed. It does not implement Unicode character distance or general regex syntax.
+- `ztext::parse_fixed::<2>(b"12.34")` returns `Some(1234)`. This accepts unsigned ASCII with exactly two fractional digits. Choose the scale explicitly. Reject unsupported input instead of silently rounding.
+- `ztoken::WordPiece` segments whitespace-separated text using a vocabulary with `##` continuations. It returns original byte offsets, rolls back incomplete words and uses a caller-defined byte limit. It skips normalization, special tokens, punctuation splitting and padding. Keep the original tokenizer when those steps are needed.
+- `zcompute::square_f64` multiplies square row-major matrices into caller storage with fused multiply-add. Compare against optimized BLAS. Check rounding, special values, dimensions, and sparse or identity inputs before switching.
+
 
 ```rust
 use zuse::ztext::memchr::memmem::Finder;
@@ -24,7 +40,7 @@ let finder = Finder::new("error");
 assert_eq!(finder.find(b"log: error"), Some(5));
 ```
 
-Each group re-exports the original APIs. Enabling a feature alone leaves existing calls unchanged. Prefer a direct upstream dependency when you need only one crate. Measure the chosen call on your inputs. The [Crate Map](ROUTER.md) lists comparisons and limitations.
+Enabling a feature alone leaves existing calls unchanged. Prefer a direct upstream dependency when you need only one crate. Measure the chosen call on your inputs. The [Crate Map](ROUTER.md) lists comparisons and limitations.
 
 ## Try the tuner
 

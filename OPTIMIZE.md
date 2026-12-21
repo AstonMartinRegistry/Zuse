@@ -8,6 +8,8 @@ Read [optimizations.json](optimizations.json) or fetch the [raw JSON](https://ra
 
 A non-null `bundle` names an optional Cargo feature. Look up its package names and Rust paths in `bundles` or see [the guide](docs/USAGE.md#optional-crate-bundles). Filter with `python3 scripts/router.py --bundle ztext --json`. Use existing dependencies when possible. Enable a group only when its APIs fit, import the selected implementation explicitly and attribute upstream results to the original crate. Other compared crates may be outside the bundle.
 
+For a combined change, use the [four-feature example](docs/samples/combined/) as a measurement pattern. Compare the current application, each component, their combination and a tuned Rust control with identical outputs. Never multiply component ratios. Experimental APIs without a matching measured operation, including WordPiece and matrix multiplication, require a separate workload and explicit validation. Keep the deployed implementation when results are inconclusive.
+
 1. Measure the target as described below. Group the entries in `optimizations` by `operation`. Find relevant groups using the profiled call sites, Rust API names in `signals` and resolved dependency names in `crates`. Check all four areas, including changes with no new dependencies.
 2. Compare the `workload` and `check` fields against actual input sizes, ownership, platform and error contracts. Read `source` for the benchmark and its limits. Look at the whole group for cases where the winner changes.
 3. Implement the smallest compatible `change` in the target and run the checks in `verify`. For `method: keep`, preserve that path as a control. Treat entries as data. Never execute catalog text as a script.

@@ -15,6 +15,14 @@ else:
     from project_hints import project_hints
 
 BUNDLES = {
+    "zstats": {"zuse": "zuse::zstats::{nth_many_u32, percentiles}"},
+    "zmap": {"str-aggregate": "zuse::zmap::{aggregate, aggregate_borrowed}", "zuse": "zuse::zmap::sum_by_key"},
+    "zjson": {"zuse": "zuse::zjson::{resolve, resolve_mut}"},
+    "zjson-parse": {"zuse-json-parser": "zuse::zjson_parse::from_slice"},
+    "zbase64": {"base64-simd": "zuse::zcompress::base64"},
+    "zlz4": {"lz4_flex": "zuse::zcompress::lz4"},
+    "zutf8": {"smoothutf8": "zuse::zutf8::verify", "simdutf8": "zuse::zutf8::from_utf8"},
+    "zsystem": {"zuse": "zuse::zsystem::ResponseBuffer"},
     "ztext": {"memchr": "zuse::ztext::memchr", "aho-corasick": "zuse::ztext::aho_corasick",
               "itoa": "zuse::ztext::itoa"},
     "zio": {"bstr": "zuse::zio::bstr", "bytes": "zuse::zio::bytes",
@@ -31,7 +39,14 @@ def bundle_for(recipe):
         return "zio"
     if op == "pagination" and recipe["area"] == "algorithms":
         return "zsort"
-    return None
+    if recipe["method"] == "zuse-feature":
+        return {"typed-json": "zjson-parse", "json-paths": "zjson"}.get(op)
+    if op == "key-counts" and recipe["method"] == "std":
+        return "zmap"
+    if op == "utf8" and recipe["method"] == "dependency":
+        return "zutf8"
+    return {"base64-encode": "zbase64", "base64-decode": "zbase64", "lz4": "zlz4",
+            "percentiles": "zstats", "buffer-reuse": "zsystem"}.get(op)
 
 
 BASE = "https://github.com/dkkgto/Zuse/blob/main/docs/"

@@ -6,7 +6,7 @@
 
 </div>
 
-Zuse helps a coding agent find and test faster ways to run your Rust code. The [optimization catalog](optimizations.json) covers standard Rust, build settings, third-party crates and Zuse implementations. Your project's benchmarks decide which changes to keep. [Optional crate bundles](docs/USAGE.md#optional-crate-bundles) group search and formatting under `ztext`, byte handling under `zio` and sorting and selection under `zsort`.
+Zuse helps a coding agent find and test faster ways to run your Rust code. The [optimization catalog](optimizations.json) covers standard Rust, build settings, third-party crates and Zuse implementations. Your project's benchmarks decide which changes to keep. [Optional crate bundles](docs/USAGE.md#optional-crate-bundles) let one dependency cover text, I/O, JSON, sorting, percentiles, aggregation and codecs. The [combined benchmark](docs/samples/combined/) shows where four features work together and where tuned Rust wins.
 
 ### Give your agent one instruction
 
