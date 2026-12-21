@@ -18,12 +18,13 @@ for filename in sorted(tracked):
             if p.is_dir(): p=p/'README.md'
             assert p.relative_to(root).as_posix() in tracked,(filename,rel)
 modules=json.loads((root/'scripts/modules.json').read_text())
+assert (root/'README.md').read_text().count('| Module | Measured result | Baseline | When to use it |') == len({m[0] for m in modules})
 for _,name,*_ in modules:
     assert name+'/README.md' in tracked
     assert f']({name}/)' in (root/'README.md').read_text()
     rows=[line for line in (root/'README.md').read_text().splitlines() if line.startswith(f'| [**{name}**]')]
     assert rows, name
     for row in rows:
-        example=row.strip('|').split('|')[-1].strip()
-        assert example and f'**Real-world example**\n\n{example}' in (root/name/'README.md').read_text(),name
+        guidance=row.strip('|').split('|')[-1].strip()
+        assert guidance and f'**When to use it**\n\n{guidance}' in (root/name/'README.md').read_text(),name
 print(len(tracked),'tracked files,',len(modules),'components, local links and SVG markup OK')

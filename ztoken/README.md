@@ -25,9 +25,9 @@ Compare IDs, row lengths, masks, padding, truncation, special tokens and any req
 
 ## Comparison with tokenizers 1.0.0
 
-**Real-world example**
+**When to use it**
 
-A search indexer converts documents into token IDs before generating embeddings. Check the model’s punctuation rules before switching.
+Try it when a loaded WordPiece model repeatedly produces token IDs. Keep the existing encoder if you need byte offsets.
 
 | Model and paired samples | Files | Forward | Reverse | IDs checked |
 |:--|--:|--:|--:|--:|
@@ -38,9 +38,9 @@ A search indexer converts documents into token IDs before generating embeddings.
 
 Every timed file matched [Hugging Face tokenizers 1.0.0](https://docs.rs/crate/tokenizers/1.0.0) on every ID and row length. These are **warm, single-threaded throughput ratios** with automatic special tokens off. They exclude model loading, inference and byte offsets. MiniLM pads or truncates each row to 128 tokens.
 
-**Real-world example**
+**When to use it**
 
-A localization team indexes Traditional Chinese messages. On 3,923 lines, BERT-base-uncased reached 3.15–3.16×. The same input reached 1.72× with cased multilingual BERT.
+Benchmark each model on the languages you serve. On 3,923 Traditional Chinese lines, BERT-base-uncased reached 3.15–3.16× and cased multilingual BERT reached 1.72×.
 
 [Compare all 31 languages and the separate Chinese test](LANGUAGES.md). The 36-file set adds five books to the 31 language files.
 

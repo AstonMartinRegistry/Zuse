@@ -6,11 +6,9 @@
 
 **1.44–1.45× JSON, 1.27–1.28× TOML** · Baseline — pest 2.9.7, default diagnostics.
 
-**Real-world example**
+**When to use it**
 
-A configuration checker parses hundreds of valid TOML files. Build detailed error messages only when needed.
-
-Delay error construction when most parses succeed.
+Try it when most inputs are valid but the parser spends time preparing diagnostics it rarely returns.
 
 The zpeg patches target the pest 2.9.7 parsing expression grammar (PEG) library. They move diagnostic allocation out of hot paths and defer token descriptions until an error actually retains them.
 

@@ -6,9 +6,9 @@
 
 **1.321–1.323×** for typed parsing on 100 GitHub issues. **1.50–1.53×** for batches of dynamic reads or edits, including parsing, against serde_json 1.0.157 on nine documents.
 
-**Real-world example**
+**When to use it**
 
-An analytics service reads or updates hundreds of fields chosen by a customer. Prepare the paths once if they recur.
+Use zjson-parse to extract selected fields from text-heavy JSON. Use zjson to read or edit many paths chosen at runtime.
 
 ## Typed JSON parsing
 

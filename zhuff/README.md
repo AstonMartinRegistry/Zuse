@@ -8,11 +8,11 @@
 
 [Compare established options and Zuse results](../docs/CHOICES.md#huffman-decoding)
 
-**Real-world example**
+**When to use it**
 
-A telemetry reader decodes canonical Huffman blocks. For complete eight-bit codebooks, simple Rust bit reversal still wins.
+Decode compatible canonical Huffman streams with variable code lengths. Keep Zstandard HUF for Zstandard frames.
 
-A complete eight-bit codebook also admits a simpler direct reversal path.
+For complete eight-bit codebooks, simple Rust bit reversal was faster.
 
 A specialized path decodes complete eight-bit canonical codebooks. Joined lookup changes improve general decoding. The checked-in source already includes decoder.patch.
 

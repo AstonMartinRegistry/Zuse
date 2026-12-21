@@ -6,11 +6,9 @@
 
 **3.22×** · Baseline — heck 0.5.0, Python identifiers.
 
-**Real-world example**
+**When to use it**
 
-An API client generator converts thousands of field names from camelCase to snake_case.
-
-Try the case conversion patch when renaming many identifiers.
+Convert large batches of identifiers between naming conventions when case conversion dominates processing time.
 
 When scanning logs, reuse the same finder for each occurrence of a timeout marker. The measured speedup above applies only to the identifier conversion patch.
 

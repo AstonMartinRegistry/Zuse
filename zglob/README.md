@@ -6,11 +6,9 @@
 
 **4.34×** · Baseline — glob 0.3.4, mixed patterns on real paths.
 
-**Real-world example**
+**When to use it**
 
-A backup tool filters a manifest of file paths against exclusion patterns before uploading files.
-
-Use for repeated path matching. Directory traversal was excluded.
+Match many existing paths against glob patterns. The measured gain excludes directory traversal.
 
 The glob 0.3.4 changes skip unnecessary recursive candidate matches and stop early when a terminal star can consume the remainder.
 

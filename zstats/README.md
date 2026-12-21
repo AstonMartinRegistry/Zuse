@@ -11,9 +11,9 @@
 
 The larger ratio compares counting with a full sort. The three-percentile test compares two methods that both avoid a full sort.
 
-**Real-world example**
+**When to use it**
 
-A monitoring dashboard calculates p50, p95 and p99 for 16,384 recorded request times.
+Compute p50, p95 and p99 together when you need a few exact percentiles from the same sample.
 
 A rank is a position in sorted order. The median (p50) is the halfway point. About 95% of recorded requests finished within the p95 time and 99% within the p99 time. Calculating all three took 33–34 microseconds with zstats and about 37 microseconds with optimized Rust. This saves a few microseconds of reporting work per batch. The requests have already finished.
 
@@ -21,11 +21,11 @@ One rank copies and selects. For multiple ranks the algorithm checks the actual 
 
 ### When counting wins
 
-**Real-world example**
+**When to use it**
 
-A sensor dashboard estimates a distribution from 128 evenly spaced ranks. The test used 300,001 synthetic readings spanning 4,096 possible values.
+Count values when you need many exact percentiles and the integers span a narrow range.
 
-The selector counts occurrences of each value and walks those counts to find the requested ranks. With the same range and three random seeds it reached [7.80×](../docs/samples/rank-33437.txt), [7.84×](../docs/samples/rank-71983.txt) and [7.73×](../docs/samples/rank-349983.txt) against full sorting. A different data distribution can favor ordinary selection. In a web handler computing two percentiles, the margin over median-first Rust selection was only 0.6–1.5%.
+The test used 300,001 synthetic readings spanning 4,096 possible values. The selector counts occurrences of each value and walks those counts to find the requested ranks. With the same range and three random seeds it reached [7.80×](../docs/samples/rank-33437.txt), [7.84×](../docs/samples/rank-71983.txt) and [7.73×](../docs/samples/rank-349983.txt) against full sorting. A different data distribution can favor ordinary selection. In a web handler computing two percentiles, the margin over median-first Rust selection was only 0.6–1.5%.
 
 On three fresh runs of that synthetic case, copying and sorting took 2.80–2.86 ms. The adaptive selector took 0.36–0.38 ms. Counting directly took 0.24–0.25 ms when the code first had to find the range and 0.14–0.15 ms with known bounds. When the range is small and the ranks arrive in order, benchmark simple counting first. [Timing samples](../docs/samples/counting.json).
 

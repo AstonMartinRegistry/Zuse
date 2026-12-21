@@ -6,9 +6,9 @@
 
 **2.25× NFC, 2.31× NFKC** · Baseline — unicode-normalization 0.1.26, 31 text inputs.
 
-**Real-world example**
+**When to use it**
 
-A catalog search matches full-width product codes to ordinary Latin letters and digits using NFKC.
+Normalize text before comparison when equivalent Unicode spellings should match. Use NFKC only if compatibility differences can be ignored.
 
 For accented names, NFC can make a precomposed é match an e followed by a combining accent. Keep the original spelling for display.
 

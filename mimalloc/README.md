@@ -6,9 +6,9 @@
 
 **3.52×** on one Linux file-serving simulation with 24 queued responses. Median warm time fell from 35.43 ms with Rust System to 10.06 ms with mimalloc 0.1.52. A separate four-buffer test was nearly tied at 2.19 ms and 2.16 ms respectively.
 
-**Real-world example**
+**When to use it**
 
-A file server queues 24 large response buffers. Compare peak memory as well as latency before switching allocators.
+Test mimalloc when large response buffers are allocated and freed frequently. Check peak memory as well as latency.
 
 The simulation used repeated local reads, CRC checks and a warm file cache. In a broader comparison, mimalloc used over 25% more peak resident memory than System in 36 of 54 configurations. Test your own traffic, including bursts and buffer reuse.
 

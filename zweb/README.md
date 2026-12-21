@@ -6,11 +6,9 @@
 
 **2.04× all three handler changes, 1.80× page only** · Baseline — Rust sort_unstable_by and sort_unstable in HTTP handlers.
 
-**Real-world example**
+**When to use it**
 
-A sales dashboard displays the top ten orders and median sale value. Return just those results without sorting every order.
-
-Use when listings, reports or percentiles trigger full sorts.
+Use partial selection when an HTTP handler sorts every match to return one page, the top few results or a few percentiles.
 
 These are HTTP throughput ratios. The experiment held compiler settings and the allocator constant. It used Rust’s standard library directly in the handlers, with no new crate dependency.
 

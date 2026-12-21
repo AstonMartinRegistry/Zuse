@@ -8,11 +8,11 @@
 
 [Compare established options and Zuse results](../docs/CHOICES.md#memory-allocation)
 
-**Real-world example**
+**When to use it**
 
-A job runner creates short-lived objects across threads. Test real traffic before changing allocators.
+Research only. Test the guarded patch for small, short-lived allocations or tree construction. Keep mimalloc for response buffers.
 
-Keep mimalloc for response buffers. The original allocator below can hang if a multithreaded process forks during startup. The separately tested patch remains experimental.
+The original allocator below can hang if a multithreaded process forks during startup. The separately tested patch remains experimental.
 
 The Linux v3 allocator uses thread-local heaps, sharded free lists and abandoned-segment adoption. It is separate from the installed Zuse library. Do not use it as a production default.
 

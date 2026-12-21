@@ -6,11 +6,9 @@
 
 **No verified gain** · Baseline — Stock LLVM optimization pipeline.
 
-**Real-world example**
+**When to use it**
 
-A compiler engineer checks whether a packet parser repeats a length comparison after two branches merge.
-
-Keep the standard compiler for production.
+Limit this pass to isolated compiler experiments on repeated comparisons. Keep it disabled in production.
 
 The select pass failed LLVM 23.1.5 verification on a vector comparison. It produced a scalar Boolean where a vector was required. Leave this experiment disabled.
 
