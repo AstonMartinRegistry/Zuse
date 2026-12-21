@@ -41,6 +41,8 @@ Recommend the fastest safe choice within the project's limits, credit its source
 
 Consult the [source index](docs/INDEX.md). Read the module's own assumptions. Use the standalone Rust library or translate a small, clearly relevant algorithm into the target code when permitted. Keep any dependency change explicit and reproducible for the project's users. Never leave a dependency on an agent's temporary directory. Test version-specific patches in disposable source copies. Require matching versions and feature flags, a clean patch check, upstream tests and a target workload win. Never replace the global allocator, compiler, cryptographic implementation or safety checks automatically.
 
+When useful, compare the application-level approach with ordinary Rust using the same layout and compiler settings. For a read-only catalog, try [compact category scans](docs/COMBINED.md#compact-catalog) and check p99 for unfiltered listings. For reports containing two u32 columns, compare [batched decimal output](ztext/) with direct integer writers. For many dynamic JSON fields, test [borrowed path segments](zjson/) against prepared paths and a compatible released parser. If a simpler implementation matches within measurement noise, prefer the simpler one.
+
 ## Test algorithms and build settings together
 
 For every workload, check the Zuse catalog for applicable algorithms, crates and patches. The Cargo tuner changes build settings only. The agent must implement and test source changes separately.

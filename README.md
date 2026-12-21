@@ -30,11 +30,18 @@ ZUSE
 
 ### How much faster was the combined build?
 
-On six Rust workloads, the original build recipe reached **1.234–1.236×** against stock release. Adding applicable library and application changes reached **1.425–1.429×** by CPU cycles, about **15.5% faster than build tuning alone**. Wall-clock speedup against stock was **1.345–1.346×**. Most of the extra gain came from the web app. A second configuration kept position-independent executables and reached **1.419–1.420×** by cycles. This study includes source changes.
+Over six Rust workloads, the build recipe reached **1.234–1.236×** the stock release performance by CPU cycles. With compatible library and application changes, it reached **1.425–1.429×**. Most of the extra gain came from selecting only the requested rows in a web application.
 
-In a separate comparison, hand-tuned Rust reached **1.442×** and Zuse reached **1.426×** against the same stock binaries. Hand tuning led by about 1.1% overall, mainly in the web handler.
+A read-only catalog layout raised the result to **1.481–1.483× by cycles** and **1.397–1.400× by wall time**. Hand-tuned Rust using the same layout reached **1.479× by cycles**, effectively tied. The layout added about 2 MiB of startup memory and increased p99 latency compared with the earlier hand-tuned server. Keep it experimental.
 
 [See the six workloads, controls and limitations](docs/COMBINED.md)
+
+### New experiments
+
+| Operation | Measured speedup | When it helps |
+|:--|:--|:--|
+| [CSV output](ztext/#two-integer-columns) | **1.29–1.35×** vs the fastest tested released writer | Export 12,288 pairs of request IDs and latencies. Tiny batches can lose. |
+| [Dynamic JSON fields](zjson/#reading-or-changing-many-fields-at-once) | **1.83–1.84×** vs serde_json 1.0.157 | Parse and read or edit hundreds of fields per document. For borrowed data, simd-json was faster. |
 
 ### What to try first
 

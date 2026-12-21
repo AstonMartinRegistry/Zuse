@@ -30,6 +30,38 @@ if __name__ == '__main__':
     for name in ['runpie.json', 'runpie2.json']:
         report(name, 6, ['combined', 'PIE', 'relative'])
     report('tuned.json', 12, ['hand-tuned', 'combined', 'relative'])
+    report('cat.json', 12, ['hand-tuned', 'compact', 'relative'])
+    report('layout.json', 12, ['matched layout', 'compact', 'relative'])
+    samples = [json.loads(line) for line in (SAMPLES / 'catalog-http.jsonl').read_text().splitlines()]
+    assert len(samples) == 144
+    print('catalog HTTP, median paired throughput ratios')
+    for start in range(0, len(samples), 18):
+        rows = samples[start:start+18]
+        assert len({r['seed'] for r in rows}) == 6
+        assert len({(r['mix'], r['c']) for r in rows}) == 1
+        arms = {r['variant'] for r in rows}
+        assert arms in ({'web-expert', 'web-compact', 'web-grouped'},
+                        {'web-expert', 'web-compact', 'web-inplace'})
+        pairs = {arm: [] for arm in arms if arm != 'web-compact'}
+        for i in range(0, 18, 3):
+            batch = rows[i:i+3]
+            assert all(r['errors'] == 0 and r['requests'] == 1400 for r in batch)
+            assert len({(r['seed'], r['digest']) for r in batch}) == 1
+            speeds = {r['variant']: r['rps'] for r in batch}
+            for arm in pairs:
+                pairs[arm].append(speeds['web-compact']/speeds[arm])
+        print(rows[0]['mix'], rows[0]['c'], {k: round(median(v), 4) for k, v in pairs.items()})
+    for arm, rows in json.loads((SAMPLES / 'catalog-cost.json').read_text()).items():
+        assert len(rows) == 32
+        print(arm, 'median startup ms, RSS KiB', *map(median, zip(*rows)))
+    tails = json.loads((SAMPLES / 'catalog-tails.json').read_text())
+    for lane in range(3):
+        group = [tails[f'tails-{lane}-{i}'] for i in range(4)]
+        assert all(len({arm['digest'] for arm in run.values()}) == 1 for run in group)
+        for arm in ['stock', 'web-expert', 'web-grouped', 'web-compact']:
+            print(lane, arm, 'median p50/p95/p99/mean us',
+                  *[round(median(run[arm][m] for run in group)/1000)
+                    for m in ['p50', 'p95', 'p99', 'mean']])
     for name in ['compare-reuse.json', 'compare-reuseB.json']:
         arms = json.loads((SAMPLES / name).read_text())['webapp']
         assert set(arms) == {'full', 'expert', 'inplace'}

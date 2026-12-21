@@ -56,3 +56,28 @@ The hand-tuned build passed the 106 tests and six checksums. In the [12-round co
 Yes. In a separate HTTP-only comparison, [in-place page selection](../zsort/page_in_place.rs) improved throughput per CPU cycle by **2.9–3.5%** over the original combined application. The hand-tuned control still led by **0.4–0.8%**. These small differences may include measurement noise. This changes only the page selection step and has no new six-program score.
 
 [First run](samples/compare-reuse.json) · [Repeat](samples/compare-reuseB.json). Each run rotated the original combined application (full), hand-tuned version (expert) and in-place version (inplace) for 12 measured rounds after warmup. The two runs used separate cores. The new build passed tests and all six checksums. Another [100,000 selection cases](../zsort/verify_inplace.rs) matched fully sorted pages and preserved every element. The caller must own a mutable list whose order can change. Use a unique tie-breaker for reproducible pagination.
+
+## Compact catalog
+
+For a read-only product catalog, group product IDs, prices and ratings by category at load time. Scan these compact fields for filter and report requests. Fetch full records only when needed for text, ordering or output. The experiment used 50,000 records in 20 categories and kept the original record array. Mutating records would require maintaining or rebuilding the index. The experiment made the dataset immutable.
+
+| Six-program experiment | Ordinary tuned Rust | Zuse | Zuse wall time |
+|:--|--:|--:|--:|
+| [Original tuned control, compact Zuse](samples/cat.json) | 1.439× | 1.481× | 1.397× |
+| [Same compact layout in both](samples/layout.json) | 1.479× | 1.483× | 1.400× |
+
+Ratios are against stock. The first two result columns use cycles. The final column divides stock elapsed time by Zuse elapsed time. Both comparisons used 12 rotating rounds, the same tuned build recipe and the original program checksums. The Zuse web application alone measured 3.061× and 3.095× stock by cycles. With the same layout, the hand-tuned server measured 2.969×. The difference for the whole suite was only 0.23%, too small to establish superiority. These builds used the same non-PIE research configuration as the initial comparison.
+
+[Separate HTTP replay](samples/catalog-http.jsonl) matched response digests across 201,600 requests excluding warmup. An additional 1,523 query combinations matched full response bodies for both compact builds against stock, including unusual filters and pagination boundaries. Across [32 launches per variant](samples/catalog-cost.json), the median time to the first health response increased from 6.63 to 7.16 ms for Zuse. Median resident memory rose from 15,714 to 17,762 KiB.
+
+### Latency check
+
+The compact layout regressed on the slowest requests. A separate [loopback replay](samples/catalog-tails.json) used four seeds per mix and 4,096 measured requests per seed and server. Every response digest matched. These are medians of per-seed latency percentiles in microseconds for one request in flight.
+
+| Mix | Tuned Rust p50 / p99 without index | Zuse p50 / p99 with index |
+|:--|--:|--:|
+| 85% listings | 344 / 1,700 | 212 / 2,499 |
+| 60% reports | 320 / 1,268 | 139 / 2,458 |
+| 80% compute | 356 / 1,221 | 274 / 2,492 |
+
+The hand-tuned server with the same index also showed higher p99. Grouping by category can change access order for broad listings. Keep the layout on hold for latency-sensitive services.
