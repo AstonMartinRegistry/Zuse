@@ -16,12 +16,25 @@ zuse = { path = "../Zuse", features = ["ztext", "zio", "zsort"] }
 | `ztext` | `memchr`, `aho_corasick`, `itoa` | Reuse a literal finder, match many patterns or append decimal integers. |
 | `zio` | `bytes`, `bstr` | Preallocate fragmented messages or compare byte readers with Zuse’s bounded `ByteLines` and `VisitError`. |
 | `zsort` | `itertools` | Compare shallow top-k selection with Zuse’s `page_by`, `by_u64` and `copy_by_u64` for pagination or full sorting. |
-| `zstats` | `percentiles`, `nth_many_u32` | Exact u32 ranks on a read-only batch. P0 is the minimum. Other integer percentiles use nearest rank, without interpolation. |
+| `zglob` | `Pattern` | Compile a case-sensitive UTF-8 glob once for many paths. Use ordinary string methods when the literal is known. |
+| `zglob-set` | `zglob::{Glob, GlobSet, GlobSetBuilder}` | Get all matching rule IDs with globset. Verify byte wildcards and brace alternation. |
+| `zimage` | `jpeg_rgba`, `jpeg_rgba_with` | Decode directly into RGBA8 with dimension and output limits. Keep the existing decoder when orientation, color profiles, metadata or detailed errors matter. |
+| `zstats` | `percentiles_with_top`, `percentiles`, `nth_many_u32` | Exact u32 ranks on a read-only batch. P0 is the minimum. Other integer percentiles use nearest rank, without interpolation. |
 | `zmap` | `sum_by_key`, `aggregate`, `aggregate_borrowed` | Sum u64 values by string with checked overflow or combine values with custom callbacks. |
 | `zutf8` | `verify`, `from_utf8` | Compare smoothutf8 for boolean checks and simdutf8 for complete buffers with error positions. Keep standard Rust for small or frequently invalid data when it wins. |
 | `zbase64`, `zlz4` | `zcompress::base64`, `zcompress::lz4` | Use base64-simd and lz4_flex raw blocks. Enable both with `zcompress`. Preserve alphabet, padding, output bounds and frame format. |
 | `zsystem` | `ResponseBuffer` | Reuse a byte buffer. Oversized capacity is released on the next write. No global allocator change or secure erasure. |
 | `zjson`, `zjson-parse` | `resolve`, `resolve_mut`, `zjson_parse::from_slice` | Enable the paths for dynamic lookup and typed parsing independently. See the compatibility details below. |
+
+### Percentiles and top rows together
+
+Enable `zstats` and call the combined method when both answers use the same read-only u32 slice. Its second output contains original row indices with stable ties. A missing sample for a requested percentile or a percentage above 100 returns `None`. The limit is clipped. [Measurements and limits](samples/phase-two/).
+
+```rust
+let (p, rows) = zuse::zstats::percentiles_with_top(&[40, 90, 90, 20], &[50, 95], 2).unwrap();
+assert_eq!(p, [40, 90]);
+assert_eq!(rows, [1, 2]);
+```
 
 ### Development APIs
 

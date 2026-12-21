@@ -14,7 +14,16 @@
   },
   "bundles": {
     "zstats": {
-      "zuse": "zuse::zstats::{nth_many_u32, percentiles}"
+      "zuse": "zuse::zstats::{nth_many_u32, percentiles, percentiles_with_top}"
+    },
+    "zglob": {
+      "zuse": "zuse::zglob::Pattern"
+    },
+    "zglob-set": {
+      "globset": "zuse::zglob::{Glob, GlobSet, GlobSetBuilder}"
+    },
+    "zimage": {
+      "zuse": "zuse::zimage::{jpeg_rgba, jpeg_rgba_with, DecoderOptions}"
     },
     "zmap": {
       "str-aggregate": "zuse::zmap::{aggregate, aggregate_borrowed}",
@@ -424,7 +433,7 @@
         "percentile",
         "quantile"
       ],
-      "change": "Select the median first, then partition only the subranges containing the remaining exact ranks. Compare zuse::stats::nth_many_u32 on u32 samples.",
+      "change": "Select the median first, then partition only the subranges containing the remaining exact ranks. Compare zuse::stats::nth_many_u32 on u32 samples. When the same batch also needs stable top indices, try zuse::zstats::percentiles_with_top only for nearest-rank percentiles.",
       "verify": "Guard empty samples and out-of-bounds ranks before calling Zuse. Preserve rank order, duplicates and rounding."
     },
     {
@@ -716,7 +725,7 @@
       "evidence": "24.35–30.91× vs glob and 6.78–8.23× vs zglob in separate tests",
       "check": "Only precompiled compatible patterns. Check Unicode wildcards and braces.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/router/globs/README.md",
-      "bundle": null,
+      "bundle": "zglob-set",
       "area": "crates",
       "method": "dependency",
       "operation": "glob",
@@ -739,7 +748,7 @@
       "evidence": "2.40–2.90× vs zglob and 14.67–15.56× vs globset in separate runs",
       "check": "Fixed case-sensitive suffix only. Wildcards must span separators.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/router/literals/README.md",
-      "bundle": null,
+      "bundle": "zglob",
       "area": "algorithms",
       "method": "std",
       "operation": "glob",
@@ -748,7 +757,7 @@
         "Pattern::new",
         "GlobSet"
       ],
-      "change": "If the pattern is exactly a fixed case-sensitive suffix with unrestricted leading wildcard, replace that test with str::ends_with.",
+      "change": "If the pattern is exactly a fixed case-sensitive suffix with unrestricted leading wildcard, prefer str::ends_with. Compare zuse::zglob::Pattern for runtime rules.",
       "verify": "Check dots, empty paths, separators, case and non-UTF-8 paths before narrowing the input type."
     },
     {
@@ -762,7 +771,7 @@
       "evidence": "13.50–18.28× vs zglob for the literal src/ anywhere in a path",
       "check": "Only when both stars can cross separators. No general glob syntax.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/router/literals/README.md",
-      "bundle": null,
+      "bundle": "zglob",
       "area": "algorithms",
       "method": "std",
       "operation": "glob",
@@ -771,7 +780,7 @@
         "Pattern::new",
         "GlobSet"
       ],
-      "change": "For fixed text surrounded by unrestricted stars test str::contains on the same string representation.",
+      "change": "For fixed text surrounded by unrestricted stars prefer str::contains. Compare a reused zuse::zglob::Pattern for runtime rules on the same string representation.",
       "verify": "Confirm both stars can cross separators and the literal has no other wildcard syntax."
     },
     {
@@ -971,7 +980,7 @@
       "evidence": "1.21–1.24× vs image 0.25.10 on synthetic 256–257 × 193 tiles",
       "check": "Both use the same decoder. Grain reached 1.02–1.03×. Test real photos and color conversion.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/router/jpeg/README.md",
-      "bundle": null,
+      "bundle": "zimage",
       "area": "crates",
       "method": "dependency",
       "operation": "jpeg",
@@ -980,7 +989,7 @@
         "to_rgba8",
         "JpegDecoder"
       ],
-      "change": "Request RGBA directly from zune-jpeg when decoding JPEGs into owned pixels. Retain input limits.",
+      "change": "Compare zuse::zimage::jpeg_rgba with explicit limits or request RGBA directly from zune-jpeg. Preserve decoder settings, error handling and input limits.",
       "verify": "Compare every pixel, dimensions, alpha, grayscale, subsampling and malformed inputs."
     },
     {

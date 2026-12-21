@@ -29,7 +29,7 @@ fn report<const MODE: u8>(rows: &[Row]) -> Report {
     };
     let mut values = Vec::with_capacity(rows.len());
     let items = rows.iter().map(|(key, amount)| {
-        let v = if MODE == 2 {
+        let v = if MODE == 2 || MODE == 4 {
             u32::try_from(zuse::ztext::parse_fixed::<2>(amount.as_bytes()).unwrap()).unwrap()
         } else {
             decimal(amount).unwrap()
@@ -37,7 +37,7 @@ fn report<const MODE: u8>(rows: &[Row]) -> Report {
         values.push(v);
         (key.as_str(), u64::from(v))
     });
-    if MODE == 2 {
+    if MODE == 2 || MODE == 4 {
         totals = zuse::zmap::sum_by_key(items).unwrap();
     } else {
         for (key, v) in items {
@@ -54,6 +54,7 @@ fn report<const MODE: u8>(rows: &[Row]) -> Report {
     }
     let ranks = [50, 95, 99].map(|p| (values.len() * p - 1) / 100);
     let (qs, top) = match MODE {
+        4 => zuse::zstats::percentiles_with_top(&values, &[50, 95, 99], 10).unwrap(),
         0 => {
             let mut ids: Vec<_> = (0..rows.len()).collect();
             ids.sort_by_key(|&i| std::cmp::Reverse(values[i]));
@@ -98,6 +99,9 @@ fn main() {
         .nth(1)
         .map(|v| v.parse::<u64>().unwrap())
         .unwrap_or(167);
+    if std::env::args().nth(2).as_deref() == Some("--phase2") {
+        return phase_two(seed);
+    }
     let methods: [fn(&[Row]) -> Report; 4] = [report::<0>, report::<1>, report::<2>, report::<3>];
     println!("rows,keys,round,stock_ns,existing_ns,combined_ns,tuned_ns");
     for (n, keys) in [
@@ -138,6 +142,73 @@ fn main() {
             }
             println!(
                 "{n},{keys},{round},{},{},{},{}",
+                times[0], times[1], times[2], times[3]
+            );
+        }
+    }
+}
+
+// Same contracts as phase one. Always include allocation, destruction and parsing.
+fn phase_two(seed: u64) {
+    let methods: [fn(&[Row]) -> Report; 4] = [report::<0>, report::<2>, report::<3>, report::<4>];
+    println!("rows,keys,shape,round,stock_ns,phase1_ns,tuned_ns,phase2_ns");
+    for (n, keys, shape) in [
+        (32, 8, "mixed"),
+        (32, 32, "mixed"),
+        (64, 16, "mixed"),
+        (512, 16, "mixed"),
+        (513, 16, "mixed"),
+        (513, 513, "mixed"),
+        (24576, 64, "mixed"),
+        (24576, 24576, "mixed"),
+        (24576, 64, "ties"),
+        (24576, 64, "wide"),
+        (24576, 64, "ascending"),
+        (24576, 64, "descending"),
+        (24576, 64, "skew"),
+        (24576, 64, "outlier"),
+    ] {
+        let mut x = seed;
+        let rows: Vec<Row> = (0..n)
+            .map(|i| {
+                x = x.wrapping_mul(6364136223846793005).wrapping_add(1);
+                let v = match shape {
+                    "ties" => (x >> 32) % 4,
+                    "wide" => x >> 32,
+                    "ascending" => i as u64,
+                    "descending" => (n - i) as u64,
+                    "outlier" if i == n / 2 => u32::MAX as u64,
+                    _ => (x >> 32) % 4096,
+                };
+                let id = if shape == "skew" && (x >> 16) % 10 < 9 {
+                    0
+                } else {
+                    (i * 7919) % keys
+                };
+                (
+                    format!("endpoint-{id:05}"),
+                    format!("{}.{:02}", v / 100, v % 100),
+                )
+            })
+            .collect();
+        let expected = methods[0](&rows);
+        for f in methods {
+            assert_eq!(f(&rows), expected);
+        }
+        let repeats = (16384 / n).max(1);
+        // Rotate and reverse order to balance neighboring methods.
+        for round in 0..24 {
+            let mut times = [0; 4];
+            for i in 0..4 {
+                let j = (if round % 8 < 4 { i } else { 3 - i } + round) % 4;
+                let now = Instant::now();
+                for _ in 0..repeats {
+                    black_box(methods[j](black_box(&rows)));
+                }
+                times[j] = now.elapsed().as_nanos() / repeats as u128;
+            }
+            println!(
+                "{n},{keys},{shape},{round},{},{},{},{}",
                 times[0], times[1], times[2], times[3]
             );
         }

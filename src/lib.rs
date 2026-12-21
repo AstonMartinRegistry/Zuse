@@ -129,3 +129,8 @@ pub mod zutf8 {
     pub use simdutf8::compat::from_utf8;
     pub use smoothutf8::verify;
 }
+
+#[cfg(feature = "zglob")]
+pub mod zglob;
+#[cfg(feature = "zimage")]
+pub mod zimage;

@@ -52,6 +52,8 @@ Start with the operation you measured. Each row suggests the first comparison to
 
 The [Base64](samples/router/base64/), [short-field](samples/router/valid/), [decimal](samples/router/numbers/), [multi-literal](samples/router/multi/), [fixed path](samples/router/literals/), [search](samples/router/search/), [UTF-8](samples/router/utf8/), [page](samples/router/pages/) and [pattern](samples/router/globs/) comparisons are preliminary ARM64 Mac measurements. Ratios describe individual operations. Test on the deployment CPU before choosing.
 
+The [phase two comparison](samples/phase-two/) includes the combined percentile and top-row API, fixed and runtime patterns, and JPEG decoding with explicit limits. Its controls include hand-tuned Rust and standard string methods.
+
 ## Search locally
 
 Agents with GitHub access can read the [JSON catalog](../optimizations.json) without installing anything. It includes implementation steps and correctness checks for every row above. Group by `operation` to compare alternatives. A dash means the recipe has no dependency name filter.

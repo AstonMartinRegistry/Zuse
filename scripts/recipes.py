@@ -72,7 +72,7 @@ add("algorithms", "zuse", "pagination", "sort_by_key sort_unstable sort_by( .tak
     "Check comparator consistency, ties, outliers, invalid offsets and scratch memory.",
     "Sorting · Small stable page")
 add("algorithms", "std", "percentiles", ".sort( sort_unstable select_nth_unstable percentile quantile",
-    "Select the median first, then partition only the subranges containing the remaining exact ranks. Compare zuse::stats::nth_many_u32 on u32 samples.",
+    "Select the median first, then partition only the subranges containing the remaining exact ranks. Compare zuse::stats::nth_many_u32 on u32 samples. When the same batch also needs stable top indices, try zuse::zstats::percentiles_with_top only for nearest-rank percentiles.",
     "Guard empty samples and out-of-bounds ranks before calling Zuse. Preserve rank order, duplicates and rounding.",
     "Statistics · Three latency percentiles")
 add("algorithms", "zuse", "percentiles", ".sort( sort_unstable select_nth_unstable percentile quantile",
@@ -124,11 +124,11 @@ add("crates", "dependency", "glob", "glob:: Pattern::new GlobSet",
     "Compare all rule IDs per path, including braces, non-ASCII wildcards, separators and hidden names.",
     "Paths · All matching IDs for 32 patterns")
 add("algorithms", "std", "glob", "glob:: Pattern::new GlobSet",
-    "If the pattern is exactly a fixed case-sensitive suffix with unrestricted leading wildcard, replace that test with str::ends_with.",
+    "If the pattern is exactly a fixed case-sensitive suffix with unrestricted leading wildcard, prefer str::ends_with. Compare zuse::zglob::Pattern for runtime rules.",
     "Check dots, empty paths, separators, case and non-UTF-8 paths before narrowing the input type.",
     "Paths · One .rs suffix rule")
 add("algorithms", "std", "glob", "glob:: Pattern::new GlobSet",
-    "For fixed text surrounded by unrestricted stars test str::contains on the same string representation.",
+    "For fixed text surrounded by unrestricted stars prefer str::contains. Compare a reused zuse::zglob::Pattern for runtime rules on the same string representation.",
     "Confirm both stars can cross separators and the literal has no other wildcard syntax.",
     "Paths · Single fixed substring")
 add("crates", "patch", "glob", "glob:: Pattern::new",
@@ -168,7 +168,7 @@ add("crates", "dependency", "base64-decode", "base64:: decode_slice",
     "Compare errors, padding, invalid trailing bits and undersized buffers. Preserve failure behavior.",
     "Decoding · Padded Base64")
 add("crates", "dependency", "jpeg", "into_rgba8 to_rgba8 JpegDecoder",
-    "Request RGBA directly from zune-jpeg when decoding JPEGs into owned pixels. Retain input limits.",
+    "Compare zuse::zimage::jpeg_rgba with explicit limits or request RGBA directly from zune-jpeg. Preserve decoder settings, error handling and input limits.",
     "Compare every pixel, dimensions, alpha, grayscale, subsampling and malformed inputs.",
     "Image · JPEG to owned RGBA8")
 add("crates", "existing-api", "lz4", "lz4_flex:: decompress_into",

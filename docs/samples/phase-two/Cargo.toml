@@ -1,0 +1,10 @@
+[package]
+name="phase-two-controls"
+version="0.1.0"
+edition="2021"
+publish=false
+[workspace]
+[dependencies]
+zuse={path="../../..",features=["zglob-set","zimage"]}
+image={version="=0.25.10",default-features=false,features=["jpeg"]}
+glob="=0.3.4"

@@ -15,7 +15,10 @@ else:
     from project_hints import project_hints
 
 BUNDLES = {
-    "zstats": {"zuse": "zuse::zstats::{nth_many_u32, percentiles}"},
+    "zstats": {"zuse": "zuse::zstats::{nth_many_u32, percentiles, percentiles_with_top}"},
+    "zglob": {"zuse": "zuse::zglob::Pattern"},
+    "zglob-set": {"globset": "zuse::zglob::{Glob, GlobSet, GlobSetBuilder}"},
+    "zimage": {"zuse": "zuse::zimage::{jpeg_rgba, jpeg_rgba_with, DecoderOptions}"},
     "zmap": {"str-aggregate": "zuse::zmap::{aggregate, aggregate_borrowed}", "zuse": "zuse::zmap::sum_by_key"},
     "zjson": {"zuse": "zuse::zjson::{resolve, resolve_mut}"},
     "zjson-parse": {"zuse-json-parser": "zuse::zjson_parse::from_slice"},
@@ -33,6 +36,10 @@ BUNDLES = {
 
 def bundle_for(recipe):
     op = recipe["operation"]
+    if op == "glob":
+        return {"std": "zglob", "dependency": "zglob-set"}.get(recipe["method"])
+    if op == "jpeg":
+        return "zimage"
     if op in ("literal-search", "multi-search", "integer-format"):
         return "ztext"
     if op in ("line-reading", "fragmented-reads"):
