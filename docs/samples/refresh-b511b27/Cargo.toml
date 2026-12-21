@@ -1,0 +1,12 @@
+[package]
+name="zuse-telemetry-trial"
+version="0.1.0"
+edition="2021"
+publish=false
+[workspace]
+[dependencies]
+zuse={path="../../..",features=["phase3","zstats","ztext","zmap","zsort"]}
+voracious_radix_sort="=2.1.12"
+daachorse="=5.1.0"
+itoap="=1.0.1"
+smoothutf8="=0.2.3"

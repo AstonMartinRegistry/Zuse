@@ -1,0 +1,103 @@
+seed rows keys shape stock phase1 tuned wins_stock wins_phase1 wins_tuned
+36527 32 8 mixed 1.603 1.255 1.160 24 24 23
+36527 32 32 mixed 1.326 1.089 1.033 23 21 21
+36527 64 16 mixed 1.688 1.124 1.065 24 24 23
+36527 512 16 mixed 2.028 1.068 1.043 23 21 18
+36527 513 16 mixed 2.100 1.092 1.046 24 21 20
+36527 513 513 mixed 1.414 1.031 1.075 20 15 20
+36527 24576 64 mixed 2.805 1.073 1.108 24 22 22
+36527 24576 24576 mixed 1.180 1.010 1.133 24 16 23
+36527 24576 64 ties 2.205 1.073 1.145 24 24 24
+36527 24576 64 wide 2.331 1.046 0.978 24 18 6
+36527 24576 64 ascending 2.126 1.097 1.124 24 21 22
+36527 24576 64 descending 2.098 1.020 1.134 24 16 23
+36527 24576 64 skew 2.836 1.092 1.141 24 18 22
+36527 24576 64 outlier 2.668 1.277 1.043 24 24 21
+43763 32 8 mixed 1.600 1.215 1.134 24 23 24
+43763 32 32 mixed 1.330 1.094 1.038 24 22 17
+43763 64 16 mixed 1.669 1.146 1.083 24 24 24
+43763 512 16 mixed 2.016 1.086 1.047 24 23 17
+43763 513 16 mixed 2.023 1.077 1.050 24 24 21
+43763 513 513 mixed 1.440 1.029 1.123 23 19 22
+43763 24576 64 mixed 2.772 1.084 1.110 24 22 24
+43763 24576 24576 mixed 1.157 1.030 1.154 24 19 24
+43763 24576 64 ties 2.174 1.058 1.172 24 19 23
+43763 24576 64 wide 2.305 1.031 0.979 24 20 9
+43763 24576 64 ascending 2.136 1.084 1.133 24 24 24
+43763 24576 64 descending 2.106 1.011 1.146 24 15 23
+43763 24576 64 skew 2.824 1.110 1.114 24 20 21
+43763 24576 64 outlier 2.680 1.291 1.049 24 24 19
+91852 32 8 mixed 1.630 1.247 1.133 24 23 23
+91852 32 32 mixed 1.315 1.100 1.042 24 24 22
+91852 64 16 mixed 1.662 1.126 1.083 24 21 21
+91852 512 16 mixed 2.033 1.073 1.029 24 23 17
+91852 513 16 mixed 2.059 1.075 1.037 24 23 19
+91852 513 513 mixed 1.441 1.019 1.091 24 17 23
+91852 24576 64 mixed 2.771 1.091 1.115 24 23 23
+91852 24576 24576 mixed 1.175 1.041 1.158 23 18 23
+91852 24576 64 ties 2.202 1.056 1.141 24 20 22
+91852 24576 64 wide 2.315 1.040 0.963 24 19 3
+91852 24576 64 ascending 2.140 1.052 1.113 24 20 23
+91852 24576 64 descending 2.094 1.015 1.123 24 16 23
+91852 24576 64 skew 2.888 1.103 1.149 24 22 24
+91852 24576 64 outlier 2.641 1.279 1.051 24 20 19
+control-36527 glob-repo-suffix 20.317 24
+control-36527 glob-repo-contains 17.779 24
+control-36527 glob-repo-prefix 1.100 24
+control-36527 glob-repo-fallback 0.984 6
+control-36527 std-repo-suffix 0.153 0
+control-36527 std-repo-prefix 0.209 0
+control-36527 std-repo-contains 0.489 0
+control-36527 glob-repo-set8 10.425 24
+control-36527 glob-held-suffix 27.090 24
+control-36527 glob-held-contains 26.824 24
+control-36527 glob-held-prefix 0.926 9
+control-36527 glob-held-fallback 1.029 17
+control-36527 std-held-suffix 0.142 0
+control-36527 std-held-prefix 0.207 0
+control-36527 std-held-contains 0.417 0
+control-36527 glob-held-set8 12.987 24
+control-36527 jpeg-tiny 1.879 24
+control-36527 jpeg-tiles 1.100 22
+control-36527 jpeg-noise 1.021 19
+control-36527 jpeg-gray 1.171 24
+control-43763 glob-repo-suffix 21.163 24
+control-43763 glob-repo-contains 17.738 24
+control-43763 glob-repo-prefix 1.114 24
+control-43763 glob-repo-fallback 0.976 3
+control-43763 std-repo-suffix 0.153 0
+control-43763 std-repo-prefix 0.211 0
+control-43763 std-repo-contains 0.496 0
+control-43763 glob-repo-set8 10.597 24
+control-43763 glob-held-suffix 27.154 24
+control-43763 glob-held-contains 26.387 24
+control-43763 glob-held-prefix 0.956 9
+control-43763 glob-held-fallback 0.984 6
+control-43763 std-held-suffix 0.142 0
+control-43763 std-held-prefix 0.207 0
+control-43763 std-held-contains 0.420 0
+control-43763 glob-held-set8 13.142 24
+control-43763 jpeg-tiny 1.894 24
+control-43763 jpeg-tiles 1.098 23
+control-43763 jpeg-noise 1.055 22
+control-43763 jpeg-gray 1.185 19
+control-91852 glob-repo-suffix 20.825 24
+control-91852 glob-repo-contains 18.104 24
+control-91852 glob-repo-prefix 1.164 24
+control-91852 glob-repo-fallback 0.997 11
+control-91852 std-repo-suffix 0.153 0
+control-91852 std-repo-prefix 0.210 0
+control-91852 std-repo-contains 0.495 0
+control-91852 glob-repo-set8 10.409 24
+control-91852 glob-held-suffix 27.791 24
+control-91852 glob-held-contains 28.299 24
+control-91852 glob-held-prefix 0.952 11
+control-91852 glob-held-fallback 0.971 4
+control-91852 std-held-suffix 0.142 0
+control-91852 std-held-prefix 0.208 0
+control-91852 std-held-contains 0.419 0
+control-91852 glob-held-set8 12.804 24
+control-91852 jpeg-tiny 1.868 24
+control-91852 jpeg-tiles 1.100 24
+control-91852 jpeg-noise 1.020 20
+control-91852 jpeg-gray 1.165 23

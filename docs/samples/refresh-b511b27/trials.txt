@@ -1,0 +1,32 @@
+Single route / vs control / wins / selected
+runs 3.876–3.944 72 /72 3 /3
+tiny 0.999–1.000 31 /72 0 /3
+ascii 1.223–1.237 71 /72 3 /3
+unicode 1.000–1.002 42 /72 0 /3
+search 1.174–1.182 72 /72 3 /3
+small 1.007–1.033 47 /72 2 /3
+full 0.994–0.999 33 /72 0 /3
+final adaptive vs stock / adaptive vs tuned / combined vs tuned / routes vs tuned / adaptive wins over tuned / decisions
+regular 5.324–5.396 2.529–2.570 2.547–2.597 2.519–2.548 150 /150 ttftt ttftt ttftt ttftt ttftt
+Setup ms 125.720–146.467 batches to amortize (151, 152, 162, 152, 178)
+mixed 2.739–2.783 0.994–1.000 0.978–0.990 0.992–1.007 61 /150 fffff fffff fffff fffff fffff
+shift 7.875–8.041 0.989–1.009 0.910–0.935 0.996–1.010 81 /150 fffff fffff fffff fffff fffff
+random 3.908–3.965 0.990–1.002 0.998–1.007 0.997–1.005 69 /150 ftftf ftftf ftftf ftftf ftftf
+wide 2.082–2.108 0.993–1.004 2.400–2.447 2.527–2.588 69 /150 ttftf ttftf ttftf ttftf ttftf
+linux adaptive vs stock / adaptive vs tuned / combined vs tuned / routes vs tuned / adaptive wins over tuned / decisions
+regular 4.618–4.679 1.894–2.092 1.907–2.088 1.870–2.038 150 /150 ttftt ttftt ttftt ttftt ttftt
+Setup ms 117.235–119.251 batches to amortize (206, 220, 184, 209, 203)
+mixed 2.465–2.499 0.990–1.065 1.002–1.007 1.004–1.011 92 /150 fffff fffff fffff fffff fffff
+shift 3.227–3.256 0.990–1.010 1.005–1.022 1.000–1.013 76 /150 fffff fffff fffff fffff fffff
+random 3.303–3.453 0.969–1.050 1.003–1.017 1.001–1.006 74 /150 ftftf ftftf ftftf ftftf ftftf
+wide 2.343–2.408 0.993–1.088 1.849–2.002 1.855–2.004 83 /150 ttftf ttftf ttftf ttftf ttftf
+Workload | wall, cycles for tuned, previous and current vs stock | current vs previous paired wins
+alloc 1.3118 1.5590 1.3035 1.5423 1.3016 1.5389 7 4
+aosoa 1.1703 1.1744 1.1667 1.1747 1.1668 1.1712 5 5
+classic 1.4520 1.4820 1.4332 1.4652 1.4570 1.4882 12 12
+generics 1.1429 1.1603 1.1463 1.1597 1.1435 1.1597 4 7
+huffman 1.1010 1.1125 1.0979 1.1103 1.0947 1.1106 6 8
+webapp 2.2199 2.5267 3.4975 4.2888 3.4821 4.2865 6 4
+Geomean 1.35636 1.43820 1.45767 1.56442 1.45897 1.56703
+current vs tuned 1.07565 1.08958
+current vs previous 1.00089 1.00167
