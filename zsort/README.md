@@ -16,6 +16,8 @@ Get a stable page without fully sorting all rows. Call `zuse::sort::page_by(rows
 
 See [the library](../src/sort.rs) and [the benchmark](../scripts/pages.rs). A scan detects ordered input. Otherwise the algorithm partitions near the requested boundaries and sorts only the selected range. Duplicate-heavy inputs can lose speed. The separate nearly_sorted.rs file targets the Rust standard library and is excluded from the crate.
 
+[Full sorts, nearly sorted logs and deep pages](../docs/COVERAGE.md#where-the-choice-changes) require different strategies. Stable radix sorting won on the full latency records.
+
 ### Numeric pages on a read-only catalog
 
 [Experimental selector](numpage.rs) · [Stable order checks](check_numeric.rs) · [HTTP application](../docs/COMBINED.md#hybrid-scans-and-numeric-pages)

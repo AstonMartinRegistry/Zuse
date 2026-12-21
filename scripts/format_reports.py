@@ -18,3 +18,24 @@ for letter in 'CDEF':
         best = min(external, key=lambda m: median(methods[m].values()))
         ratios = [methods[best][i]/t for i, t in methods['quad'].items()]
         print(letter, case, best, round(median(ratios), 4), sum(x > 1 for x in ratios), rounds)
+
+
+def reused_text():
+    """Pool two orders and compare medians for checked, borrowed text."""
+    import csv
+    cases = defaultdict(lambda: defaultdict(dict))
+    with (folder / 'reuse.csv').open(newline='') as f:
+        for run, case, count, text, trial, method, ns, size in csv.reader(f):
+            assert text == 'true' and int(size) > 0
+            samples = cases[case, int(count)][method]
+            key = run, int(trial)
+            assert key not in samples
+            samples[key] = float(ns)
+    for case, methods in cases.items():
+        assert len(methods) == 9 and all(len(x) == 36 for x in methods.values())
+        elapsed = {k: median(x.values()) for k, x in methods.items()}
+        best = min(('lex', 'itoa', 'itoap', 'itoap_vec'), key=elapsed.get)
+        print('reused text', case, best, round(elapsed[best] / elapsed['reuse'], 4))
+
+
+reused_text()

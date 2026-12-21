@@ -31,8 +31,36 @@ def report(mode, run):
               *[round(geometric_mean(x), 4) for x in zip(*results)])
 
 
+def prepared_paths(order):
+    """Compare one-off lookups with preparing the same paths once per batch."""
+    documents = ("apache_builds", "github_events", "google_maps_api_response")
+    rows = {}
+    for line in (ROOT / f"plan-{order}.txt").read_text().splitlines():
+        name, count, batch, trial, method, elapsed = line.split()
+        if name not in documents:
+            continue
+        key = name, int(count), int(batch), int(trial), int(method)
+        assert key not in rows and int(elapsed) > 0
+        rows[key] = int(elapsed)
+    assert len(rows) == len(documents) * 5 * 3 * 8 * 4
+    for count in (1, 8, 32, 128, 512):
+        for batch in (1, 4, 16):
+            ratios = []
+            for control in (0, 2, 3):
+                values = []
+                for name in documents:
+                    pairs = [rows[name, count, batch, i, control]
+                             / rows[name, count, batch, i, 1] for i in range(8)]
+                    values.append(median(pairs))
+                ratios.append(geometric_mean(values))
+            print(order, count, batch, *(round(v, 4) for v in ratios))
+
+
 if __name__ == "__main__":
     print("operation run paths helper parser combined combined_over_helper")
     for operation in ["read", "edit"]:
         for repeat in [0, 1]:
             report(operation, repeat)
+    print("order paths documents helper_vs_stock helper_vs_setup helper_vs_warm")
+    for order in ("forward", "reverse"):
+        prepared_paths(order)

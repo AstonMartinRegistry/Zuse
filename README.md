@@ -38,12 +38,16 @@ With [position-independent executables](docs/COMBINED.md#position-independent-ex
 
 [See the six workloads, controls and limitations](docs/COMBINED.md)
 
+[Additional benchmarks and when to keep the existing crate](docs/COVERAGE.md)
+
 ### New experiments
+
+Both prototypes are separate from the default Cargo library. The linked studies include slower cases and alternatives.
 
 | Operation | Measured speedup | When it helps |
 |:--|:--|:--|
-| [CSV output](ztext/#two-integer-columns) | **1.29–1.35×** vs the fastest tested released writer | Export 12,288 pairs of request IDs and latencies. Tiny batches can lose. |
-| [Dynamic JSON fields](zjson/#reading-or-changing-many-fields-at-once) | **1.83–1.84×** vs serde_json 1.0.157 | Parse and read or edit hundreds of fields per document. For borrowed data, simd-json was faster. |
+| [CSV output](ztext/#two-integer-columns) | **1.29–1.35×** owned text vs itoap or lexical-write-integer. **1.005–1.075×** with reuse on separate traces | Export 12,288 pairs of unsigned 32-bit request IDs and latencies. Keep a simpler writer for small batches. |
+| [Dynamic JSON fields](zjson/#reading-or-changing-many-fields-at-once) | **1.83–1.84×** vs serde_json 1.0.157 with standard field lookup | Parse an owned document and visit 521–4,096 paths. This combines a parser patch and a lookup helper. For borrowed reads, simd-json won. |
 
 ### What to try first
 

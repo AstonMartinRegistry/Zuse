@@ -28,6 +28,8 @@ Clean downstream rebuilds used prebuilt dependencies and reversed order on repea
 
 ## Clean builds on Linux
 
+The [incremental build test](../docs/COVERAGE.md#crate-patches) also found no consistent benefit. Both patches together won six of 12 paired edits to OCI-spec 0.10.0.
+
 A matched local-path check on OCI-spec 0.10.0 took 20.57 s unpatched and 18.55 s patched under the default dev profile. With a lean CI profile the same comparison reversed to 14.30 s and 16.47 s. These single pairs ran at different times on a shared worker. One patch also produced a dead-code warning. Keep the upstream crates.
 
 For disposable CI workspaces, test [the clean-build profile](../zbuild/clean-ci.toml) instead. The first two clean build pairs per crate reduced mean dev build time by 12.0% for OCI-spec and 14.3% for lsp-types 0.97.0. Fixture checks included four OCI image roundtrips and 135 LSIF entries. These gains came from changing build settings across the dependency graph. The LSP project used syn 3 and did not take the syn 2 patch. No macro expansion speedup has been established.

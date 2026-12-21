@@ -28,9 +28,30 @@ A telemetry service exports one request ID and one latency per row. The experime
 | 32,543 line offsets and lengths | **1.58–1.59×** |
 | One row | **0.75–0.76×** |
 
-The comparison picked the lowest median time for each input and run. The winners on the two large reports were itoap 1.0.1 or lexical-write-integer 1.0.6. The four-digit table uses 40,000 static bytes. The output buffer reserves 22 bytes per row. Small batches and some inputs grouped by digit width should keep the existing implementation.
+The comparison picked the lowest median time for each input and run. The winners on the two large reports were itoap 1.0.1 or lexical-write-integer 1.0.6. The two 12,288-row inputs won all 48 pairs in each run. A separate batch sweep measured 0.86–0.88× at eight rows, 1.24–1.26× at 128 and 1.50–1.51× at 1,024. At 16 rows one input improved and another lost, so there is no universal cutoff.
+
+The four-digit table uses 40,000 static bytes. The output buffer reserves 22 bytes per row. Small batches and some inputs grouped by digit width should keep the existing implementation.
+
+**Allocation limit.** The experimental writer reserves 22 bytes per row in one allocation. On 32-bit systems, 97,612,894 rows already exceed the maximum vector size. A large allocation can panic or exhaust memory. Keep input sizes bounded and use a fallible allocation strategy before handling untrusted report sizes.
 
 The test covered empty input, 1,296 boundary pairs and over two million generated rows. [Concurrent checks](check_report.rs) also compared 811,200 rows with ordinary writeln! output. Run `python3 scripts/format_reports.py` from the repository root for paired ratios and wins. Trials C and D use 48 rounds each. E and F check batch size and number width.
+
+### Reusing a text buffer
+
+When a telemetry exporter keeps a buffer between calls, the benefit shrinks. A separate prototype retained 22 initialized bytes per row of peak capacity and returned only the written prefix. The tested alternatives also reused their buffers. Byte writers validated UTF-8 before returning text. This comparison returns a borrowed view, while the original benchmark produced an owned String.
+
+| Checked text on separate traces | Relative to fastest tested reused writer |
+|:--|--:|
+| One request | 0.56–0.59× |
+| 12,288 request IDs and latencies | 1.005–1.075× |
+| 24,576 request IDs and latencies | 1.085–1.168× |
+| 32,543 registry line offsets and lengths | 1.254× |
+| 41,548 editor manual line offsets and lengths | 0.999× |
+| 44,925 XML line offsets and lengths | 0.756× |
+
+The fastest control was itoap 1.0.1 for one row and lexical-write-integer 1.0.6 for the larger reports. The test also included itoa 1.0.19. Row count alone cannot predict the winner. The checked-in report function still returns a fresh vector.
+
+[Selected raw samples](../docs/samples/format/reuse.csv) contain run, input, rows, text check, rotation, method, ns per report and output length. The analysis script above divides each best control median by the reusable prototype median over 18 rotations in each of two orders. The initial owned results use different traces and a different timing method.
 
 ```text
 ░░▒▒▓▓██    ZTEXT

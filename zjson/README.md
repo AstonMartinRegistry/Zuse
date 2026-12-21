@@ -39,3 +39,21 @@ One field per document gave the helper alone 1.006–1.016× on reads. Escaped k
 Two passes reversed the parser order. Each binary alternated the helper and standard methods with eight measured pairs. Run `python3 scripts/pointers.py` at the repository root to recompute these results. Input contents stay private. Each row in the sample files under `docs/samples/pointers` records the document, operation, path count, round, repetitions and elapsed nanoseconds without and with the helper.
 
 The serialized results matched before and after 45,114 edits on 13 path sets, including overlapping sets. Another 200,000 generated documents matched after 1.2 million read and edit attempts spanning escapes, Unicode and different key lengths. The lab used Linux x86-64 with the default map implementation. Keep both changes experimental until checked with the target application’s features, inputs and error handling.
+
+### When paths repeat
+
+With the stock serde_json 1.0.157 parser, the helper alone reached **1.60–1.64×** the standard pointer method for 512 reads on one document. For a single lookup the two were effectively tied. If the same paths recur, split and unescape each path once and reuse those segments.
+
+| Paths per document | Parses per batch | Helper vs stock | Helper vs preparing paths once per batch |
+|---:|---:|---:|---:|
+| 1 | 1 | 0.99–1.01× | 0.99–1.01× |
+| 128 | 1 | 1.22–1.24× | 1.11–1.12× |
+| 512 | 1 | 1.60–1.64× | 1.07–1.21× |
+| 512 | 4 | 1.59–1.61× | 1.00–1.02× |
+| 512 | 16 | 1.63–1.64× | 0.94–0.95× |
+
+These are [forward](../docs/samples/pointers/plan-forward.txt) and [reverse](../docs/samples/pointers/plan-reverse.txt) runs of the compact prepared-path control. Each batch parsed and dropped the same input anew for every pass. The control stored path segments together, borrowed unescaped keys and parsed array indexes during traversal. If paths were already prepared before timing, the helper reached only 0.91–0.94× their speed at 512 lookups on one document.
+
+For each of three documents covering maps, GitHub events and Apache builds, we took the median paired ratio over eight rotations, then the geometric mean across documents. The log columns give input, paths, batch size, round, method and nanoseconds. Methods 0–3 are stock, helper, prepare once and already prepared. The script above prints all three comparisons. File reads and query generation are excluded.
+
+[An additional test](check_pointer.rs) matched the stock reader and editor on 3,780 cases with each of the default and preserve_order maps. It checks object keys, array indices, Unicode, escapes, missing values, reference identity and serialized mutations. To rerun, place check_pointer.rs and pointer.rs together under tests in a scratch crate with serde_json pinned to 1.0.157. Run `cargo test --test check_pointer` and repeat with `--features serde_json/preserve_order`.
