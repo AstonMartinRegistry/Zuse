@@ -97,7 +97,7 @@ assert_eq!(ids, [0, 2]); // Ties stay in input order.
 
 | Module | Measured result | Baseline | Real-world example |
 |:--|:--|:--|:--|
-| [**zpeg**](zpeg/) | **1.44–1.45× JSON, 1.27–1.28× TOML** | pest 2.9.7, default diagnostics | A configuration checker parses hundreds of valid TOML files. Build detailed error messages only when needed. |
+| [**zpest**](zpest/) | **1.44–1.45× JSON, 1.27–1.28× TOML** | pest 2.9.7, default diagnostics | A configuration checker parses hundreds of valid TOML files. Build detailed error messages only when needed. |
 | [**zjson**](zjson/) | **1.176×** | serde_json 1.0.157, typed GitHub issues | An issue tracker imports JSON containing long titles, comments and labels. Numeric feeds can be slower. |
 | [**zglob**](zglob/) | **4.34×** | glob 0.3.4, mixed patterns on real paths | A backup tool filters a manifest of file paths against exclusion patterns before uploading files. |
 | [**zunicode**](zunicode/) | **2.25× NFC, 2.31× NFKC** | unicode-normalization 0.1.26, 31 text inputs | A catalog search matches full-width product codes to ordinary Latin letters and digits using NFKC. |
