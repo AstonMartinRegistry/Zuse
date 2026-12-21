@@ -6,7 +6,7 @@
 
 **Third-party crate**　 /　 [Rust bindings](https://github.com/purpleprotocol/mimalloc_rust)　 /　 [Setup and measurements](../docs/CHOICES.md#memory-allocation)
 
-**3.52×** on one Linux file-serving simulation with 24 queued responses. Median warm time fell from 35.43 ms with Rust System to 10.06 ms with mimalloc 0.1.52. A separate four-buffer test was nearly tied at 2.19 ms and 2.16 ms respectively.
+Original study · **3.52×** on one Linux file-serving simulation with 24 queued responses. Median warm time fell from 35.43 ms with Rust System to 10.06 ms with mimalloc 0.1.52. A separate four-buffer test was nearly tied at 2.19 ms and 2.16 ms respectively.
 
 **When to use it**
 

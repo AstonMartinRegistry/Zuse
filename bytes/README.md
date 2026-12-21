@@ -6,7 +6,7 @@
 
 **Third-party crate**　 /　 [Measurements](../docs/CHOICES.md#fragmented-network-reads)　 /　 [Bounded reader](../zio/fragmented.rs)
 
-**2.91–3.15×** the throughput of starting with an empty `BytesMut` buffer in bytes 1.12.2. Four local file workloads used length-prefixed messages, fragments of 1–57 bytes and a 32-message queue.
+Original study · **2.91–3.15×** the throughput of starting with an empty `BytesMut` buffer in bytes 1.12.2. Four local file workloads used length-prefixed messages, fragments of 1–57 bytes and a 32-message queue.
 
 **When to use it**
 

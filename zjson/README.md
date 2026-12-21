@@ -6,7 +6,7 @@
 
 **Optional Cargo features**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**1.321–1.323×** for typed parsing on 100 GitHub issues. **1.50–1.53×** for batches of dynamic reads or edits, including parsing, against serde_json 1.0.157 on nine documents.
+Original study · **1.321–1.323×** for typed parsing on 100 GitHub issues. **1.50–1.53×** for batches of dynamic reads or edits, including parsing, against serde_json 1.0.157 on nine documents.
 
 **When to use it**
 

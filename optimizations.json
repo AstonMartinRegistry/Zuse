@@ -102,7 +102,7 @@
       "workload": "Memory · Repeated numbered records",
       "crates": [],
       "try_first": "zsystem RecordBuffers and increment",
-      "evidence": "3.27–3.35× vs fresh strings, format! and owned key lookups on Apple Silicon",
+      "evidence": "3.354–3.371× vs fresh strings, format! and owned key lookups on Apple Silicon",
       "check": "Check separators, Unicode expansion, count overflow, mostly unique keys and retained capacity.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/record-reuse/README.md",
       "bundle": "zsystem",
@@ -256,7 +256,7 @@
         "bytes"
       ],
       "try_first": "BytesMut with 4 KiB",
-      "evidence": "2.91–3.15× vs empty on 1–57 byte fragments",
+      "evidence": "Replay 2.91–3.14× vs empty on 1–57 byte fragments",
       "check": "Keep existing 8 KiB buffers if memory permits.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/CHOICES.md#fragmented-network-reads",
       "bundle": "zio",
@@ -278,7 +278,7 @@
         "simd-json"
       ],
       "try_first": "zjson-parse",
-      "evidence": "1.321–1.323× vs serde_json on 100 issues",
+      "evidence": "1.333–1.339× vs serde_json on 100 issues",
       "check": "Check error types, options and text length.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/TYPED-JSON.md",
       "bundle": "zjson-parse",
@@ -341,7 +341,7 @@
         "simd-json"
       ],
       "try_first": "zjson",
-      "evidence": "1.50–1.53× vs serde_json on nine documents",
+      "evidence": "1.500–1.514× vs serde_json on nine documents",
       "check": "Test path reuse. Prepared paths can win.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zjson/README.md",
       "bundle": "zjson",
@@ -431,7 +431,7 @@
         "zuse"
       ],
       "try_first": "zsort",
-      "evidence": "5.84–5.90× vs sort_by_key on random keys",
+      "evidence": "6.22–6.23× vs sort_by_key on Apple Silicon on random keys",
       "check": "Test duplicate keys and deep offsets.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zsort/README.md",
       "bundle": "zsort",
@@ -454,7 +454,7 @@
         "zuse"
       ],
       "try_first": "Rust selection",
-      "evidence": "57.8 µs vs zstats 58.0 on one trace, effectively tied",
+      "evidence": "57.8 µs vs zstats 58.0 on one trace. On two 16,384-sample traces zstats reached 1.119–1.144× vs median-first selection",
       "check": "Repeat on other sizes and distributions.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/COVERAGE.md",
       "bundle": "zstats",
@@ -477,7 +477,7 @@
         "zuse"
       ],
       "try_first": "zstats counting",
-      "evidence": "7.73–7.84× vs sort_unstable on a copy",
+      "evidence": "13.45–13.77× on Apple Silicon vs sort_unstable on a copy",
       "check": "Check span, requested ranks and memory.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zstats/README.md",
       "bundle": "zstats",
@@ -715,7 +715,7 @@
         "heck"
       ],
       "try_first": "ztext",
-      "evidence": "3.22× vs heck on Python identifiers",
+      "evidence": "Replay 3.227× vs heck on Python identifiers",
       "check": "Check Unicode and acronym splits.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/ztext/README.md",
       "bundle": null,
@@ -736,7 +736,7 @@
         "pest"
       ],
       "try_first": "zpeg",
-      "evidence": "1.44–1.45× JSON and 1.27–1.28× TOML vs pest",
+      "evidence": "Replay 1.38–1.42× JSON and 1.266–1.269× TOML vs pest",
       "check": "Check diagnostics on invalid inputs.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zpeg/README.md",
       "bundle": null,
@@ -824,7 +824,7 @@
         "glob"
       ],
       "try_first": "zglob",
-      "evidence": "4.34× vs glob on mixed patterns",
+      "evidence": "Replay 4.55–4.60× vs glob on mixed patterns",
       "check": "Excludes directory traversal. Test terminal stars.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zglob/README.md",
       "bundle": null,
@@ -844,7 +844,7 @@
         "tokenizers"
       ],
       "try_first": "zembed",
-      "evidence": "1.35× short prose and 1.49× paragraphs vs TEI",
+      "evidence": "Replay 1.371× short prose and 1.483× paragraphs vs TEI",
       "check": "Check varied lengths and numerical agreement.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zembed/README.md",
       "bundle": null,
@@ -906,7 +906,7 @@
         "unicode-normalization"
       ],
       "try_first": "zunicode",
-      "evidence": "2.25× NFC and 2.31× NFKC vs unicode-normalization",
+      "evidence": "2.478× NFC and 2.546× NFKC vs unicode-normalization",
       "check": "Match normalization form and Unicode version.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zunicode/README.md",
       "bundle": null,
@@ -927,7 +927,7 @@
         "tokenizers"
       ],
       "try_first": "ztoken experiment",
-      "evidence": "3.62–3.63× vs tokenizers 1.0.0 on BERT",
+      "evidence": "Full-stack replay 3.609× BERT, 2.892× MiniLM vs tokenizers 1.0.0",
       "check": "Check model and language. Keep upstream for offsets.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/ztoken/README.md",
       "bundle": null,
@@ -948,7 +948,7 @@
         "mimalloc"
       ],
       "try_first": "mimalloc",
-      "evidence": "10.06 ms vs System 35.43 ms on a warm Linux test",
+      "evidence": "Replay 8.03 ms vs System 30.02 ms on a warm Linux test",
       "check": "Check peak RSS and get approval for global allocator changes.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/CHOICES.md#memory-allocation",
       "bundle": null,
@@ -1053,7 +1053,7 @@
         "bitstream-io"
       ],
       "try_first": "zhuff",
-      "evidence": "8.04–9.93× vs bitstream-io on six slices",
+      "evidence": "8.23–10.03× vs bitstream-io on six slices",
       "check": "Require identical framing. Keep Zstandard HUF for Zstandard.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zhuff/README.md",
       "bundle": null,

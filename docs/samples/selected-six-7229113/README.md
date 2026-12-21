@@ -15,7 +15,7 @@ Automatic selection delivered **1.49550×** stock Rust, equivalent to **33.1% le
 | Huffman | 1.097 | 1.111 | 1.113 | Direct |
 | HTTP | 3.484 | 3.481 | 3.496 | Existing implementation |
 
-All columns use the archived stock program as baseline. Private suite dd940a5 with the candidate selector and packaged zsystem. All four optimized builds passed 106 tests apiece. Six configurations × six programs × 12 balanced rounds produced 432 measurements. The [validator](report.py) checked output checksums, stock and selected executable hashes, order balance, paired-v2 decisions and request counts. The suite uses the geometric mean of six ratios of medians, with 5,000 within-program bootstrap resamples. Intervals exclude machine and build variation. [Full results](results.txt) · [Prior protocol](../selected-six-2715a6f/METHODS.md)
+The ratios use the archived stock program as baseline. The private suite at dd940a5 used the candidate selector and packaged zsystem. All four optimized builds passed 106 tests apiece. Six configurations × six programs × 12 balanced rounds produced 432 measurements. The [validator](report.py) checked output checksums, stock and selected executable hashes, order balance, paired-v2 decisions and request counts. The suite uses the geometric mean of six ratios of medians, with 5,000 within-program bootstrap resamples. Intervals exclude machine and build variation. [Full results](results.txt) · [Prior protocol](../selected-six-2715a6f/METHODS.md)
 
 The automatic build gained 2.51% against static Zuse and 1.34% against forced routing. HTTP was 0.77% slower than forced routing. Standalone kernel and HTTP experiments below have different baselines. Their gains cannot be added to this result.
 
