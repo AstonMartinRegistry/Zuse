@@ -25,6 +25,8 @@ Both strings borrow the buffers until the next write. Uppercasing preserves empt
 
 Use `increment` separately for frequent key hits. It borrows on lookup and allocates only when inserting a missing string. It returns None without changing the count on overflow. Mostly unique keys can lose to the standard entry API. Measure both. The map size remains the caller's responsibility.
 
+The [full allocation application](alloc/) reached **1.317×** stock Rust with automatic selection on Apple Silicon. It includes tree construction, memory churn and cross-thread messages alongside the string work.
+
 ## Reproduce the local comparison
 
 After [installing the tuner](../../USAGE.md#try-the-tuner), run from this directory with a fresh output path.

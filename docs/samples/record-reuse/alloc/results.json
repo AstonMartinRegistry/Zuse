@@ -1,0 +1,130 @@
+{
+  "arch": "aarch64",
+  "bin": "zb_alloc",
+  "builds": [
+    {
+      "build_ms": 979,
+      "bytes": 573264,
+      "executable": "baseline/build/release/zb_alloc",
+      "features": null,
+      "profile": "baseline"
+    },
+    {
+      "build_ms": 1836,
+      "bytes": 571200,
+      "executable": "candidate-1/build/release/zb_alloc",
+      "features": "reuse",
+      "profile": "candidate-1"
+    }
+  ],
+  "executable": "candidate-1/build/release/zb_alloc",
+  "features": "reuse",
+  "mode": "select",
+  "offline": true,
+  "os": "macos",
+  "package": null,
+  "policy": "paired-v2",
+  "schema": 1,
+  "selected": 1,
+  "timeout_seconds": 60,
+  "timings": [
+    {
+      "candidate": 1,
+      "median_speedup": 1.3470255090034262,
+      "paired_ns": [
+        [
+          215572041,
+          166400583
+        ],
+        [
+          212809500,
+          158740916
+        ],
+        [
+          208508750,
+          153649500
+        ],
+        [
+          207658875,
+          154047833
+        ],
+        [
+          212376042,
+          156891667
+        ],
+        [
+          209282167,
+          153605041
+        ],
+        [
+          214537500,
+          160796209
+        ],
+        [
+          213205917,
+          156022250
+        ],
+        [
+          211914875,
+          158482208
+        ],
+        [
+          211361500,
+          157025209
+        ]
+      ],
+      "passed": true,
+      "stage": "screen",
+      "wins": 10
+    },
+    {
+      "candidate": 1,
+      "median_speedup": 1.4685119030583507,
+      "paired_ns": [
+        [
+          102732542,
+          69172167
+        ],
+        [
+          102505834,
+          69276916
+        ],
+        [
+          102740209,
+          70131959
+        ],
+        [
+          102250792,
+          69959750
+        ],
+        [
+          102660917,
+          68661833
+        ],
+        [
+          102192625,
+          68489792
+        ],
+        [
+          108625459,
+          97509000
+        ],
+        [
+          104730083,
+          71685041
+        ],
+        [
+          105801833,
+          71872917
+        ],
+        [
+          103191500,
+          70501833
+        ]
+      ],
+      "passed": true,
+      "stage": "confirm",
+      "wins": 10
+    }
+  ]
+}
