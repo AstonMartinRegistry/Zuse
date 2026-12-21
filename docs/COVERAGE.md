@@ -2,7 +2,7 @@
 
 [Source index](INDEX.md) · [Original baselines](BASELINES.md) · [Raw measurements](samples/coverage/) · [Recalculate](../scripts/coverage.py)
 
-The audit covered all 19 catalog entries at [523f335](https://github.com/AstonMartinRegistry/Zuse/tree/523f335). We filled gaps in the published measurements and checked several faster alternatives. Results below apply to individual workloads on a shared Linux x86-64 machine. They do not certify safety, portability or a gain across an application.
+We audited the toolkit at [523f335](https://github.com/AstonMartinRegistry/Zuse/tree/523f335). We filled gaps in the published measurements and checked several faster alternatives. Results below apply to individual workloads on a shared Linux x86-64 machine. They do not certify safety, portability or a gain across an application.
 
 ## Where the choice changes
 
@@ -28,11 +28,8 @@ The nearly sorted test used rustc 1.103.0-nightly (f80689d74), the checked-in ho
 | Normalize text | unicode-normalization 0.1.26 | The patch and shared table reached 1.21–5.05× across NFC, NFD, NFKC and NFKD on four synthetic inputs. See [the corpus study](../zunicode/) for a separate estimate. |
 | Walk a directory tree | glob 0.3.4 | Both patches together reached **1.15–1.16×** for Rust files on a warm tree of 48 directories and 1,152 files. Missing-file searches were near even. On pattern matching alone the first patch slowed a terminal star to 0.77–0.78×. |
 | Compress and inflate data | miniz_oxide 7600725 | The slim patch compressed repeated bytes at 0.83× at level 6. The separate inflate patch reached 1.07× on generated level-6 JSON but **0.76–0.77×** on real JSON lines. Memory savings and throughput are separate outcomes. |
-| Edit a generated model and rebuild | syn 2.0.119 and proc-macro2 1.0.107 together | **1.0015×** over 12 incremental builds with six wins. Keep the stock dependencies. |
 
 The [generated cases](samples/coverage/compare.rs) compare stock and patched copies with matching flags in the same executable. Both outputs were checked before timing. The bidi class lookup also matched across all Unicode scalar values. [Two text splits](samples/coverage/extra.rs) used up to 2,048 nonempty lines without NUL per file type. The compression runs used valid frames. Malformed data, unsupported options and other platforms need separate checks.
-
-For incremental builds, each edit changed a serde alias on an OCI-spec 0.10.0 descriptor field. Two matched workspaces ran `cargo build --lib --locked --offline -j2` with separate warm targets. The clock excludes downstream checks. After each edit, four serialized fixtures matched byte for byte. A fifth matched after sorting five capability sets and checking for duplicates.
 
 ## Systems and standalone APIs
 
@@ -48,4 +45,4 @@ Run `python3 scripts/coverage.py` from the repository root. This verifies sample
 
 - The [API samples](samples/coverage/api/) contain 28,532 timed observations across 248 driver and workload combinations in 12 programs. Each row gives workload, method, round and nanoseconds. Methods rotated and reversed across two processes after checking the results. Times above are pooled medians per method. Use `radix8` for full numeric sorting because the earlier `order8` key callback adds indirect calls.
 - A and B contain 80 generated cases each. The two extra files contain 24 cases per text split. Columns give workload, round, repetitions, control ns and patch ns. Each ratio is the median of 12 paired control times divided by their corresponding patch times. Order alternated within runs. Values above one favor the patch.
-- The near files add length after workload and give three times in order of standard library, local copy and hook. The allocation files give operation, round, calls and elapsed ns. Their two suffixes identify repeated runs. The incremental file gives edit, first workspace, stock ns and patched ns. Negative edit numbers are warmups.
+- The near files add length after workload and give three times in order of standard library, local copy and hook. The allocation files give operation, round, calls and elapsed ns. Their two suffixes identify repeated runs.

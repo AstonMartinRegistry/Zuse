@@ -15,7 +15,6 @@ The root Cargo crate installs the portable library and optional tuner. Patch fol
 | Crates | [zglob](../zglob/) | Glob matching | Patch |
 | Crates | [zunicode](../zunicode/) | Unicode normalization | Patch |
 | Crates | [ztoken](../ztoken/) | BERT WordPiece | Patch |
-| Crates | [zmacro](../zmacro/) | Derive expansion | Patch |
 | Crates | [zminiz](../zminiz/) | DEFLATE buffers | Patch |
 | Crates | [zembed](../zembed/) | CPU embeddings | Patch |
 | Crates | [zhuff](../zhuff/) | Huffman decoder | Standalone crate |

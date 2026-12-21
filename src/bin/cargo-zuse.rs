@@ -100,7 +100,6 @@ fn inspect(offline: bool) -> Result<()> {
    "miniz_oxide"=>"Measure one-shot and streaming buffers separately. Track peak RSS and level changes.",
    "unicode-normalization"=>"Match Unicode tables exactly and measure NFC/NFKC on your languages.",
    "tokio"|"rayon"=>"Measure thread count, concurrency and tail latency on representative requests.",
-   "syn"|"proc-macro2"=>"Measure clean and incremental builds independently with cargo build --timings.",
    "glob"|"pest"|"heck"=>"See the text review for input-specific fast paths.",
    "mimalloc"|"tikv-jemallocator"=>"Check sparse allocations and peak resident memory before replacing an allocator.",
    _=>continue,

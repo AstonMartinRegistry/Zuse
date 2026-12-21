@@ -45,13 +45,6 @@ def components():
             for key, i, reps, ns in rows(DATA / f"{mode}-{seed}.csv"):
                 samples[key].append((int(i), int(ns) / int(reps)))
             report(f"{mode} {seed} ns/call", samples, 7, 1)
-    edits = defaultdict(list)
-    for i, first, stock, patch in rows(DATA / "incremental.csv"):
-        if int(i) >= 0:
-            assert first in ("twin", "pair")
-            edits["OCI"].append((int(i), int(stock) / int(patch)))
-    report("incremental stock/patch", edits, 1)
-    print("faster edits", sum(v > 1 for _, v in edits["OCI"]))
 
 
 def apis():

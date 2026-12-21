@@ -89,14 +89,6 @@
   ],
   [
     3,
-    "zmacro",
-    "Derive expansion",
-    "Patch",
-    "The syn and proc-macro2 patches gave inconsistent clean-build results.",
-    "For a disposable dev build in CI, try the separate Zuse clean build profile. It reduces dependency debug information and disables incremental compilation. This is a build setting, with no demonstrated macro-specific gain."
-  ],
-  [
-    3,
     "zminiz",
     "DEFLATE buffers",
     "Patch",

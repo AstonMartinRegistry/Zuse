@@ -56,7 +56,7 @@ The JSON lookup helper is available with the optional [`zjson` feature](docs/USA
 
 | Operation | Measured speedup | When it helps |
 |:--|:--|:--|
-| [CSV output](ztext/#two-integer-columns) | **1.29–1.35×** owned text vs itoap or lexical-write-integer. **1.005–1.075×** with reuse on separate traces | Export 12,288 pairs of unsigned 32-bit request IDs and latencies. Keep a simpler writer for small batches. |
+| [Two-column CSV export](ztext/#two-integer-columns) | **1.29–1.35×** for a fresh string vs itoap or lexical-write-integer. A [buffer reuse prototype](ztext/#reusing-a-text-buffer) reached **1.005–1.075×** vs lexical-write-integer on different inputs. | Export 12,288 pairs of unsigned 32-bit request IDs and latencies in one batch. A single row was slower. |
 | [Typed JSON parsing](zjson/#parsing-typed-github-issues) | **1.323×** on the original benchmark, **1.275×** in separate default release builds vs serde_json 1.0.157 | An importer reads title, number and body from 100 issues. These experimental parser patches require no field lookups after parsing. |
 | [Dynamic JSON fields](zjson/#packaged-benchmark) | **1.50–1.53×** with the feature, **1.72–1.75×** with the parser patch too, vs serde_json 1.0.157 | Parse an owned document and visit 521–4,096 paths. For a single field the helper was near even. |
 
@@ -112,7 +112,6 @@ assert_eq!(ids, [0, 2]); // Ties stay in input order.
 | [**zglob**](zglob/) | **4.34×** | glob 0.3.4, mixed patterns on real paths | A backup tool filters a manifest of file paths against exclusion patterns before uploading files. |
 | [**zunicode**](zunicode/) | **2.25× NFC, 2.31× NFKC** | unicode-normalization 0.1.26, 31 text inputs | A catalog search matches full-width product codes to ordinary Latin letters and digits using NFKC. |
 | [**ztoken**](ztoken/) | **3.62–3.63× BERT · 2.89–2.90× MiniLM** | Hugging Face tokenizers 1.0.0, warm IDs, full stack | A search indexer converts documents into token IDs before generating embeddings. Check the model’s punctuation rules before switching. |
-| [**zmacro**](zmacro/) | **Hold · inconsistent build gains** | syn 2.0.119 and proc-macro2 1.0.107 | A generated SDK derives serialization traits on hundreds of structs. Keep stock dependencies unless clean rebuilds improve consistently. |
 | [**zminiz**](zminiz/) | **38.5% less memory** | miniz_oxide 7600725, level 1 after reset | A WebSocket gateway keeps a compression stream per connection. Smaller buffers save memory across thousands of mostly idle clients. |
 | [**zembed**](zembed/) | **1.35× short prose, 1.49× paragraphs** | Hugging Face TEI 1.10.1, MiniLM CPU inference | A help center batches short search queries for CPU embeddings. Grouping them reduces work on padding. |
 | [**zhuff**](zhuff/) | **8.04–9.93× · six file slices** | bitstream-io 2.6.0, prebuilt tree, identical compressed streams | A telemetry reader decodes canonical Huffman blocks. For complete eight-bit codebooks, simple Rust bit reversal still wins. |
