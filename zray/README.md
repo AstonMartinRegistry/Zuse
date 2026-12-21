@@ -2,11 +2,11 @@
 
 # zray · Ray queries
 
-**Zuse** · Standalone crate
+**Research archive** · Standalone Zuse crate
 
 **0.978× default, 1.025× native** · Rust shifts and masks in spread10
 
-**When to use it**
+**Recommendation**
 
 Keep shifts and masks by default. Test the table with deployment flags and include index construction in the timing.
 

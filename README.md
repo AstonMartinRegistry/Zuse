@@ -84,7 +84,6 @@ python3 scripts/router.py --project ../my-rust-project --summary
 | [**zsystem**](zsystem/) | Zuse | **1.329× full allocation, 3.354–3.371× record reuse** | Stock Rust with fresh strings and owned map keys per lookup on Apple Silicon | Reuse field buffers and count recurring keys when formatting many short records. |
 | [**mimalloc**](mimalloc/) | Third-party | **3.74× on warm file serving** | Rust System vs mimalloc 0.1.52 on Linux, 30.02 → 8.03 ms | Test mimalloc when large response buffers are allocated and freed frequently. Check peak memory as well as latency. |
 | [**bytes**](bytes/) | Third-party | **2.91–3.14×** | bytes 1.12.2, initially empty BytesMut buffer | Preallocate a BytesMut buffer when messages arrive in small fragments and the buffer repeatedly grows. |
-| [**zray**](zray/) | Zuse | **0.978× default, 1.025× native** | Rust shifts and masks in spread10 | Keep shifts and masks by default. Test the table with deployment flags and include index construction in the timing. |
 | [**zweb**](zweb/) | Zuse integration | **1.525× combined, 1.462× page only** | Rust sort_unstable_by and sort_unstable in HTTP handlers | Use partial selection when an HTTP handler sorts every match to return one page, the top few results or a few percentiles. |
 | [**zasync**](zasync/) | Zuse integration | **14.07 → 1.26 ms p99** | Inline CPU work on one Tokio event loop, eight streams | Move CPU work to a bounded worker when it stalls the Tokio event loop and tail latency matters more than peak throughput. |
 

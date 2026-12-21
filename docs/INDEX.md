@@ -38,7 +38,7 @@ The root Cargo crate installs the portable library and optional tuner. Patch fol
 | Systems | [mimalloc](../mimalloc/) | Response buffer allocation | Third-party crate |
 | Systems | [zsystem](../zsystem/) | Record buffers and recurring string keys | Cargo feature `zsystem` |
 | Systems | [bytes](../bytes/) | BytesMut preallocation for fragmented reads | Third-party crate |
-| Systems | [zray](../zray/) | Ray queries | Standalone crate |
+| Research | [zray](../zray/) | Ray queries | Archived experiment |
 | Systems | [zweb](../zweb/) | HTTP handlers | Application diff |
 | Systems | [zasync](../zasync/) | Async responsiveness | Application diff |
 

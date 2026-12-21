@@ -137,14 +137,6 @@
   ],
   [
     4,
-    "zray",
-    "Ray queries",
-    "Standalone crate",
-    "The spatial query kernel uses a 4 KiB Morton spreading table to reduce repeated bit manipulation. The source already includes table.patch.",
-    "The default build was 2.2% slower across 28 cases. The native build gained 2.5%. Every case matched the reference answers. Compare the complete build and query workload on the deployment CPU."
-  ],
-  [
-    4,
     "zweb",
     "HTTP handlers",
     "Application diff",
