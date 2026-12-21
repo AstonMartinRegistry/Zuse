@@ -54,6 +54,7 @@ With [position-independent executables](docs/COMBINED.md#position-independent-ex
 
 | Workload | Established option | Zuse alternative |
 |:--|:--|:--|
+| Parsing JSON into Rust structs | Keep serde_json for [integer arrays](docs/TYPED-JSON.md#integer-arrays). | Try [`zjson-parse`](zjson/#typed-json-parsing) for text-heavy records. The earlier scanner alone was near parity on integer arrays in a larger application. |
 | Frequent allocation of response buffers | [Test mimalloc against Rust System](docs/CHOICES.md#memory-allocation) | [zalloc](zalloc/) passed targeted fork tests. With [reusable buffer slots](zalloc/#reusing-buffer-slots), mimalloc won 11 of 12 unpaced confirmation pairs at 80 slots per worker. |
 | BERT tokenization | [Check the project’s tokenizer version](ztoken/#agent-checklist) | 1.0.0 is available on crates.io. Projects using `tokenizers = "0.23.2"` stay on 0.23.x until the requirement changes. [Compare the options](docs/CHOICES.md#bert-tokenization). |
 | Small, fragmented reads | [Preallocate a BytesMut buffer](docs/CHOICES.md#fragmented-network-reads) | [Bounded reader example](zio/fragmented.rs) using bytes. Earlier 4 KiB preallocation tests reached 2.91–3.15× vs starting empty. |

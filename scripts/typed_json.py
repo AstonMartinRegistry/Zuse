@@ -93,7 +93,33 @@ def feature():
                                        [t["candidate"] for t in times]))
 
 
+def integer_arrays():
+    import csv
+    from itertools import permutations
+
+    variants = ("stock", "scanner", "patched", "feature")
+    orders = list(permutations(variants))
+    groups = {(r, app): [{} for _ in orders] for r in "AB" for app in ("multi", "numeric")}
+    with (BASE / "integer-arrays.csv").open(newline="") as f:
+        rows = csv.reader(f)
+        next(rows)
+        for run, app, i, pos, variant, warmup, *samples in rows:
+            i, pos = int(i), int(pos)
+            assert 0 <= i < len(orders) and 0 <= pos < len(variants)
+            assert variant == orders[i if run == "A" else -1-i][pos]
+            assert int(warmup) > 0 and len(samples) == 5 and min(map(int, samples)) > 0
+            record = groups[run, app][i]
+            assert variant not in record
+            record[variant] = median(map(int, samples)) / 8
+    for (run, app), records in groups.items():
+        assert all(len(r) == len(variants) for r in records)
+        stock = [r["stock"] for r in records]
+        for variant in variants[1:]:
+            print("integer arrays", run, app, variant, paired(stock, [r[variant] for r in records]))
+
+
 def main():
+    integer_arrays()
     feature()
     holdout()
     old = load("replay")

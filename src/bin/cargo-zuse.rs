@@ -96,7 +96,7 @@ fn inspect(offline: bool) -> Result<()> {
             continue;
         }
         let note = match name.as_str() {
-   "serde_json"=>"For text-heavy typed JSON, benchmark zjson-parse via zuse::zjson_parse::from_slice against your existing parser. Check error parity and numeric regressions. Use zjson separately for many dynamic paths.",
+   "serde_json"=>"For text-heavy typed JSON, benchmark zjson-parse via zuse::zjson_parse::from_slice against your existing parser. Check error parity. Keep serde_json for integer arrays unless the full application consistently improves. Use zjson separately for many dynamic paths.",
    "miniz_oxide"=>"Measure one-shot and streaming buffers separately. Track peak RSS and level changes.",
    "unicode-normalization"=>"Match Unicode tables exactly and measure NFC/NFKC on your languages.",
    "tokio"|"rayon"=>"Measure thread count, concurrency and tail latency on representative requests.",

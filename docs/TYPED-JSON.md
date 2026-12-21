@@ -29,6 +29,21 @@ The numeric follow-up used the same compiled parser libraries and the same 1,536
 
 Linux x86-64, Rust 1.100.1, one pinned CPU per run. Each process read the input before timing, warmed up once and measured five groups of eight parses including dropping the output. Run order alternated within each series. Run `python3 scripts/typed_json.py` from the repository root to recompute median paired ratios from the [process medians](samples/typed/holdout.csv). Times are nanoseconds for eight parses. A and B cover all nine inputs. C and D cover the dedicated numeric program.
 
+## Integer arrays
+
+**Keep stock serde_json for integer arrays unless the full application consistently improves.** The earlier scanner alone came close to stock in the larger program. The packaged feature lost 42 of 48 pairs there, even though it won 41 of 48 in the numeric-only program.
+
+| Parser | Multi-schema application | Numeric-only application |
+|:--|--:|--:|
+| serde_json 1.0.157 | 1.000× | 1.000× |
+| [Earlier scanner](../zjson/strings.patch) alone | 0.996–0.998× | 1.078× |
+| Scanner and [inlining hints](../zjson/inline.patch) applied directly | 0.923–0.925× | 1.080–1.085× |
+| Packaged [`zjson-parse`](USAGE.md#optional-typed-json-parsing) | 0.984–0.986× | 1.015–1.019× |
+
+This follow-up reused the stock and directly patched executables from the preceding study. All eight executables produced byte-identical output for the same 1,536 arrays of 16 signed 64-bit integers. The input contains no strings. The packaged feature uses the same scanner and hints as the directly patched build, but the two applications link the parser differently. The cause of the timing differences remains unresolved.
+
+Each run covered all 24 orders of the four parsers on a pinned Linux x86-64 CPU with Rust 1.100.1. The second run reversed the order. The table shows the two median paired throughput ratios relative to stock, rounded to three decimals. Each [timing row](samples/typed/integer-arrays.csv) gives one warmup and five measured groups of eight parses in nanoseconds. Run `python3 scripts/typed_json.py` to recalculate the results.
+
 ## Correctness and safety
 
 The new unchecked string conversion requires every borrowed byte to be ASCII. The tracked scanner includes the first byte, full words, and only the bytes preceding the first delimiter in the final word. It checks a short tail byte by byte. Escaped strings assembled in scratch storage still pass through UTF-8 validation. An untracked scan cannot authorize the new conversion.

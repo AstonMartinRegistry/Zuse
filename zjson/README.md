@@ -14,7 +14,9 @@ An analytics service reads or updates hundreds of fields chosen by a customer. P
 
 Enable `zjson-parse` and call `zuse::zjson_parse::from_slice` for the selected workload. [Cargo setup and a typed example](../docs/USAGE.md#optional-typed-json-parsing) show how to switch one importer. The optional [parser backend](parser/) includes both tested patches. No manual patching is required.
 
-An independent release application using the feature won [48 of 48 pairs](../docs/TYPED-JSON.md#public-feature-benchmark) against serde_json 1.0.157. Verify performance on your executable. The bundled parser uses its own error type and default settings. Retain the installed parser if it has required custom features.
+On 100 GitHub issues, an independent release application using the feature won [48 of 48 pairs](../docs/TYPED-JSON.md#public-feature-benchmark) against serde_json 1.0.157. Verify performance on your executable. The bundled parser uses its own error type and default settings. Retain the installed parser if it has required custom features.
+
+**For integer arrays, keep stock serde_json** unless your application consistently improves. In the [four-way comparison](../docs/TYPED-JSON.md#integer-arrays), the earlier scanner alone reached 0.996–0.998× stock in the larger program. The packaged `zjson-parse` feature reached 0.984–0.986×. Both were faster than stock in the numeric-only program.
 
 ## Dynamic field lookups
 
@@ -64,7 +66,7 @@ We [built each variant separately](../docs/samples/typed/independent.json) to se
 
 **Where it helps.** An issue importer needs only three fields and skips most of the response. The combination also beat stock by 1.30–1.33× on two typed npm inputs. When the application built a complete JSON value for numeric coordinates, the result was 0.992–1.009× stock. [Other inputs](../docs/samples/typed/controls.json) include reformatted issue data and full JSON values.
 
-**Status.** Experimental. The `zjson-parse` backend uses [strings.patch](strings.patch) and [inline.patch](inline.patch) in that order. The separate `zjson` feature only enables dynamic lookups. [Independent verification](../docs/TYPED-JSON.md) found no output mismatch in the tested cases. A pure integer array ran at **0.921–0.923×** stock in a multi-schema program and **1.081–1.085×** in a dedicated program. Benchmark your actual executable before adopting the parser patches.
+**Status.** Experimental. The `zjson-parse` backend uses [strings.patch](strings.patch) and [inline.patch](inline.patch) in that order. The separate `zjson` feature only enables dynamic lookups. [Independent verification](../docs/TYPED-JSON.md) found no output mismatch in the tested cases. The [integer-array tests](../docs/TYPED-JSON.md#integer-arrays) distinguish directly patched builds from the packaged feature.
 
 **Evidence.** Run `python3 scripts/typed_json.py` from the repository root. [Original harness](../docs/samples/typed/fresh.rs) · [Independent harness](../docs/samples/typed/solo.rs). Both ran on Linux x86-64 with Rust 1.100.1 and a pinned CPU. The original harness used one code generation unit and selected the parser by argument. The separate builds used distinct target directories and binary hashes. We discarded a preliminary build that reused the same executable, along with parallel trials that shared an output file. The original fixture was 489,103 bytes with SHA-256 `518bfc969f3061d398ce0d3bed11cc93cb6d2fe7c1b3595ea23fcd85220e63b7`. Input contents are excluded.
 

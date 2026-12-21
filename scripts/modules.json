@@ -61,7 +61,7 @@
     "Typed parsing and dynamic fields",
     "Optional features",
     "For text-heavy typed input, enable zjson-parse and benchmark zuse::zjson_parse::from_slice. Use zjson for dynamic JSON Pointer reads and edits.",
-    "The parser uses serde_json 1.0.157 defaults and its own error type. Keep stock for incompatible settings and check numeric regressions. Benchmark resolve and resolve_mut separately against prepared paths."
+    "The parser uses serde_json 1.0.157 defaults and its own error type. Keep stock for incompatible settings and integer arrays. Verify gains in the full application. Benchmark resolve and resolve_mut separately against prepared paths."
   ],
   [
     3,
