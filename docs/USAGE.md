@@ -191,3 +191,23 @@ assert_eq!(zuse::stats::nth_many_clustered_u32(&timestamps, &[1, 3]), [65_535, 6
 Choose `page_by` for a small page of a large unsorted collection. It returns original indices, breaks ties in input order and leaves the data alone. It can allocate one index per element. The clustered and general rank entry points now share the same adaptive implementation. Neither rank function accepts out-of-bounds ranks.
 
 Check the entire distribution with `cargo test --release --locked --all-features`. See [the measurements](../zbuild/profile-matrix.csv).
+
+## Phase three research
+
+Opt in with the Cargo feature `phase3` only for a local experiment. The four functions share one feature. Existing calls stay unchanged. See [controls, recorded losses and raw timings](samples/phase-three/).
+
+```rust
+use zuse::phase3::{append_sorted_bytes, append_u32_lines, verify_field, AdaptiveSet};
+
+let mut bytes = Vec::new();
+append_sorted_bytes(&[3, 2, 2], &mut bytes);
+assert_eq!(bytes, [2, 2, 3]);
+let mut lines = String::new();
+append_u32_lines(&mut lines, &[4, 12]);
+assert_eq!(lines, "4\n12\n");
+assert!(verify_field(b"GET /index"));
+let set = AdaptiveSet::new(&[b"GET", b"POST"]).unwrap();
+assert!(set.is_match(b"GET /index"));
+```
+
+Reuse output buffers and compile dictionaries outside the loop. Unsupported dictionaries return None. Keep the original search path available. Use a validator with error offsets when the caller needs diagnostics.

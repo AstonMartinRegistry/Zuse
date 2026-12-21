@@ -6,7 +6,7 @@ mkdir -p target/package
 archive=target/package/zuse-source.tar.gz
 git ls-files -z -- Cargo.toml Cargo.lock README.md AGENTS.md OPTIMIZE.md NOTICE.md \
     optimizations.json scripts/router.py scripts/recipes.py scripts/project_hints.py \
-    docs/samples/phase-two docs/samples/router/globs/paths.txt docs/samples/router/globs/held.txt \
+    docs/samples/phase-three 'docs/samples/coverage/api/*.csv' docs/samples/phase-two docs/samples/router/globs/paths.txt docs/samples/router/globs/held.txt \
     src tests profiles art examples/combined.rs docs/samples/combined zmap/Cargo.toml zmap/src zmap/README.md \
     docs/ROUTER.md docs/USAGE.md docs/TYPED-JSON.md zjson zio/Cargo.toml zio/src zio/README.md |
     COPYFILE_DISABLE=1 tar -czf "$archive" --null -T -

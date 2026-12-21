@@ -1,0 +1,13 @@
+[package]
+name="phase-three-sort"
+version="0.1.0"
+publish=false
+edition="2021"
+
+[workspace]
+
+[dependencies]
+voracious_radix_sort="=2.1.12"
+blazing-radix="=0.1.0"
+tessera-order="=0.2.0"
+turbosort="=0.2.2"

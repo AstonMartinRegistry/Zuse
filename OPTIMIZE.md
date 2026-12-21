@@ -104,3 +104,7 @@ Try each relevant change individually before stacking compatible ones. Keep the 
 ## Return a short performance report
 
 Include the workload and hardware, command, paired median times, measured throughput change, memory and build tradeoffs, tests, files changed and remaining risks. Report the actual combined change. For equal work, throughput gain is `100 × (baseline time / candidate time − 1)` percent. Elapsed-time reduction is `100 × (1 − candidate time / baseline time)` percent. Keep them distinct. Never sum component percentages.
+
+## Experimental comparisons
+
+Keep `phase3` off during automatic optimization. When explicitly evaluating [the four research candidates](docs/samples/phase-three/), compare the exact operation on representative and adversarial inputs with the fastest applicable control. Include setup if buffers or dictionaries cannot be reused. Keep production code unchanged until correctness, regressions and end-to-end measurements have been reviewed.

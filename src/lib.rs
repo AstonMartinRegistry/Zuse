@@ -134,3 +134,24 @@ pub mod zutf8 {
 pub mod zglob;
 #[cfg(feature = "zimage")]
 pub mod zimage;
+
+#[cfg(feature = "phase3")]
+mod bytesort_candidate;
+
+#[cfg(feature = "phase3")]
+mod decimal_candidate;
+
+#[cfg(feature = "phase3")]
+mod search_candidate;
+
+#[cfg(feature = "phase3")]
+mod utf8_candidate;
+
+/// Research candidates for local comparison. See docs/samples/phase-three.
+#[cfg(feature = "phase3")]
+pub mod phase3 {
+    pub use super::bytesort_candidate::append_sorted_bytes;
+    pub use super::decimal_candidate::append_u32_lines;
+    pub use super::search_candidate::AdaptiveSet;
+    pub use super::utf8_candidate::verify_field;
+}

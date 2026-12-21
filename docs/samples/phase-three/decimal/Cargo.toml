@@ -1,0 +1,11 @@
+[package]
+name="zuse-lines-controls"
+version="0.1.0"
+edition="2021"
+publish=false
+[workspace]
+[dependencies]
+itoa="=1.0.19"
+itoap="=1.0.1"
+encoder-itoa="=1.0.10"
+lexical-write-integer="=1.0.6"

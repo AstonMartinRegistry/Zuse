@@ -1,0 +1,39 @@
+# Text and parsing source review
+
+Phase three uses the operation and output contract to identify competitors. The private screening reports include wins by local controls, standard Rust and specialized methods in the same crate. A reviewed crate is not automatically a winner. This is a targeted source review of the winning techniques and material controls listed below. The pre-existing parallel timings remain provisional. Sites refer to released package source. No upstream code was vendored for this review.
+
+## Search and regex
+
+- [PairSet study](search/) covers memchr 2.8.4 and aho-corasick 1.1.5. Compare reusable boolean search with both. daachorse 5.1.0 (MIT OR Apache-2.0), `src/bytewise.rs:299`, exposes an overlapping iterator in standard mode. The local word-sized Shift-And count won on nested decimal patterns but lost narrowly on separate literals. Counting every overlapping match requires a different benchmark.
+- rusty_regex 0.3.1 (MIT), `src/runtime.rs:206`, maps each byte to a class, indexes a transition table and exits at a dead state. This beat the same crate's default path for eight-digit fields. A dedicated word check beat the table in every recorded pair. fuzzy-regex 0.2.0 (MIT OR Apache-2.0), `src/api/regex.rs:546`, delegates boolean matching to find. The existing Zuse byte matcher only handles one edit and cannot replace general regex syntax.
+
+## Paths
+
+- glob 0.3.4 (MIT OR Apache-2.0), `src/lib.rs:799`, branches on wildcard tokens with separator state. globset 0.4.22 (Unlicense OR MIT), `src/lib.rs:695`, uses separate literal, basename, extension, prefix, suffix and regex strategies. Preserve the explicit single-rule and rule-set APIs. Use standard literal predicates when the pattern is known. Byte wildcards, leading dots, separators, brace expansion and ordered IDs must match the original behavior.
+
+## UTF-8
+
+- smoothutf8 0.2.3 (Apache-2.0), `src/lib.rs:173`, can route long buffers to a different backend. tpt-simd-text 0.1.1 (MIT OR Apache-2.0), `src/lib.rs:77`, uses feature and architecture dispatch with a 32-byte ARM threshold for its NEON path. Its multilingual result did not generalize to ASCII. simdutf8 0.1.5 and ps-simdutf8 0.1.7 (both MIT OR Apache-2.0), `src/compat.rs:79`, validate before constructing the str and provide error details. Boolean-only timings cannot justify dropping those errors.
+- utf8parse 0.2.2 (Apache-2.0 OR MIT), `src/lib.rs:47`, separates state transitions from receiver actions. The incremental event parser won on mixed logs and malformed text but lost on ASCII. utf8-zero 0.8.1 (MIT OR Apache-2.0), `src/lossy.rs:60`, completes buffered suffixes before the main scan, emitting replacement characters on faults. Its 512-byte fragment wins reversed for 3- and 31-byte fragments. Preserve partial state and invalid-byte consumption.
+- utf8_iter 1.1.0 (Apache-2.0 OR MIT), `src/handler.rs:246`, splits off ASCII before inspecting continuation bytes. Index 255 reversed the early-index wins. qstr 0.2.1 (Apache-2.0), `src/bounded_str.rs:159`, bounds-checks then copies into fixed storage. Compare with a reused String. The larger fresh-allocation advantage doesn't transfer to repeated reuse.
+
+## Normalization and tokenization
+
+- icu_normalizer 2.4.0 (Unicode-3.0), `src/lib.rs:1500`, borrows normalized input and reserves a fresh buffer on changes. A reused normalize_to sink helped changed Latin strings, with mixed results for final Hangul. unicode-normalization 0.1.26 and unicode-normalize-aligned 0.1.1 (both (MIT OR Apache-2.0) AND Unicode-3.0), `src/quick_check.rs:26` and `src/char.rs:27` respectively, handle ASCII separately. Bypassing a full ASCII string is safe for these forms. A partial ASCII prefix can end in a starter that composes with the next mark.
+- hfs_nfd 2.0.0 (MIT), `src/lib.rs:28`, looks up characters and handles Hangul algorithmically. The local indexed BMP control targeted only HFS-specific decomposition. Do not treat it as generic NFD.
+- tiktoken 5.9.2 (MIT OR Apache-2.0), `src/ends.rs:73,110`, emits IDs and end positions together, with a short-input branch and optional parallelism. Fusing output beat length-table reconstruction on whole files but lost on short Rust lines. aleph-alpha-tokenizer 0.3.1 (MIT OR Apache-2.0), `src/lib.rs:278`, searches separate continuation prefixes. Verify exact byte offsets before comparison. The local WordPiece test repaired offsets, used a small vocabulary and excluded full BERT preprocessing. Keep BPE and WordPiece separate.
+
+## JSON
+
+- simd-json 0.19.0 (Apache-2.0 OR MIT), `src/lib.rs:174,1090`, exposes tape reuse separately from scratch buffer reuse. Its metadata-heavy and tiny-record wins against serde_json reversed for long escaped bodies with copy cost. Time mutation or copying explicitly.
+- json-escape-simd 3.1.3 (MIT), `src/lib.rs`, re-exports escape-simd. The inspected escape-simd 0.1.1 (MIT AND Apache-2.0), `src/json.rs:18`, reserves worst-case growth and writes into spare space. Long quoted fields beat local word masks. Single bytes lost. v_jsonescape 1.1.0 (MIT/Apache-2.0), `src/lib.rs:123`, masks control bytes, quotes and backslashes and uses a replacement table. Compare quoted and unquoted outputs separately. For a safe implementation, append verified spans and exact escapes into caller-owned storage, checking capacity and preserving Unicode.
+
+## Additional source checks by operation
+
+The seven topics cover 118 study records, of which 93 were reviewed, 18 screened and seven measured. Those labels describe the existing benchmark records. The source checks here target promising results and controls. Some wins belong to the control. The inventory does not establish that every implementation received a manual audit.
+
+- **First offset of one literal.** boyer-moore-magiclen 0.2.24 (MIT), `src/byte.rs:208`, builds both directional shift tables and copies the pattern. Reusing that work across 2,048 lines helped the `append` query against Rust `str::find`. Rebuilding for each row lost. tpt-zero-str-search 0.1.1 (MIT OR Apache-2.0), `src/lib.rs:53`, uses an inline needle and a 256-entry shift table, rejecting lengths above 64 by panic. Guard length before construction and retain repeated near misses as a control. Neither study establishes a win against a reused memchr finder.
+- **First byte versus counting delimiters.** tpt-simd-search 0.1.1 (MIT OR Apache-2.0), `src/lib.rs:36`, selects memchr when enabled or architecture-specific search otherwise. Rust iterator position won on first-byte hits. memspan 0.1.3 (MIT OR Apache-2.0), `src/skip/neon.rs:89,329`, compares two vectors against the delimiter set, narrows the masks to four bits per lane and counts set bits. Its warm-file win against a safe 16-lane control counted all commas, quotes, CR and LF bytes. Neither contract measures boolean multi-literal search.
+- **Path rules.** fast-glob 1.1.2 (MIT), `src/lib.rs:160,187,312`, supports separate validation and restores wildcard positions and brace depth on backtracking. In the [path study](../router/literals/), default slash semantics changed ordered IDs on 87 of 91 held-out paths. Requiring literal separators restored equality, but precompiled globset won for eight and 32 rules.
+- **Exact UTF-8 errors.** simd-string-from-utf8 0.1.4 (MIT OR Apache-2.0), `src/lib.rs:402`, returns the valid borrowed result directly and retries with standard Rust on rejection to produce the required error type. Valid warm files were near parity with simdutf8 compat. An invalid final byte forced an expensive second pass. Include rejection position and error details in comparisons.
+- **Escaping JSON strings.** v_escape-base 1.1.0 (MIT/Apache-2.0), `src/arch/aarch64.rs:21`, handles short fields with a fallback and passes longer fields to a vector-based writer. The screening win on titles reversed for dense quotes and short clean strings. Keep this writer experiment separate from typed parsing and pointer lookup.

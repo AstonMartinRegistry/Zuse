@@ -1,0 +1,11 @@
+[package]
+name = "zuse-utf8-controls"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[workspace]
+[dependencies]
+simdutf8 = "=0.1.5"
+smoothutf8 = "=0.2.3"
+ps = { package = "ps-simdutf8", version = "=0.1.7" }
+tpt-simd-text = "=0.1.1"

@@ -45,6 +45,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
 [features]
+phase3 = ["dep:aho-corasick", "zutf8"]
 zglob-set = ["zglob", "dep:globset"]
 zglob = ["dep:glob"]
 zimage = ["dep:zune-jpeg", "dep:zune-core"]
