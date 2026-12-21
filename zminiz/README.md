@@ -14,7 +14,7 @@ Use for many concurrent streams that rarely switch to higher compression.
 
 On miniz_oxide source 7600725, 01-slim.patch bounds one-shot storage. The optional 02-stream.patch postpones allocating full links for fast and stored streams.
 
-Apply in numeric order. Level 1 resident memory after reset fell from 312.0 to 191.9 KiB per stream. Verify level changes separately. Verify exact output, reset, level changes and wraparound. The separate inflate.patch targets short matches. Keep this research private.
+Apply in numeric order. Level 1 resident memory after reset fell from 312.0 to 191.9 KiB per stream. Verify level changes separately. Verify exact output, reset, level changes and wraparound. The separate inflate.patch targets short matches. These patches are independent experiments. Do not submit them upstream.
 
 ```text
 ░░▒▒▓▓██    ZMINIZ

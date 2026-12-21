@@ -61,7 +61,7 @@ Use `cargo test --locked --release` here. To try whole-program optimization in a
 - Build `find::Finder` once per repeated query. Use `ShortFinder` for short patterns only. Repeated prefix matches can make it slow.
 - Reuse `itoa::Buffer` for formatting. A custom Integer implementation must return a valid slice offset and UTF-8 or formatting will panic.
 
-The separate research distribution contains patches, measurements and review notes. The library works without those files. This alpha is for private evaluation. No upstream patches are applied automatically.
+The separate research distribution contains patches, measurements and review notes. The library works without those files. This alpha is for evaluation. No upstream patches are applied automatically.
 
 ### Stable pages and clustered ranks
 

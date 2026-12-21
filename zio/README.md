@@ -18,7 +18,7 @@ Check the precise record and callback behavior below. The component includes exh
 
 # Bounded byte lines
 
-A private alpha component for processing records in a synchronous Rust `BufRead` reader. Lines terminated within one input buffer borrow that buffer. Fragments spanning reads and the final unterminated line use reusable storage. All implementation code is safe Rust.
+An experimental component for processing records in a synchronous Rust `BufRead` reader. Lines terminated within one input buffer borrow that buffer. Fragments spanning reads and the final unterminated line use reusable storage. All implementation code is safe Rust.
 
 ```rust
 use zuse_byte_lines::{ByteLines, VisitError};

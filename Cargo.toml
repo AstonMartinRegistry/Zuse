@@ -4,7 +4,7 @@ version = "0.1.0-alpha.3"
 edition = "2021"
 rust-version = "1.88"
 publish = false
-description = "Private preview of Zuse Rust performance utilities"
+description = "Research preview of Zuse Rust performance utilities"
 include = ["/src/**", "/tests/**", "/profiles/**", "/README.md", "/docs/USAGE.md", "/OPTIMIZE.md", "/art/*.svg", "/Cargo.toml"]
 
 [dependencies]

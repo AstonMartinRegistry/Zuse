@@ -14,7 +14,7 @@ main{max-width:1190px;margin:auto;padding:0 4vw 70px}header,.links,nav,.row{disp
 summary{grid-template-columns:22% 47% 1fr 20px;gap:8px}summary strong{overflow-wrap:anywhere}.measure{padding:10px 0}.measure b{display:block;font-size:21px;letter-spacing:-.03em}.measure span{font-size:14px;display:block}.measure small{display:block;letter-spacing:0;text-transform:none;margin:4px 0;font-size:12px}.content{padding-left:23%}
 @media(max-width:730px){summary{grid-template-columns:1fr 20px;padding:14px 6px;gap:0}summary strong{font-size:17px}summary:after{grid-row:1;grid-column:2}.measure{grid-row:2;grid-column:1/3;padding-bottom:0}.content{padding-left:6px}}
 summary .measure .example{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;margin-right:4px;color:#eee}
-</style><main><header><div>▨　 ZUSE <span>　/　α.03</span></div><div class="links"><a href="#modules">MODULE_COUNT modules</a><a class="button" href="REPO">Private GitHub ↗</a></div></header>""".replace('REPO',url).replace('MODULE_COUNT',str(len(mods)))
+</style><main><header><div>▨　 ZUSE <span>　/　α.03</span></div><div class="links"><a href="#modules">MODULE_COUNT modules</a><a class="button" href="REPO">GitHub ↗</a></div></header>""".replace('REPO',url).replace('MODULE_COUNT',str(len(mods)))
 results={}
 for line in (root/'README.md').read_text().splitlines():
  if line.startswith('| [**'):
@@ -22,7 +22,7 @@ for line in (root/'README.md').read_text().splitlines():
   results[key.split('**')[1]]=(result.strip('*'),base,use)
 assert len(results)==len(mods)
 cats=['Build','Algorithms','Crates','Systems']
-out+=title+'''<h1>Rust optimizations by workload</h1><p>Private research preview. Examples illustrate possible uses. Measurements apply to the named baselines. Keep the original whenever safety or edge cases remain unresolved.</p>
+out+=title+'''<h1>Rust optimizations by workload</h1><p>Research preview. Examples illustrate possible uses. Measurements apply to the named baselines. Keep the original whenever safety or edge cases remain unresolved.</p>
 <div class="row"><span>One agent instruction</span><button id="copy">Copy ↗</button></div><div class="prompt" id="instruction">'''+q(instruction)+'''</div>
 '''
 out+='<nav id="modules">'+''.join(f'<a href="#{t.lower()}">{t}</a>' for t in cats)+'</nav>'

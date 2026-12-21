@@ -1,6 +1,6 @@
 # Optimize a Rust project with Zuse
 
-Use this file as the agent instruction. Work in the user's target project. Keep Zuse itself separate. If you have only this URL, use the authorized private checkout or clone `AstonMartinRegistry/Zuse` into a new temporary directory with the user's existing GitHub access. Never upload the target project or its inputs.
+Use this file as the agent instruction. Work in the user's target project. Keep Zuse itself separate. If you have only this URL, read the instructions on GitHub or clone `https://github.com/AstonMartinRegistry/Zuse.git` into a new temporary directory. Never upload the target project or its inputs.
 
 ## Release criteria
 

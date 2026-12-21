@@ -26,7 +26,7 @@ ZUSE
               Faster Rust application
 ```
 
-> **Private research preview.** These results describe experiments. A speedup alone does not qualify a component for release. Keep the existing implementation whenever safety, edge cases or behavior remain unresolved.
+> **Research preview.** These results describe experiments. A speedup alone does not qualify a component for release. Keep the existing implementation whenever safety, edge cases or behavior remain unresolved.
 
 ### How much faster was the combined build?
 
@@ -60,7 +60,7 @@ In the repeat, hand-tuned Rust reached 1.444× and Zuse reached 1.5845× by cycl
 Use https://github.com/AstonMartinRegistry/Zuse/blob/main/OPTIMIZE.md to optimize this Rust project. Compare my current code, established libraries and relevant Zuse optimizations. Test changes separately and together with build tuning. Keep only safe, verified changes with all identified edge cases covered. Report measured gains and unresolved risks.
 ```
 
-Your agent needs read access to this private repository. It can use a local checkout of [OPTIMIZE.md](OPTIMIZE.md) instead.
+Your agent can read [OPTIMIZE.md](OPTIMIZE.md) directly on GitHub or use a local checkout.
 
 <details>
 <summary>Browse the interactive field guide offline</summary>
@@ -139,4 +139,4 @@ Replace the binary and inputs with a trusted, repeatable batch command that prin
     ██████  ██████  ██████  ██████      ░░▒▒▓▓████
 ```
 
-**Private engineering preview** · [Verification](docs/VERIFY.md) · [Attribution](NOTICE.md)
+**Research preview** · [Verification](docs/VERIFY.md) · [Attribution](NOTICE.md)
