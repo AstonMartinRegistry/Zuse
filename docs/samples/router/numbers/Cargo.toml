@@ -1,0 +1,9 @@
+[package]
+name = "hunt-numbers"
+version = "0.1.0"
+edition = "2021"
+publish = false
+[workspace]
+[dependencies]
+itoa = "=1.0.19"
+lexical-write-integer = "=1.0.6"

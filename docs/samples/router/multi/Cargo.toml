@@ -1,0 +1,9 @@
+[package]
+name="hunt-multi"
+version="0.1.0"
+edition="2021"
+publish=false
+[workspace]
+[dependencies]
+memchr="=2.8.4"
+aho-corasick="=1.1.5"

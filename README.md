@@ -52,7 +52,7 @@ With [position-independent executables](docs/COMBINED.md#position-independent-ex
 
 ### Crate Map
 
-[Browse all 32 workload comparisons](docs/ROUTER.md) or [search by Cargo.lock](docs/ROUTER.md#search-locally). Start with the row closest to your workload. The fastest option can change with buffer size, ownership or key distribution.
+[Browse all 36 workload comparisons](docs/ROUTER.md) or [search by Cargo.lock](docs/ROUTER.md#search-locally). Start with the row closest to your workload. The fastest option can change with buffer size, ownership or key distribution.
 
 | Category | Try first | Measured result |
 |:--|:--|:--|

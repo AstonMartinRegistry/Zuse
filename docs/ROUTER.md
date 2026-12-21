@@ -18,16 +18,20 @@ Start with the operation you measured. Each row suggests the first comparison to
 | [Sorting · Small stable page](../zsort/) | zuse | zsort | 5.84–5.90× vs sort_by_key on random keys | Test duplicate keys and deep offsets. |
 | [Statistics · Three latency percentiles](COVERAGE.md) | zuse | Rust selection | 57.8 µs vs zstats 58.0 on one trace, effectively tied | Repeat on other sizes and distributions. |
 | [Statistics · 128 narrow integer ranks](../zstats/) | zuse | zstats counting | 7.73–7.84× vs sort_unstable on a copy | Check span, requested ranks and memory. |
+| [Text · Any of four fixed literals](samples/router/multi/) | memchr, aho-corasick | Reuse a list of Finders | 2.53–2.62× vs default Aho-Corasick on 7,162 lines | Boolean match only. Put likely hits first. |
+| [Text · Any of 16 fixed literals](samples/router/multi/) | memchr, aho-corasick | Compare Aho-Corasick with Finders | Reused Aho-Corasick reached 1.08–1.34× vs a Finder list | With setup included, original order reached only 0.95–0.97×. |
 | [Text · One literal across 2,048 lines](samples/router/search/) | memchr | memmem::Finder per batch | 4.38–8.23× vs str::find on warm lines from four files | Count setup. Some lines repeat. Per-row memmem::find lost on two files. |
 | [Text · UTF-8 validation on warm files](samples/router/utf8/) | simdutf8 | simdutf8 compat | 3.21–4.62× vs str::from_utf8 on three files of 6–60 KB | Check error types and actual invalid input frequency. |
 | [Text · 32-byte UTF-8 validation](samples/router/utf8/) | simdutf8 | Rust str::from_utf8 | compat reached 0.857–0.971× Rust | Rust also won when the first byte of a 64 KiB buffer was invalid. |
+| [Text · Decimal samples into a reused String](samples/router/numbers/) | itoa, lexical-write-integer | itoa | 2.48–2.70× vs write! and 1.57–1.63× vs lexical-write-integer on 14,194 elapsed times | Includes checked UTF-8 for lexical. Check a byte sink separately. |
 | [Text · Append u32 to String](COVERAGE.md) | itoa | itoa | 201 µs vs Zuse 378 µs | Check destination reuse. |
 | [Text · Repeated string keys](samples/router/#string-keys) | hashbrown, str-aggregate | hashbrown entry_ref | Preliminary 1.196–1.246× vs zmap on 128 or 4,096 distinct keys | Check map type and count unique keys. |
 | [Text · Count registry keys](COVERAGE.md) | hashbrown, str-aggregate | Rust borrowed probe | 428 µs vs zmap 447 µs | Measure unique keys and use the same hasher. |
 | [Text · Identifier case](../ztext/) | heck | ztext | 3.22× vs heck on Python identifiers | Check Unicode and acronym splits. |
 | [Parsing · Valid JSON or TOML grammars](../zpeg/) | pest | zpeg | 1.44–1.45× JSON and 1.27–1.28× TOML vs pest | Check diagnostics on invalid inputs. |
 | [Paths · All matching IDs for 32 patterns](samples/router/globs/) | glob, globset | globset | 24.35–30.91× vs glob and 6.78–8.23× vs zglob in separate tests | Only precompiled compatible patterns. Check Unicode wildcards and braces. |
-| [Paths · One .rs suffix rule](samples/router/globs/) | glob, globset | zglob or direct suffix test | zglob beat globset by 4.18–5.57× | The direct suffix test is unmeasured. No directory walking. |
+| [Paths · One .rs suffix rule](samples/router/literals/) | glob, globset, fast-glob | Rust ends_with | 2.40–2.90× vs zglob and 14.67–15.56× vs globset in separate runs | Fixed case-sensitive suffix only. Wildcards must span separators. |
+| [Paths · Single fixed substring](samples/router/literals/) | glob, globset, fast-glob | Rust contains | 13.50–18.28× vs zglob for the literal src/ anywhere in a path | Only when both stars can cross separators. No general glob syntax. |
 | [Paths · Match existing paths](../zglob/) | glob | zglob | 4.34× vs glob on mixed patterns | Excludes directory traversal. Test terminal stars. |
 | [Inference · MiniLM on CPU](../zembed/) | tokenizers | zembed | 1.35× short prose and 1.49× paragraphs vs TEI | Check varied lengths and numerical agreement. |
 | [Web · Ordered pages and ranks](../zweb/) | axum | zweb | 2.04× vs full sorting across three handler changes | Check filter selectivity and pagination depth. |
@@ -37,7 +41,7 @@ Start with the operation you measured. Each row suggests the first comparison to
 | [Memory · 24 queued responses](CHOICES.md#memory-allocation) | mimalloc | mimalloc | 10.06 ms vs System 35.43 ms on a warm Linux test | Check peak RSS and get approval for global allocator changes. |
 | [Compression · Canonical Huffman](../zhuff/) | bitstream-io | zhuff | 8.04–9.93× vs bitstream-io on six slices | Require identical framing. Keep Zstandard HUF for Zstandard. |
 
-The [search](samples/router/search/), [UTF-8](samples/router/utf8/), [page](samples/router/pages/) and [pattern](samples/router/globs/) comparisons are preliminary ARM64 Mac measurements. Ratios describe individual operations. Test on the deployment CPU before choosing.
+The [decimal](samples/router/numbers/), [multi-literal](samples/router/multi/), [fixed path](samples/router/literals/), [search](samples/router/search/), [UTF-8](samples/router/utf8/), [page](samples/router/pages/) and [pattern](samples/router/globs/) comparisons are preliminary ARM64 Mac measurements. Ratios describe individual operations. Test on the deployment CPU before choosing.
 
 ## Search locally
 
@@ -67,7 +71,7 @@ These are research candidates. No performance ranking is implied.
 - [hashbrown entry_ref](https://docs.rs/hashbrown/latest/hashbrown/struct.HashMap.html#method.entry_ref) on real books against an optimized borrowed probe.
 - [linereader](https://docs.rs/linereader/latest/linereader/) on long lines. Reassemble split lines before comparing.
 - [sonic-rs](https://docs.rs/sonic-rs/latest/sonic_rs/fn.from_slice.html) for typed records and integer arrays.
-- [fast-glob](https://docs.rs/fast-glob/) for individual patterns, including a direct prefix or suffix check where possible.
+- More path sets with separator-sensitive patterns. [fast-glob differed on 445 of 491 paths](samples/router/literals/) under the original 32-rule defaults.
 - [stringzilla](https://docs.rs/stringzilla/) against reused Finder on near misses and real records.
 - [simdutf](https://docs.rs/simdutf/) on malformed and mixed-language text, with comparable error reporting.
 - [tpt-simd-sort](https://docs.rs/tpt-simd-sort/) if stable original indices can be returned with all preparation costs included.
