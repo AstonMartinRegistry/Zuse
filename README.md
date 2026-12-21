@@ -54,7 +54,6 @@ With [position-independent executables](docs/COMBINED.md#position-independent-ex
 
 | Workload | Established option | Zuse alternative |
 |:--|:--|:--|
-| Frequent allocation of response buffers | [Test mimalloc against Rust System](docs/CHOICES.md#memory-allocation) | [zalloc](zalloc/) passed targeted fork tests. With [reusable buffer slots](zalloc/#reusing-buffer-slots), mimalloc won 11 of 12 unpaced confirmation pairs at 80 slots per worker. |
 | BERT tokenization | [Check the project’s tokenizer version](ztoken/#agent-checklist) | 1.0.0 is available on crates.io. Projects using `tokenizers = "0.23.2"` stay on 0.23.x until the requirement changes. [Compare the options](docs/CHOICES.md#bert-tokenization). |
 | Small, fragmented reads | [Preallocate a BytesMut buffer](docs/CHOICES.md#fragmented-network-reads) | [Bounded reader example](zio/fragmented.rs) using bytes. Earlier 4 KiB preallocation tests reached 2.91–3.15× vs starting empty. |
 | Huffman decoding | [Check format compatibility and compare optimized decoders](docs/CHOICES.md#huffman-decoding) | [zhuff](zhuff/) uses a different frame format. Zstandard HUF won on all six real-file slices. |
@@ -110,7 +109,7 @@ assert_eq!(ids, [0, 2]); // Ties stay in input order.
 
 | Module | Measured result | Baseline | Real-world example |
 |:--|:--|:--|:--|
-| [**zalloc**](zalloc/) | **Experimental · 1.047–1.049× across nine tests** | mimalloc 0.1.52, two process studies | A job runner creates short-lived objects across threads. Test real traffic before changing allocators. |
+| [**mimalloc**](mimalloc/) | **3.52×** on one warm file-serving workload | Rust System vs mimalloc 0.1.52 on Linux, 35.43 → 10.06 ms | A file server queues 24 large response buffers. Compare peak memory as well as latency before switching allocators. |
 | [**zray**](zray/) | **1.023–1.030×** | Morton encoding by shifts and masks in spread10 | A molecular viewer casts thousands of rays through the same atoms. A spatial index can pay off when many rays share one scene. |
 | [**zweb**](zweb/) | **2.04× all three handler changes, 1.80× page only** | Rust sort_unstable_by and sort_unstable in HTTP handlers | A sales dashboard displays the top ten orders and median sale value. Return just those results without sorting every order. |
 | [**zasync**](zasync/) | **15.37 → 1.04 ms p99** | Inline CPU work on one Tokio event loop, eight streams | A large report stalls a service’s health checks. Move the calculation to a bounded worker and monitor throughput. |

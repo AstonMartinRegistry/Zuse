@@ -113,11 +113,11 @@
   ],
   [
     4,
-    "zalloc",
-    "Thread-local allocator",
-    "Experimental crate",
-    "The guarded candidate improves tree allocation and small object churn. Producer/consumer and eight-worker cases regressed.",
-    "The guarded patch is separate from the source snapshot. Retained memory, startup and fork behavior still need independent review. Keep mimalloc for response buffers."
+    "mimalloc",
+    "Response buffer allocation",
+    "Third-party crate",
+    "Test mimalloc 0.1.52 against Rust System for large response buffers. The four-buffer test was nearly tied at 2.19 ms for System and 2.16 ms for mimalloc.",
+    "Measure peak memory and retained memory after traffic bursts. Get approval before changing the global allocator. See the [setup and measurements](../docs/CHOICES.md#memory-allocation)."
   ],
   [
     4,
