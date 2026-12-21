@@ -2,6 +2,30 @@
 
 Zuse helps you test build settings on your Rust project and use faster algorithms where they fit. The Cargo command is optional. The root crate forbids unsafe Rust. The optional JSON parser dependency includes reviewed unsafe code for string handling.
 
+## Optional crate bundles
+
+Enable only the groups you use. For a checkout next to your project, add this dependency in Cargo.toml.
+
+```toml
+[dependencies]
+zuse = { path = "../Zuse", features = ["ztext", "zio", "zsort"] }
+```
+
+| Feature and module | Upstream APIs | When to try it |
+| --- | --- | --- |
+| `zuse::ztext` | `memchr`, `aho_corasick`, `itoa` | Reuse a literal finder, match many patterns or append decimal integers. |
+| `zuse::zio` | `bytes`, `bstr` | Preallocate fragmented messages or compare byte readers with Zuse’s bounded `ByteLines` and `VisitError`. |
+| `zuse::zsort` | `itertools` | Compare shallow top-k selection with Zuse’s `page_by`, `by_u64` and `copy_by_u64` for pagination or full sorting. |
+
+```rust
+use zuse::ztext::memchr::memmem::Finder;
+
+let finder = Finder::new("error");
+assert_eq!(finder.find(b"log: error"), Some(5));
+```
+
+Each group re-exports the original APIs. Enabling a feature alone leaves existing calls unchanged. Prefer a direct upstream dependency when you need only one crate. Measure the chosen call on your inputs. The [Crate Map](ROUTER.md) lists comparisons and limitations.
+
 ## Try the tuner
 
 Run the install command from the repository root. It builds a local Cargo subcommand. No package has been published.

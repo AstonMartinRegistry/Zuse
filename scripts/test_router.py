@@ -14,6 +14,16 @@ def run(*args):
 
 
 class RouterTest(unittest.TestCase):
+    def test_bundles(self):
+        catalog = json.loads(run("--catalog"))
+        self.assertEqual(catalog["bundles"]["ztext"]["itoa"], "zuse::ztext::itoa")
+        for feature in ("zio", "ztext", "zsort"):
+            rows = json.loads(run("--json", "--bundle", feature))
+            self.assertTrue(rows)
+            self.assertEqual(rows, [r for r in catalog["optimizations"] if r["bundle"] == feature])
+            if feature == "zsort":
+                self.assertTrue(all(r["area"] == "algorithms" for r in rows))
+
     def test_export(self):
         self.assertEqual(run("--catalog"), (ROOT / "optimizations.json").read_bytes())
         data = json.loads(run("--catalog"))

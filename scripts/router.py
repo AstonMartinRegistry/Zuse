@@ -14,6 +14,26 @@ else:
     from recipes import RECIPES
     from project_hints import project_hints
 
+BUNDLES = {
+    "ztext": {"memchr": "zuse::ztext::memchr", "aho-corasick": "zuse::ztext::aho_corasick",
+              "itoa": "zuse::ztext::itoa"},
+    "zio": {"bstr": "zuse::zio::bstr", "bytes": "zuse::zio::bytes",
+            "zuse-byte-lines": "zuse::zio::{ByteLines, VisitError}"},
+    "zsort": {"itertools": "zuse::zsort::itertools", "zuse": "zuse::zsort::{by_u64, copy_by_u64, page_by}"},
+}
+
+
+def bundle_for(recipe):
+    op = recipe["operation"]
+    if op in ("literal-search", "multi-search", "integer-format"):
+        return "ztext"
+    if op in ("line-reading", "fragmented-reads"):
+        return "zio"
+    if op == "pagination" and recipe["area"] == "algorithms":
+        return "zsort"
+    return None
+
+
 BASE = "https://github.com/dkkgto/Zuse/blob/main/docs/"
 MAP = Path(__file__).resolve().parents[1] / "docs/ROUTER.md"
 
@@ -29,7 +49,7 @@ def routes():
             page += "README.md"
         source = urljoin(BASE, page) + sep + anchor
         yield dict(workload=name, crates=[] if crates == "—" else crates.split(", "), try_first=first,
-                   evidence=result, check=caveat, source=source, **RECIPES[name])
+                   evidence=result, check=caveat, source=source, bundle=bundle_for(RECIPES[name]), **RECIPES[name])
 
 
 def catalog():
@@ -43,7 +63,7 @@ def catalog():
                             default_min_pairs_per_input=6, default_min_throughput_gain_percent=3,
                             default_min_win_fraction=0.75, independent_confirmation=True,
                             fallback="Keep the original on mismatch, insufficient evidence or material regression."),
-                optimizations=rows)
+                bundles=BUNDLES, optimizations=rows)
 
 
 def render(rows):
@@ -91,6 +111,7 @@ def main():
     inputs = parser.add_mutually_exclusive_group()
     inputs.add_argument("--lock", type=Path)
     inputs.add_argument("--project", type=Path, help="Read Cargo.lock and Rust source for clues only")
+    parser.add_argument("--bundle", choices=sorted(BUNDLES))
     parser.add_argument("--area", choices=sorted({r["area"] for r in RECIPES.values()}))
     parser.add_argument("--catalog", action="store_true", help="Export the complete GitHub JSON catalog")
     parser.add_argument("--query", default="")
@@ -99,7 +120,7 @@ def main():
     fmt.add_argument("--json", action="store_true")
     args = parser.parse_args()
     if args.catalog:
-        if args.project or args.lock or args.area or args.query or args.json or args.html:
+        if args.project or args.lock or args.bundle or args.area or args.query or args.json or args.html:
             parser.error("--catalog exports the full catalog and cannot take filters or another format")
         print(json.dumps(catalog(), ensure_ascii=False, indent=2))
         return
@@ -115,6 +136,7 @@ def main():
             names = {pkg["name"] for pkg in tomllib.load(stream).get("package", [])}
     rows = [r for r in pool
             if (args.area is None or args.area == r["area"])
+            and (args.bundle is None or args.bundle == r["bundle"])
             and (names is None or names.intersection(r["crates"]))
             and args.query.casefold() in " ".join(str(v) for k, v in r.items() if k != "source").casefold()]
     if args.html:

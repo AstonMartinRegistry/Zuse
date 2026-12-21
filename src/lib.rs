@@ -37,3 +37,26 @@ pub mod zjson;
 pub mod zjson_parse {
     pub use zuse_json_parser::{from_slice, Error, Result};
 }
+
+/// Literal search and integer formatting with upstream implementations.
+#[cfg(feature = "ztext")]
+pub mod ztext {
+    pub use aho_corasick;
+    pub use memchr;
+    pub use upstream_itoa as itoa;
+}
+
+/// Bounded Zuse line reading and upstream byte utilities.
+#[cfg(feature = "zio")]
+pub mod zio {
+    pub use bstr;
+    pub use bytes;
+    pub use zuse_byte_lines::{ByteLines, VisitError};
+}
+
+/// Zuse sorting and pagination alongside upstream iterator selection.
+#[cfg(feature = "zsort")]
+pub mod zsort {
+    pub use crate::sort::{by_u64, copy_by_u64, page_by};
+    pub use itertools;
+}

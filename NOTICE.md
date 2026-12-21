@@ -2,6 +2,7 @@
 
 Zuse is a public research preview. This repository is not offered under a blanket open-source license. Preserve original notices, obtain any necessary permissions and review upstream contribution policies before redistributing changes. No benchmark result implies upstream endorsement.
 
+- Optional Cargo features re-export memchr, aho-corasick, itoa, bstr, bytes and itertools under Zuse module names. The implementations remain the work of their respective upstream authors and retain their own licenses.
 - The Zuse crate, experimental allocator and local workload studies come from the private Zuse research workspace. The standalone zalloc snapshot identifies Apache-2.0 in its original manifest. Its design notes credit Rattle and mimalloc.
 - The dependency folders contain changes relative to third-party sources. Obtain matching sources with their original licenses. The tokenizer work builds on [SBrandeis's tokenizers PR 2893](https://github.com/huggingface/tokenizers/pull/2893). The bulk normalization work in that PR is upstream work.
 - The optional [JSON parser backend](zjson/parser/) includes modified serde_json 1.0.157 sources with the original [MIT](zjson/parser/LICENSE-MIT) and [Apache-2.0](zjson/parser/LICENSE-APACHE) notices.
