@@ -21,6 +21,8 @@ The revised selector counts offsets from the minimum. The same two seeds took 0.
 
 ## Dependency comparisons
 
+[Typed JSON parsing](../zjson/#parsing-typed-github-issues) measures deserialization and drop. [Dynamic JSON field lookup](../zjson/#packaged-benchmark) includes a separate batch of reads or edits. The ratios apply to different workloads and cannot be multiplied.
+
 - **Unicode.** [Paired times](samples/normalization.json) cover 31 inputs, eight rounds each. Take the median of stock time divided by patched time within each input, then the geometric mean across inputs for each normalization form.
 - **Parsing.** Both pest patches ran together against unmodified pest 2.9.7. With detailed errors enabled, JSON measured 1.43× and TOML 1.21–1.22×. The README uses default settings. Both glob patches ran together against glob 0.3.4 on mixed patterns. Literal-only patterns gained just 5.6–7.2%.
 - **Embeddings.** All three CPU patches ran against unmodified TEI 1.10.1 on one Xeon Platinum 8488C thread. Short prose rose from 58.67 to 78.95 rows/s and mixed paragraphs from 22.37 to 33.41. All 144 MiniLM vectors matched byte for byte. These timings exclude tokenization and networking.

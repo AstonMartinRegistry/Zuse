@@ -33,6 +33,35 @@ assert_eq!(data["orders"][0]["total/usd"], 80);
 
 The feature uses your installed serde_json parser. It works independently of the tuner. Missing keys and out-of-range indexes return `None`. An empty pointer selects the root. Use `~1` for a slash and `~0` for a tilde in a key.
 
+## Parsing typed GitHub issues
+
+**1.323×** against released serde_json 1.0.157 on the original benchmark. This experiment parses 100 GitHub issues directly into Rust structs with a title, number and optional body. It includes allocation and dropping the result. It excludes file reads and all JSON Pointer lookups.
+
+The original scanner measured 1.1762× stock. [Six reruns](../docs/samples/typed/replay.json) with the original executable reached 1.1697–1.1746×. We then added two [inlining hints](inline.patch) to the scanner and the function that skips ignored strings. They encourage the compiler to put the code directly into its callers. The byte handling and validation logic stayed the same.
+
+| Same typed input, three fresh-process runs | Median per 100 issues | Speed vs stock |
+|:--|--:|--:|
+| Released serde_json 1.0.157 | 338.59 µs | 1.000× |
+| [String scanner](strings.patch) | 289.92 µs | 1.170× |
+| String scanner with both hints | **256.06 µs** | **1.323×** |
+
+The new candidate was **1.131×** as fast as the existing scanner and beat it in all 18 paired orders. [Per-process timings](../docs/samples/typed/candidate.json) cover three rounds of all six execution orders. The first sample per process was discarded. The median of the remaining three samples gives the process time. Each sample averages eight complete parses. The table gives medians of process times and medians of paired timing ratios.
+
+### What happens in separate applications?
+
+We [built each variant separately](../docs/samples/typed/independent.json) to see whether the result depended on linking three parsers together. Each profile ran all 24 orders, then reversed them. The control used the same compiler settings as each candidate. The separate programs returned the same typed fields.
+
+| Build profile | Scanner alone | Hints on stock alone | Scanner and hints |
+|:--|--:|--:|--:|
+| Cargo release defaults | 1.177–1.181× | 0.989–0.991× | **1.275×** |
+| One code generation unit | 1.196–1.202× | 1.062–1.063× | **1.308–1.311×** |
+
+**Where it helps.** An issue importer needs only three fields and skips most of the response. The combination also beat stock by 1.30–1.33× on two typed npm inputs. When the application built a complete JSON value for numeric coordinates, the result was 0.992–1.009× stock. [Other inputs](../docs/samples/typed/controls.json) include reformatted issue data and full JSON values.
+
+**Status.** Experimental. To test this variation, apply [strings.patch](strings.patch) to a private copy of serde_json 1.0.157, then apply [inline.patch](inline.patch). Neither change is enabled by the Cargo feature. Applying the two patches in order passed all 78 upstream integration tests. Two parser feature configurations each passed 943,240 structured comparisons and together passed 49,692 mutation comparisons against stock, including malformed UTF-8 and escapes. Application-specific testing and safety review of the original UTF-8 shortcut remain necessary.
+
+**Evidence.** Run `python3 scripts/typed_json.py` from the repository root. [Original harness](../docs/samples/typed/fresh.rs) · [Independent harness](../docs/samples/typed/solo.rs). Both ran on Linux x86-64 with Rust 1.100.1 and a pinned CPU. The original harness used one code generation unit and selected the parser by argument. The separate builds used distinct target directories and binary hashes. We discarded a preliminary build that reused the same executable, along with parallel trials that shared an output file. The original fixture was 489,103 bytes with SHA-256 `518bfc969f3061d398ce0d3bed11cc93cb6d2fe7c1b3595ea23fcd85220e63b7`. Input contents are excluded.
+
 ## Packaged benchmark
 
 We ran the same [example program](bench.rs) from the Cargo archive against the released and patched parsers. With each parser the program measured standard and Zuse lookups on owned documents. Each cell compares with the released parser and standard lookup in the corresponding build profile.
@@ -63,7 +92,7 @@ Each output row gives operation, path count, round, repetitions and elapsed nano
 
 ### Compare both changes
 
-The separate [string-scanning patch](strings.patch) targets serde_json 1.0.157. It searches for quotes, backslashes and control bytes together. In a separate typed GitHub issues workload it reached 1.176× stock. Numeric feeds can slow down.
+The separate [string-scanning patch](strings.patch) targets serde_json 1.0.157. It searches for quotes, backslashes and control bytes together. The [typed issue study](#parsing-typed-github-issues) also tests two extra inlining hints. The packaged benchmark here used the scanner alone for its parser change. Numeric feeds can slow down.
 
 To reproduce the combined build, work in a disposable checkout. Apply the patch to a private copy of the matching dependency, then point the top-level Cargo workspace at the patched copy. Keep the registry cache unchanged.
 

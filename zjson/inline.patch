@@ -1,0 +1,18 @@
+--- a/src/read.rs
++++ b/src/read.rs
+@@ -463,6 +463,7 @@
+     /// (without it, the result is meaningless). This lets the caller
+     /// skip UTF-8 validation of the skipped bytes. Returning false is always
+     /// allowed; it only costs a validation pass.
++    #[inline(always)]
+     fn skip_to_escape<const TRACK_ASCII: bool>(&mut self, forbid_control_characters: bool) -> bool {
+         // Immediately bail-out on empty strings and consecutive escapes (e.g. \u041b\u0435)
+         if self.index == self.slice.len()
+@@ -658,6 +659,7 @@
+         self.parse_str_bytes::<_, _, false>(scratch, false, |_, bytes, _| Ok(bytes))
+     }
+
++    #[inline(always)]
+     fn ignore_str(&mut self) -> Result<()> {
+         loop {
+             self.skip_to_escape::<false>(true);
