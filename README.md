@@ -54,7 +54,6 @@ With [position-independent executables](docs/COMBINED.md#position-independent-ex
 
 | Workload | Established option | Zuse alternative |
 |:--|:--|:--|
-| BERT tokenization | [Check the project’s tokenizer version](ztoken/#agent-checklist) | 1.0.0 is available on crates.io. Projects using `tokenizers = "0.23.2"` stay on 0.23.x until the requirement changes. [Compare the options](docs/CHOICES.md#bert-tokenization). |
 | Small, fragmented reads | [Preallocate a BytesMut buffer](docs/CHOICES.md#fragmented-network-reads) | [Bounded reader example](zio/fragmented.rs) using bytes. Earlier 4 KiB preallocation tests reached 2.91–3.15× vs starting empty. |
 | Huffman decoding | [Check format compatibility and compare optimized decoders](docs/CHOICES.md#huffman-decoding) | [zhuff](zhuff/) uses a different frame format. Zstandard HUF won on all six real-file slices. |
 
