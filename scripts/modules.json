@@ -84,16 +84,16 @@
     "ztoken",
     "BERT WordPiece",
     "Patch",
-    "Choose the standalone WordPiece patch or the full research stack. The latter lacks native offsets.",
-    "The standalone patch improved warm ID throughput by 5.1–5.8% on 3,005 new rows using released tokenizers 0.23.2. Test on the exact model before adoption."
+    "Load the released encoder on the first match to retrieve native byte offsets. Keep exact ID comparisons on replayed documents.",
+    "Two 6,000-row streams included startup and teardown. The advantage appeared by batch four. One-off jobs and high hit rates can lose. The 12.96–14.40× development result applies to a first ID-only batch with models already loaded."
   ],
   [
     3,
     "zmacro",
     "Derive expansion",
     "Patch",
-    "Test both patches when derives dominate clean builds.",
-    "The syn 2.0.119 patch copies unchanged literal runs. The proc-macro2 1.0.107 change avoids avoidable conversions while building token streams."
+    "The syn and proc-macro2 patches gave inconsistent clean-build results.",
+    "For a disposable dev build in CI, try the separate Zuse clean build profile. It reduces dependency debug information and disables incremental compilation. This is a build setting, with no demonstrated macro-specific gain."
   ],
   [
     3,
@@ -116,16 +116,16 @@
     "zhuff",
     "Huffman decoder",
     "Standalone crate",
-    "Check frame compatibility first. HUF beat the default decoder on all six file slices.",
-    "See [codec comparisons](../docs/CHOICES.md) for format and performance limits."
+    "Match the encoded bytes, bit order, stream boundaries and codebook before comparing decoding times.",
+    "The control uses an adapter around the released bitstream-io 2.6.0 reader. Zstandard HUF still leads on the six files in its own format. Retain it for Zstandard frames."
   ],
   [
     4,
     "zalloc",
     "Thread-local allocator",
     "Experimental crate",
-    "Experimental Linux patch only. Keep mimalloc for the measured response buffers.",
-    "The guarded patch passed the targeted fork and TLS tests. It can still lose substantially to mimalloc when serving files."
+    "The guarded candidate improves tree allocation and small object churn. Producer/consumer and eight-worker cases regressed.",
+    "The guarded patch is separate from the source snapshot. Retained memory, startup and fork behavior still need independent review. Keep mimalloc for response buffers."
   ],
   [
     4,

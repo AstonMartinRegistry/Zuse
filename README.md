@@ -101,17 +101,17 @@ assert_eq!(ids, [0, 2]); // Ties stay in input order.
 | [**zjson**](zjson/) | **1.176×** | serde_json 1.0.157, typed GitHub issues | An issue tracker imports JSON containing long titles, comments and labels. Numeric feeds can be slower. |
 | [**zglob**](zglob/) | **4.34×** | glob 0.3.4, mixed patterns on real paths | A backup tool filters a manifest of file paths against exclusion patterns before uploading files. |
 | [**zunicode**](zunicode/) | **2.25× NFC, 2.31× NFKC** | unicode-normalization 0.1.26, 31 text inputs | A catalog search matches full-width product codes to ordinary Latin letters and digits using NFKC. |
-| [**ztoken**](ztoken/) | **12.96–14.40× · first ID batch, full development stack** | Hugging Face tokenizers 0.23.2 encode_fast | A search indexer needs BERT token IDs for batches of documents. Use the released encoder for highlighting offsets. |
-| [**zmacro**](zmacro/) | **Tested together · mixed timings** | syn 2.0.119 and proc-macro2 1.0.107 | A generated SDK derives serialization traits on hundreds of structs. Keep stock dependencies unless clean rebuilds improve consistently. |
+| [**ztoken**](ztoken/) | **2.13–2.26× · selective highlighting** | Faster of tokenizers 0.23.2 encode and encode_fast plus replay | A search indexer collects BERT token IDs for every document and highlights only matching rows. Use the released encoder when most rows need offsets. |
+| [**zmacro**](zmacro/) | **Hold · inconsistent build gains** | syn 2.0.119 and proc-macro2 1.0.107 | A generated SDK derives serialization traits on hundreds of structs. Keep stock dependencies unless clean rebuilds improve consistently. |
 | [**zminiz**](zminiz/) | **38.5% less memory** | miniz_oxide 7600725, level 1 after reset | A WebSocket gateway keeps a compression stream per connection. Smaller buffers save memory across thousands of mostly idle clients. |
 | [**zembed**](zembed/) | **1.35× short prose, 1.49× paragraphs** | Hugging Face TEI 1.10.1, MiniLM CPU inference | A help center batches short search queries for CPU embeddings. Grouping them reduces work on padding. |
-| [**zhuff**](zhuff/) | **No matched baseline** | External decoder for the same bitstream required | A telemetry reader decodes blocks with a complete eight-bit Huffman codebook. Check format compatibility first. |
+| [**zhuff**](zhuff/) | **8.04–9.93× · six file slices** | bitstream-io 2.6.0, prebuilt tree, identical compressed streams | A telemetry reader decodes canonical Huffman blocks. For complete eight-bit codebooks, simple Rust bit reversal still wins. |
 
 ![Systems](art/systems.svg)
 
 | Module | Measured result | Baseline | Real-world example |
 |:--|:--|:--|:--|
-| [**zalloc**](zalloc/) | **Experimental · 1.047× across nine tests** | mimalloc 0.1.52, eight pairs per case | A job runner creates short-lived objects across threads. Test real traffic before changing allocators. |
+| [**zalloc**](zalloc/) | **Experimental · 1.047–1.049× across nine tests** | mimalloc 0.1.52, two process studies | A job runner creates short-lived objects across threads. Test real traffic before changing allocators. |
 | [**zray**](zray/) | **1.023–1.030×** | Morton encoding by shifts and masks in spread10 | A molecular viewer casts thousands of rays through the same atoms. A spatial index can pay off when many rays share one scene. |
 | [**zweb**](zweb/) | **2.04× all three handler changes, 1.80× page only** | Rust sort_unstable_by and sort_unstable in HTTP handlers | A sales dashboard displays the top ten orders and median sale value. Return just those results without sorting every order. |
 | [**zasync**](zasync/) | **15.37 → 1.04 ms p99** | Inline CPU work on one Tokio event loop, eight streams | A large report stalls a service’s health checks. Move the calculation to a bounded worker and monitor throughput. |

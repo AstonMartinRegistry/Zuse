@@ -4,13 +4,13 @@
 
 **Patch**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**12.96–14.40× · first ID batch, full development stack** · Baseline — Hugging Face tokenizers 0.23.2.
+**2.13–2.26× on two selective highlighting streams** · Baseline — faster released tokenizers 0.23.2 strategy per stream. [Details](#highlight-only-matching-documents)
 
 [Compare established options and Zuse results](../docs/CHOICES.md#bert-tokenization)
 
 **Real-world example**
 
-A search indexer needs BERT token IDs for batches of documents. Use the released encoder for highlighting offsets.
+A search indexer collects BERT token IDs for every document and highlights only matching rows. Use the released encoder when most rows need offsets.
 
 Keep the released encoder when exact token IDs and offsets matter.
 
@@ -35,3 +35,19 @@ On BERT-base-uncased, 800 rows per group, no added special tokens, the first own
 ```text
 ░░▒▒▓▓██    ZTOKEN
 ```
+
+## Highlight only matching documents
+
+A search service knows the target vocabulary ID in advance. It can collect token IDs for every document, load the released encoder on the first hit and request original byte offsets only for matching rows. On each hit, compare both ID vectors. A false negative in the first pass could still hide a hit. Use the released encoder directly for guaranteed highlighting or whenever all rows need offsets.
+
+| Workload | Hits | Speed including startup and teardown |
+|:--|--:|--:|
+| Book lines, father | 51 / 6,000 | 2.256–2.263× |
+| Rust documentation, rust | 672 / 6,000 | 2.128–2.184× |
+| Book lines, the | 2,774 / 6,000 | 1.176–1.193× |
+| Multilingual articles, period | 265 / 298 | 0.616–0.639× |
+| Book lines, all offsets | 6,000 / 6,000 | 0.734–0.743× |
+
+The baseline was the faster of tokenizers 0.23.2 encode and encode_fast plus selective encode, selected by median full-stream time. Two passes with eight rotating process groups each used 12 disjoint batches. Input reading and vocabulary-ID discovery were outside timing. Validation matched all IDs and byte offsets on 12,298 held-out rows. The two sparse cases maintained a lead from batch four. Lazy loading delayed the first matching batch to about 25 ms versus 3.4 ms with both models ready.
+
+On a separate 785-title batch with 48 matches, the already-loaded hybrid reached 6.74–6.93×. Including both model loads took 72 ms vs 48 ms for the released encoder, with about 21.85 vs 14.7 MiB peak process memory including verification. Keep the released path for one-off jobs. See [stream A](../docs/samples/highlight/times-0.txt), [stream B](../docs/samples/highlight/times-1.txt), [startup A](../docs/samples/highlight/cold-0.txt) and [startup B](../docs/samples/highlight/cold-1.txt). Recalculate with `python3 scripts/highlight.py`.

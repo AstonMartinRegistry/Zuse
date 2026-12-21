@@ -4,15 +4,15 @@
 
 **Standalone crate**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**No matched baseline** · Baseline — External decoder for the same bitstream required.
+**8.04–9.93× on six file slices** · Baseline — bitstream-io 2.6.0 with a cached tree and identical compressed streams.
 
 [Compare established options and Zuse results](../docs/CHOICES.md#huffman-decoding)
 
 **Real-world example**
 
-A telemetry reader decodes blocks with a complete eight-bit Huffman codebook. Check format compatibility first.
+A telemetry reader decodes canonical Huffman blocks. For complete eight-bit codebooks, simple Rust bit reversal still wins.
 
-Investigate when complete eight-bit codebooks are common.
+A complete eight-bit codebook also admits a simpler direct reversal path.
 
 A specialized path decodes complete eight-bit canonical codebooks. Joined lookup changes improve general decoding. The checked-in source already includes decoder.patch.
 
@@ -23,3 +23,11 @@ A [stream-count sweep](../docs/samples/lane.txt) tested six real slices, eight s
 ```text
 ░░▒▒▓▓██    ZHUFF
 ```
+
+## Same-frame comparison
+
+A [benchmark adapter](same_frame.rs) reconstructs the canonical tree from the frame header and gives the original compressed bytes of each stream to bitstream-io 2.6.0. The external library reads the Huffman symbols. The adapter handles the Zuse header and boundaries. It assumes valid, locally generated frames and is only for measurement.
+
+Across six file slices in two orders, **zhuff decoded 8.04–9.93× as fast as this general-purpose Rust reader**. The control reused the tree after warmup. Both sides checked output bytes against the source. Each ratio divides the median external time by the median zhuff time over 16 measured rounds. [Forward](../docs/samples/huffman/A.txt) · [Reverse](../docs/samples/huffman/B.txt). Run `python3 scripts/huffman.py` to recalculate.
+
+For a complete eight-bit codebook, the strongest simple control is to reverse each input byte’s bits in Rust. It achieved the same output, and zhuff reached only 0.76–0.99× its speed on 256–131,072 bytes. There is no size reduction in the eight-bit payload. For existing Zstandard data, keep the compatible HUF decoder. For a new format, include framing overhead, compression ratio and encoding time. The same-frame measurement does not establish a general compression advantage.

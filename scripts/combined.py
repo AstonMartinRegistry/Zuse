@@ -93,3 +93,12 @@ if __name__ == '__main__':
             assert set(speeds) == {'tuned', 'stock', 'merged'}
             ratios.append(speeds['merged']/speeds['stock'])
         print('HTTP concurrency', c, 'paired median vs stock', round(median(ratios), 4))
+    cases = json.loads((SAMPLES / 'numeric-depth.json').read_text())
+    assert len(cases) == 24
+    for kind in ['price', 'stock', 'text', 'general', 'rare', 'categorical']:
+        records = [cases[f'stress-{kind}-{i}'] for i in range(4)]
+        assert all(len({r['digest'] for r in v.values()}) == 1 for v in records)
+        for metric in ['mean', 'p99']:
+            ratios = [median(r[arm][metric]/r['web-numeric'][metric] for r in records)
+                      for arm in ['web-expert', 'web-inplace', 'web-hybrid']]
+            print(kind, metric, 'numeric vs expert/in-place/hybrid', *map(lambda x: round(x, 3), ratios))

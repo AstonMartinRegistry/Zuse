@@ -16,3 +16,7 @@ Compare the current release profile with single-unit, thin and fat LTO builds. U
 
 The 24-program matrix uses eight samples per mode and input. Run `python3 scripts/profiles.py` from the root to regenerate the CSV. Inspect [the parser report](parser.json) for raw pairs. For fast edits try `cargo --config profiles/iterate.toml build --profile iterate`. The [balanced profile](../profiles/balanced.toml) keeps local LTO available. Only benchmark shipping settings for release claims.
 
+
+### Clean development builds in CI
+
+[clean-ci.toml](clean-ci.toml) keeps application line tables, removes dependency debug information and disables incremental compilation. Try `cargo --config /absolute/path/to/clean-ci.toml build --lib --locked` with a fresh target directory and compare against a fresh standard development build. Keep the usual profile for interactive debugging and repeated local changes. See [measurements and limits](../zmacro/README.md#clean-builds-on-linux).

@@ -118,3 +118,7 @@ The [first comparison](samples/hyb.json) isolates the numeric change. The [repea
 | 80% compute | 1,359 | 4,428 | 1,415 | 1,249 |
 
 The large p99 regression disappeared on these mixes. [Startup through the first health response](samples/numeric-cost.json) took a median 7.69 ms vs 7.14 ms for the original hand-tuned server over 32 launches. Median resident memory was 17,788 vs 15,736 KiB. Keep the experiment isolated. Extreme numeric outliers, mutable catalogs, different request mixes and deployment hardening still need application-specific checks. Run `python3 scripts/combined.py` to replay the reported ratios and validate matching digests.
+
+### Large page offsets and narrow filters
+
+[24 additional trials](samples/numeric-depth.json) measured 393,216 requests across four servers. Each workload used four seeds and included both initial pages and deep offsets. Response digests matched. Against the original hand-tuned Rust server, the median ratios of mean request time were 1.89× for price, 1.86× for stock and rating, 1.32× for general requests and 2.58× for category listings. Rare filters were close at 1.01×. Name searches fell to 0.955×. These comparisons include the effect of the data layout. Against hybrid scans alone, numeric selection reached 1.89× for prices and 1.76× for stock and rating.
