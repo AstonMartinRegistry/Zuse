@@ -65,6 +65,12 @@ A second experiment fixed the live queued payload and compared 54 processes on t
 
 Idle memory was sampled 125 ms after draining with the workers still alive. After joining workers in the two deep cases, zalloc fell to 8,358 and 4,558 KiB. A service with persistent workers may retain substantially more memory than System. The 12.5% policy limits excess size at cache checkout. It does not bound resident memory. Run `python3 scripts/allocators.py` at the repository root to recalculate these results.
 
+### Saturated response buffers
+
+With four workers, 512 slots each and 15.75 MiB queued, removing the pauses between batches gave guarded zalloc **1.614× delivered throughput vs mimalloc** (range 1.397–1.756×) and **1.382× vs System**. It won six of six paired comparisons against each allocator. All 737,280 responses passed byte and digest checks. The 18 fresh processes used new seeds and different CPU pairs from the paced run, so the difference between the two studies cannot be attributed to pacing alone. [First order](../docs/samples/steady-A.csv) · [Reverse](../docs/samples/steady-B.csv).
+
+This models a worker that constantly hands off newly allocated buffers. Each wave fills the queue before consumption begins. There is no disk or network traffic. With workers still alive after 125 ms, median RSS was 25,036 KiB for zalloc, 25,070 for mimalloc and 4,562 for System. Measure response rate and memory together before trying this patch on a busy server.
+
 ### Safety and remaining work
 
 A separate Linux run passed 52 optimized tests and 47 tests in a checked configuration, with overlapping coverage. Ten 90-second [cross-thread handoff trials](verify_handoff.rs) transferred 459,743,232 vectors. The receiver checked bytes, enlarged the vectors, rechecked contents and released them while threads were repeatedly replaced. These tests use guarded.patch. No global allocator is installed by the toolkit.
