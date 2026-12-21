@@ -1,5 +1,7 @@
 # Decoding warm LZ4 blocks
 
+**Historical local controls.** The [released decoder comparison](../lz4-paired/) favors the native lz4 bindings on the tested blocks.
+
 Try `lz4_flex::block::decompress_into` when decoding valid raw blocks into reusable output slices. With lz4_flex 0.11.7 it was fastest in 287 of 288 rounds. Both alternatives were small Rust implementations for this experiment. We did not compare another released decoder or the C implementation.
 
 [Source](src/main.rs) · [Paired timings](rounds.csv) · [Analysis](report.py)

@@ -2,6 +2,8 @@
 
 # bytes · Buffer preallocation for fragmented reads
 
+**Third-party** · The bytes crate provides BytesMut. The change is a capacity setting. [Attribution](../NOTICE.md)
+
 [Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **2.91–3.14×**
 
 **Third-party crate**　 /　 [Measurements](../docs/CHOICES.md#fragmented-network-reads)　 /　 [Bounded reader](../zio/fragmented.rs)

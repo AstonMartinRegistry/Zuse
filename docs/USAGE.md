@@ -2,6 +2,10 @@
 
 Zuse helps you test build settings on your Rust project and use faster algorithms where they fit. The Cargo command is optional. The root crate forbids unsafe Rust. The optional JSON parser dependency includes reviewed unsafe code for string handling.
 
+## Which code runs?
+
+The [Crate Map](ROUTER.md) names the provider and baseline for each comparison. A Zuse feature can expose an upstream dependency unchanged. For example, `zbase64` calls base64-simd and `zlz4` calls lz4_flex. The native [lz4 comparison](samples/router/lz4-paired/) uses a separate dependency. Zuse supplies the page and rank selectors, the JSON lookup helper and record buffers. The typed JSON parser uses a patched serde_json backend.
+
 ## Run the demo
 
 Use a checkout of this repository or the complete source bundle. The preview includes local dependencies and is unavailable through crates.io. Use Rust 1.88 or newer. The scanner needs Python 3.11 or newer. Review [use and attribution](../NOTICE.md) before adopting code.

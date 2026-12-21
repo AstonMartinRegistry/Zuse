@@ -2,6 +2,8 @@
 
 # ztoken · BERT WordPiece
 
+**Zuse + upstream** · Zuse patches build on upstream WordPiece work. The full-stack result includes both contributions. [Attribution](../NOTICE.md)
+
 [Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **3.609× BERT, 2.892× MiniLM**
 
 **Experimental patches**　 /　 [Agent checklist](#agent-checklist)　 /　 [Language results](LANGUAGES.md)　 /　 [Setup](#test-the-patches)　 /　 [Verification](../docs/VERIFY.md)

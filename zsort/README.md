@@ -2,6 +2,8 @@
 
 # zsort · Partial selection
 
+**Zuse** · Zuse supplies this implementation. Compare it against the named baseline on your inputs. [Attribution](../NOTICE.md)
+
 [Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **6.22–6.23×**
 
 **Library**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)

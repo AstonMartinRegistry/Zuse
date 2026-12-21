@@ -2,6 +2,8 @@
 
 # zasync · Async responsiveness
 
+**Zuse integration** · Zuse combines Tokio and Rayon in an example application. [Attribution](../NOTICE.md)
+
 **Application diff**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
 **14.07 → 1.26 ms p99** · Baseline — Inline CPU work on one Tokio event loop, eight streams.

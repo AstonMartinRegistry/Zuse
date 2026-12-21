@@ -2,6 +2,8 @@
 
 # mimalloc · Response buffer allocation
 
+**Third-party** · Zuse benchmarks this independently maintained dependency. [Attribution](../NOTICE.md)
+
 [Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **3.74× on warm file serving**
 
 **Third-party crate**　 /　 [Rust bindings](https://github.com/purpleprotocol/mimalloc_rust)　 /　 [Setup and measurements](../docs/CHOICES.md#memory-allocation)

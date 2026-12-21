@@ -2,6 +2,8 @@
 
 # zmap · String aggregation
 
+**Zuse** · Zuse supplies this implementation. Compare it against the named baseline on your inputs. [Attribution](../NOTICE.md)
+
 [Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **1.174×**
 
 **Standalone crate**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)

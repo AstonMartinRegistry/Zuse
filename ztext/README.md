@@ -2,6 +2,8 @@
 
 # ztext · Search and formatting
 
+**Zuse patch** · Zuse patches heck for this measurement. The optional bundle also exposes upstream text crates. [Attribution](../NOTICE.md)
+
 [Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **3.227×**
 
 **Library**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)

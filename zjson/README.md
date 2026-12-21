@@ -2,6 +2,8 @@
 
 # zjson · Typed parsing and dynamic fields
 
+**Zuse patch + API** · Zuse provides the dynamic lookup helper and patches serde_json for optional typed parsing. [Attribution](../NOTICE.md)
+
 [Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **1.333–1.339× typed, 1.500–1.514× dynamic**
 
 **Optional Cargo features**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)

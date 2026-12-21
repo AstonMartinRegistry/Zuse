@@ -28,7 +28,7 @@ add("crates", "patch", "deflate-memory", "miniz_oxide CompressionLevel DeflateEn
     "Check output, wraparound, level transitions, reset and per-stream resident memory.",
     "Memory · Level 1 DEFLATE streams")
 add("systems", "standalone", "morton-encoding", "spread10 morton Morton",
-    "Compare zray's bit spreading table with shifts in the spatial index builder.",
+    "Keep Rust shifts and masks unless the zray table wins with deployment flags including index construction.",
     "Compare encoded keys and full query results with a direct scan, including index construction.",
     "Spatial · Morton encoding")
 add("algorithms", "standalone", "line-reading", "read_until read_line .lines( BufReader",
@@ -175,11 +175,11 @@ add("crates", "dependency", "jpeg", "into_rgba8 to_rgba8 JpegDecoder",
     "Compare zuse::zimage::jpeg_rgba with explicit limits or request RGBA directly from zune-jpeg. Preserve decoder settings, error handling and input limits.",
     "Compare every pixel, dimensions, alpha, grayscale, subsampling and malformed inputs.",
     "Image · JPEG to owned RGBA8")
-add("crates", "existing-api", "lz4", "lz4_flex:: decompress_into",
-    "For raw blocks with known output limits reuse an output slice with lz4_flex::block::decompress_into and honor the returned length.",
+add("crates", "dependency", "lz4", "lz4:: lz4_flex:: decompress_into",
+    "Compare lz4::block::decompress_to_buffer and lz4_flex::block::decompress_into on identical blocks with known output limits. Only lz4_flex ships through zlz4.",
     "Verify capacity limits and malformed blocks. Keep frame and dictionary handling separate.",
     "Compression · Warm raw LZ4 blocks")
-add("crates", "dependency", "huffman", "zstd:: Zstandard",
+add("crates", "dependency", "huffman", "zstd:: ruzstd:: Zstandard",
     "Compare zstd with ruzstd on identical Zstandard frames if native dependencies are acceptable. Preserve the existing wire format.",
     "Check round trips, dictionaries, truncated input, size limits, memory and full-frame throughput.",
     "Compression · Zstandard frames")

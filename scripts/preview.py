@@ -18,8 +18,8 @@ summary .measure .guidance{font:600 12px/1.5 ui-monospace,monospace;letter-spaci
 results={}
 for line in (root/'README.md').read_text().splitlines():
  if line.startswith('| [**'):
-  key,result,base,use=[v.strip() for v in line.strip('|').split('|')]
-  results.setdefault(key.split('**')[1], []).append((re.sub(r'\[([^]]+)\]\([^)]+\)', r'\1', result).replace('**',''),base,use))
+  key,origin,result,base,use=[v.strip() for v in line.strip('|').split('|')]
+  results.setdefault(key.split('**')[1], []).append((re.sub(r'\[([^]]+)\]\([^)]+\)', r'\1', result).replace('**',''),origin,base,use))
 assert len(results)==len(mods)
 cats=['Build','Algorithms','Crates','Systems']
 out+=title+'''<h1>Rust optimizations by workload</h1><p><a href="https://github.com/dkkgto/Zuse/blob/main/docs/ROUTING.md">Intelligent routing ↗</a> · 51 comparisons · 92 measured profiles. Start with a <a href="https://github.com/dkkgto/Zuse/blob/main/docs/USAGE.md#run-the-demo">local demo</a> or scan your project before comparing release builds.</p><p>Research preview. Choose a module based on the work that takes time in your application. Some measurements used previously compiled binaries. See the <a href="https://github.com/dkkgto/Zuse/tree/main/docs/samples/selected-six-7229113#component-measurements">benchmark details</a>. Keep the original whenever safety or edge cases remain unresolved.</p>
@@ -36,8 +36,8 @@ for i,cat in enumerate(cats,1):
  for n,key,display,kind,lead,body in mods:
   if n!=i:continue
   measurements='<br><br>'.join(
-   f'<b>{q(r)}</b><small>Baseline — {q(b)}</small><span><strong class="guidance">When to use it</strong> {q(h)}</span>'
-   for r,b,h in results[key])
+   f'<b>{q(r)}</b><small>{q(origin)} · Baseline — {q(b)}</small><span><strong class="guidance">When to use it</strong> {q(h)}</span>'
+   for r,origin,b,h in results[key])
   out+=f'<details><summary><strong>{key}</strong><div class="measure">{measurements}</div><span class="tag">{kind}</span></summary><div class="content"><strong>{q(display)}</strong><p>{md(lead,key)}</p><p>{md(body,key)}</p><a href="{url}/tree/main/{key}">View {key} on GitHub ↗</a></div></details>'
  out+='</section>'
 out+='<footer>'+q((root/'README.md').read_text().split('```text\n')[-1].split('\n```')[0])+'''</footer></main><script>

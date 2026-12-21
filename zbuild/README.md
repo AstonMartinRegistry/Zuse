@@ -2,6 +2,8 @@
 
 # zbuild · Build profiles
 
+**Cargo** · Cargo and rustc supply ThinLTO. Zuse benchmarks and selects configurations. [Attribution](../NOTICE.md)
+
 [Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **1.220×**
 
 **Cargo tool**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)

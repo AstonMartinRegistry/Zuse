@@ -2,6 +2,8 @@
 
 # zsystem · Reusable buffers and key counts
 
+**Zuse** · Zuse supplies this implementation. Compare it against the named baseline on your inputs. [Attribution](../NOTICE.md)
+
 [Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **1.329× full allocation, 3.354–3.371× record reuse**
 
 **Cargo feature**　 /　 [Source](../src/zsystem.rs)　 /　 [Runnable comparison](../docs/samples/record-reuse/)

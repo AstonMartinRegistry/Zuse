@@ -2,6 +2,10 @@
 
 Two local runs per experiment on an ARM64 Mac with Rust 1.100.1 and the Zuse implementation from 2c68181. These are preliminary comparisons. No production release or cross-platform ranking follows from them.
 
+## External baselines
+
+Run `python3 scripts/public_baselines.py` from the repository root to check the [Crate Map](../../ROUTER.md) against these measurements. The first-page control uses Rust prefix selection and sorting. The map control uses owned keys with HashMap::entry. The fixed-path controls use globset. The [LZ4 comparison](lz4-paired/) uses two released dependencies. The original Zuse comparisons below are retained for context.
+
 ## String keys
 
 [Source](maps/src/main.rs) · [First](maps/results.csv) · [Repeat](maps/repeat.csv)

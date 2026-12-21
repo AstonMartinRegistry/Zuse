@@ -2,6 +2,8 @@
 
 # zstats · Rank queries
 
+**Zuse** · Zuse supplies this implementation. Compare it against the named baseline on your inputs. [Attribution](../NOTICE.md)
+
 [Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **1.119–1.144× · three percentiles** · **13.45–13.77× · 128 narrow-range ranks on Mac**
 
 **Library**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)

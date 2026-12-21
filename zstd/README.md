@@ -2,6 +2,8 @@
 
 # zstd · Zstandard compression
 
+**Third-party** · Zuse benchmarks this independently maintained dependency. [Attribution](../NOTICE.md)
+
 **Third-party crate**　 /　 [Rust bindings](https://crates.io/crates/zstd)　 /　 [Zstandard](https://github.com/facebook/zstd)
 
 **3.46–3.50×** for full-frame decoding with [zstd 0.14.5](https://crates.io/crates/zstd/0.14.5) against [ruzstd 0.9.1](https://crates.io/crates/ruzstd/0.9.1) on Apple Silicon. Both are third-party crates. Zuse supplies the benchmark and routing guidance.

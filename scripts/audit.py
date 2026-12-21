@@ -22,8 +22,13 @@ for filename in sorted(tracked):
                 assert any(name.startswith(target + '/') for name in tracked), (filename, rel)
             else:
                 assert target in tracked, (filename, rel)
+for row in (root / "README.md").read_text().splitlines():
+    if row.startswith("| ["):
+        module, origin, result, baseline, use = (v.strip() for v in row.strip("|").split("|"))
+        assert all((module, origin, result, baseline, use)), row
+subprocess.run([sys.executable, "-B", root / "scripts/public_baselines.py"], check=True)
 modules=json.loads((root/'scripts/modules.json').read_text())
-assert (root/'README.md').read_text().count('| Module | Measured result | Baseline | When to use it |') == len({m[0] for m in modules})
+assert (root/'README.md').read_text().count('| Module | Origin | Measured result | Baseline | When to use it |') == len({m[0] for m in modules})
 for _,name,*_ in modules:
     assert name+'/README.md' in tracked
     assert f']({name}/)' in (root/'README.md').read_text()

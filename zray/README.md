@@ -2,6 +2,8 @@
 
 # zray · Ray queries
 
+**Zuse** · Zuse supplies this implementation. Compare it against the named baseline on your inputs. [Attribution](../NOTICE.md)
+
 **Standalone crate**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
 **0.978× default, 1.025× native** · Baseline — Morton encoding by shifts and masks in spread10.

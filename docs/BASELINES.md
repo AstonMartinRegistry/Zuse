@@ -1,5 +1,25 @@
 # What each measurement compares
 
+## Reading the comparisons
+
+| Origin | What Zuse contributes |
+|---|---|
+| Zuse | An implementation in this repository. The algorithm may use established techniques or libraries. |
+| Zuse patch | Changes applied to a named upstream project. The baseline is the unmodified dependency. |
+| Zuse integration | Application changes using existing Rust, Tokio or Rayon APIs. |
+| Zuse + upstream | A combined stack. The overall gain includes upstream contributions. |
+| Zuse + Rust | A choice between a Zuse implementation and a standard Rust technique. |
+| Third-party | A dependency recommendation, including APIs re-exported under a Zuse feature name. |
+| Rust or Cargo | A standard API or compiler setting. Zuse measures or selects it. |
+
+The [Crate Map](ROUTER.md) names the baseline separately from the crates used for matching. Each row compares with a released dependency, a pinned upstream revision, a standard API or a specified application pattern. A standard Rust control can be implemented by the benchmark authors. For example, zray compares a lookup table with the same calculation using shifts and masks. The six-program suite compares against the original applications and requires private inputs to rebuild.
+
+The [source index](INDEX.md) describes packaging. The [notices](../NOTICE.md) identify dependencies and upstream work. In particular, zimage configures zune-jpeg for direct output, zjson includes both a Zuse lookup API and an upstream parser patch, and ztoken measures a combined stack. The `zlz4` feature exposes lz4_flex, while the [matched LZ4 trial](samples/router/lz4-paired/) separately tests the native lz4 crate.
+
+Earlier experiment logs retain internal comparisons for reproducibility. Use the public comparisons in the map for recommendations. Run `python3 scripts/public_baselines.py` to recalculate the map, pagination, path and LZ4 comparisons from saved timings. For registry buffers, integer output and key counts, run `python3 scripts/coverage.py`. Each registry time is the median of 24 samples across both orders.
+
+## Application results
+
 Start with the [latest six-program comparison](samples/selected-six-7229113/) for application results or [the Crate Map](ROUTER.md) for individual operations.
 
 [Additional API measurements, patch comparisons and regressions](COVERAGE.md)

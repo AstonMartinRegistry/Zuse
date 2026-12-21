@@ -69,7 +69,7 @@ def routes():
     for line in MAP.read_text(encoding="utf8").splitlines():
         if not line.startswith("| ["):
             continue
-        link, crates, first, result, caveat = (s.strip() for s in line.strip("|").split("|"))
+        link, crates, first, origin, baseline, result, caveat = (s.strip() for s in line.strip("|").split("|"))
         name, path = re.fullmatch(r"\[(.+?)\]\((.+?)\)", link).groups()
         page, sep, anchor = path.partition("#")
         if page.endswith("/"):
@@ -79,6 +79,7 @@ def routes():
         if name in {v[0] for v in TOPICS.values()}:
             routing["profiles"] = {k: v for k, v in profiles().items() if v["workload"] == name}
         yield dict(**routing, workload=name, crates=[] if crates == "—" else crates.split(", "), try_first=first,
+                   origin=origin, baseline=baseline,
                    evidence=result, check=caveat, source=source, bundle=bundle_for(RECIPES[name]), **RECIPES[name])
 
 
@@ -131,7 +132,7 @@ Results apply to the linked comparisons only.</p>
             detail = "<details><summary>Compare input profiles</summary><ul>" + "".join(choices) + "</ul></details>"
         print(f"""<article><small>{esc(category.upper())}</small>
 <h2>{esc(name)}</h2>Try <strong>{esc(row['try_first'])}</strong>
-<p>{esc(row['evidence'])}</p><p>{esc(row['check'])}</p>
+<p>{esc(row['origin'])} · Baseline — {esc(row['baseline'])}</p><p>{esc(row['evidence'])}</p><p>{esc(row['check'])}</p>
 <p>{esc(', '.join(row['crates']))}</p>{detail}<a href="{esc(row['source'])}">View evidence ↗</a></article>""")
     print("""</main><script>
 const input=document.querySelector('input');
@@ -153,8 +154,11 @@ def summarize(rows):
     for row in rows:
         op = row["operation"]
         group = groups.setdefault(op, dict(operation=op, comparisons=0, locations=[],
-                                           locked_versions={}, bundles=[]))
+                                           locked_versions={}, bundles=[], origins=[], baselines=[]))
         group["comparisons"] += 1
+        for field in ("origin", "baseline"):
+            if row[field] not in group[field + "s"]:
+                group[field + "s"].append(row[field])
         for loc in row.get("locations", []):
             if loc not in group["locations"] and len(group["locations"]) < 3:
                 group["locations"].append(loc)
@@ -254,7 +258,7 @@ def main():
             if r.get("locations"):
                 hit = r["locations"][0]
                 print(f"{hit['file']}:{hit['line']} ({hit['signal']})")
-            print(f"{r['workload']} → test {r['try_first']}\n  {r['evidence']}\n  {r['change']}\n  {r['check']}\n  {r['verify']}\n  {r['source']}")
+            print(f"{r['workload']} → test {r['try_first']} ({r['origin']})\n  Baseline — {r['baseline']}\n  {r['evidence']}\n  {r['change']}\n  {r['check']}\n  {r['verify']}\n  {r['source']}")
 
 
 if __name__ == "__main__":

@@ -24,6 +24,21 @@ class RouterTest(unittest.TestCase):
         self.assertIn(b"--operation", run("--summary"))
         self.assertEqual(json.loads(run("--operation", "absent", "--summary", "--json")), [])
 
+    def test_attribution(self):
+        rows = json.loads(run("--json"))
+        for group in json.loads(run("--summary", "--json")):
+            options = [r for r in rows if r["operation"] == group["operation"]]
+            for key in ("origin", "baseline"):
+                self.assertEqual(set(group[key + "s"]), {r[key] for r in options})
+        self.assertTrue(all("zuse" not in r["baseline"].lower() for r in rows))
+        for r in rows:
+            if r["method"] == "dependency":
+                self.assertEqual(r["origin"], "Third-party")
+            if r["method"] == "patch":
+                self.assertTrue(r["origin"].startswith("Zuse"))
+        self.assertIn(b"Baseline", run("--operation", "lz4"))
+        self.assertIn(b"Third-party", run("--html", "--operation", "lz4"))
+
     def test_bundles(self):
         catalog = json.loads(run("--catalog"))
         self.assertEqual(catalog["bundles"]["ztext"]["itoa"], "zuse::ztext::itoa")
@@ -42,7 +57,7 @@ class RouterTest(unittest.TestCase):
         self.assertEqual(rows, json.loads(run("--json")))
         self.assertEqual({r["area"] for r in rows}, {"algorithms", "build", "crates", "systems"})
         for row in rows:
-            for key in ("operation", "change", "verify", "source", "signals", "check", "evidence"):
+            for key in ("origin", "baseline", "operation", "change", "verify", "source", "signals", "check", "evidence"):
                 self.assertTrue(row[key])
             path = row["source"].split("/blob/main/")[1].split("#")[0]
             self.assertTrue((ROOT / path).is_file(), path)

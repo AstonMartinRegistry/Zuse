@@ -1,5 +1,7 @@
 # Zuse source index
 
+[Who supplies each implementation](BASELINES.md#reading-the-comparisons) · [Baselines by workload](ROUTER.md)
+
 The root Cargo crate installs the portable library and optional tuner. Patch folders are independent. Standalone crates build from their own manifests.
 
 | Category | Folder | Role | Integration |

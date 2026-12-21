@@ -2,6 +2,8 @@
 
 # zpeg · Parsing expression grammars
 
+**Zuse patch** · Zuse supplies a patch to upstream code. The original project retains its own authorship. [Attribution](../NOTICE.md)
+
 [Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **1.38–1.42× JSON, 1.266–1.269× TOML**
 
 **Patch**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)

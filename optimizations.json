@@ -82,7 +82,9 @@
       "workload": "Build · Release profile for parsing",
       "crates": [],
       "try_first": "ThinLTO trial",
-      "evidence": "1.225× vs Cargo release defaults on nom_parse",
+      "origin": "Cargo",
+      "baseline": "Cargo release defaults",
+      "evidence": "1.220× on nom_parse",
       "check": "Measure clean build time and binary size. Keep portable CPU settings.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zbuild/README.md",
       "bundle": null,
@@ -102,6 +104,8 @@
       "workload": "Memory · Repeated numbered records",
       "crates": [],
       "try_first": "zsystem RecordBuffers and increment",
+      "origin": "Zuse",
+      "baseline": "Rust format!, fresh strings and owned map entries",
       "evidence": "3.354–3.371× vs fresh strings, format! and owned key lookups on Apple Silicon",
       "check": "Check separators, Unicode expansion, count overflow, mostly unique keys and retained capacity.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/record-reuse/README.md",
@@ -123,6 +127,8 @@
       "workload": "Memory · Reuse response buffers",
       "crates": [],
       "try_first": "Reuse existing buffers",
+      "origin": "Rust",
+      "baseline": "Fresh allocations with Rust System",
       "evidence": "3.12× with Rust System vs fresh allocation in the response buffer study",
       "check": "Bound retained capacity and check peak memory during bursts.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/CHOICES.md#memory-allocation",
@@ -146,6 +152,8 @@
         "miniz_oxide"
       ],
       "try_first": "zminiz experimental patch",
+      "origin": "Zuse patch",
+      "baseline": "miniz_oxide 7600725 (upstream commit)",
       "evidence": "38.5% less resident memory per stream after reset vs miniz_oxide 7600725",
       "check": "Memory metric only. Check level changes and reset behavior.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zminiz/README.md",
@@ -165,6 +173,8 @@
       "workload": "Spatial · Morton encoding",
       "crates": [],
       "try_first": "zray lookup table",
+      "origin": "Zuse",
+      "baseline": "Rust shifts and masks in spread10",
       "evidence": "0.978× default, 1.025× native vs shifts and masks",
       "check": "Keep shifts and masks unless the table wins with deployment flags. Include index construction.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zray/README.md",
@@ -177,7 +187,7 @@
         "morton",
         "Morton"
       ],
-      "change": "Compare zray's bit spreading table with shifts in the spatial index builder.",
+      "change": "Keep Rust shifts and masks unless the zray table wins with deployment flags including index construction.",
       "verify": "Compare encoded keys and full query results with a direct scan, including index construction."
     },
     {
@@ -188,6 +198,8 @@
         "zuse-byte-lines"
       ],
       "try_first": "zio",
+      "origin": "Zuse",
+      "baseline": "bstr 1.14.0, linereader 0.4.0 and BufRead::read_until",
       "evidence": "Preliminary 1.065× vs bstr, 1.421× vs linereader and 1.992× vs read_until",
       "check": "All lines fit. Excludes disk and network.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/router/README.md#byte-lines",
@@ -211,6 +223,8 @@
         "zuse-byte-lines"
       ],
       "try_first": "zio",
+      "origin": "Zuse",
+      "baseline": "bstr 1.14.0",
       "evidence": "1.12 ms vs bstr 1.51 ms",
       "check": "Test long lines and interrupted reads.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/COVERAGE.md",
@@ -234,7 +248,9 @@
         "zuse-byte-lines"
       ],
       "try_first": "bstr",
-      "evidence": "6.59 ms vs zio 8.36 ms",
+      "origin": "Third-party",
+      "baseline": "Rust BufRead with a seven-byte buffer",
+      "evidence": "6.59 ms vs 6.83 ms with a seven-byte buffer",
       "check": "Verify line limits and recovery after a stall.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/COVERAGE.md",
       "bundle": "zio",
@@ -256,6 +272,8 @@
         "bytes"
       ],
       "try_first": "BytesMut with 4 KiB",
+      "origin": "Third-party",
+      "baseline": "Empty BytesMut in bytes 1.12.2",
       "evidence": "2.91–3.14× vs empty on 1–57 byte fragments",
       "check": "Keep existing 8 KiB buffers if memory permits.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/CHOICES.md#fragmented-network-reads",
@@ -278,6 +296,8 @@
         "simd-json"
       ],
       "try_first": "zjson-parse",
+      "origin": "Zuse patch",
+      "baseline": "serde_json 1.0.157",
       "evidence": "1.333–1.339× vs serde_json on 100 issues",
       "check": "Check error types, options and text length.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/TYPED-JSON.md",
@@ -297,8 +317,10 @@
       "crates": [
         "serde_json"
       ],
-      "try_first": "serde_json",
-      "evidence": "zjson-parse reached 0.984–0.986× stock in the larger program",
+      "try_first": "Keep serde_json",
+      "origin": "Third-party",
+      "baseline": "serde_json 1.0.157",
+      "evidence": "Stock wins. The patched parser reached 0.984–0.986× stock in the larger program",
       "check": "Repeat in the full binary.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/TYPED-JSON.md#integer-arrays",
       "bundle": null,
@@ -319,7 +341,9 @@
         "simd-json"
       ],
       "try_first": "simd-json",
-      "evidence": "2.68–2.69× vs stock on nine documents",
+      "origin": "Third-party",
+      "baseline": "serde_json::Value and pointer",
+      "evidence": "2.68–2.69× on nine documents with borrowed data",
       "check": "Requires mutable input and borrowed lifetimes. Include copy costs.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zjson/README.md",
       "bundle": null,
@@ -341,6 +365,8 @@
         "simd-json"
       ],
       "try_first": "zjson",
+      "origin": "Zuse",
+      "baseline": "serde_json 1.0.157 pointer and pointer_mut",
       "evidence": "1.500–1.514× vs serde_json on nine documents",
       "check": "Test path reuse. Prepared paths can win.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zjson/README.md",
@@ -362,7 +388,9 @@
         "voracious_radix_sort"
       ],
       "try_first": "voracious_radix_sort",
-      "evidence": "192 µs vs Zuse 434 and Rust 459 for 24,576 records",
+      "origin": "Third-party",
+      "baseline": "Rust sort_by_key",
+      "evidence": "192 µs vs 459 µs for 24,576 records",
       "check": "Include cloning, ties and scratch space.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/COVERAGE.md",
       "bundle": null,
@@ -384,7 +412,9 @@
         "zuse"
       ],
       "try_first": "itertools k_smallest_relaxed",
-      "evidence": "1.87–2.21× vs zsort across two seeds and two key distributions",
+      "origin": "Third-party",
+      "baseline": "Rust select_nth_unstable and prefix sort",
+      "evidence": "1.78–2.02× across two seeds and two key distributions",
       "check": "Break ties with the original index. Test deeper offsets.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/router/pages/README.md",
       "bundle": "zsort",
@@ -408,7 +438,9 @@
         "zuse"
       ],
       "try_first": "Rust two-boundary selection or zsort",
-      "evidence": "zsort beat reverse-tail itertools by 2.42–2.52× for 50 keys",
+      "origin": "Zuse + Rust",
+      "baseline": "itertools 0.14.0 reverse-tail selection",
+      "evidence": "zsort reached 2.42–2.52× for 50 keys. Rust two-boundary selection remained competitive.",
       "check": "Rust selection remained competitive. Test both.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/router/pages/README.md",
       "bundle": "zsort",
@@ -431,7 +463,9 @@
         "zuse"
       ],
       "try_first": "zsort",
-      "evidence": "6.22–6.23× vs sort_by_key on Apple Silicon on random keys",
+      "origin": "Zuse",
+      "baseline": "Rust sort_by_key",
+      "evidence": "6.22–6.23× on Apple Silicon with random keys",
       "check": "Test duplicate keys and deep offsets.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zsort/README.md",
       "bundle": "zsort",
@@ -453,8 +487,10 @@
       "crates": [
         "zuse"
       ],
-      "try_first": "Rust selection",
-      "evidence": "57.8 µs vs zstats 58.0 on one trace. On two 16,384-sample traces zstats reached 1.119–1.144× vs median-first selection",
+      "try_first": "Compare Rust selection and zstats",
+      "origin": "Zuse + Rust",
+      "baseline": "Rust select_nth_unstable, median first",
+      "evidence": "zstats reached 1.119–1.144× on two 16,384-sample traces. A separate trace was effectively tied.",
       "check": "Repeat on other sizes and distributions.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/COVERAGE.md",
       "bundle": "zstats",
@@ -477,6 +513,8 @@
         "zuse"
       ],
       "try_first": "zstats counting",
+      "origin": "Zuse",
+      "baseline": "Rust sort_unstable on a copy",
       "evidence": "13.45–13.77× on Apple Silicon vs sort_unstable on a copy",
       "check": "Check span, requested ranks and memory.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zstats/README.md",
@@ -501,6 +539,8 @@
         "aho-corasick"
       ],
       "try_first": "Reuse a list of Finders",
+      "origin": "Third-party",
+      "baseline": "aho-corasick 1.1.5 default search",
       "evidence": "2.53–2.62× vs default Aho-Corasick on 7,162 lines",
       "check": "Boolean match only. Put likely hits first.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/router/multi/README.md",
@@ -523,6 +563,8 @@
         "aho-corasick"
       ],
       "try_first": "Compare Aho-Corasick with Finders",
+      "origin": "Third-party",
+      "baseline": "memchr 2.8.4 Finder list",
       "evidence": "Reused Aho-Corasick reached 1.08–1.34× vs a Finder list",
       "check": "With setup included, original order reached only 0.95–0.97×.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/router/multi/README.md",
@@ -544,6 +586,8 @@
         "memchr"
       ],
       "try_first": "memmem::Finder per batch",
+      "origin": "Third-party",
+      "baseline": "Rust str::find",
       "evidence": "4.38–8.23× vs str::find on warm lines from four files",
       "check": "Count setup. Some lines repeat. Per-row memmem::find lost on two files.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/router/search/README.md",
@@ -566,6 +610,8 @@
         "simdutf8"
       ],
       "try_first": "smoothutf8 verify",
+      "origin": "Third-party",
+      "baseline": "simdutf8 0.1.5 compat",
       "evidence": "2.50–3.41× vs simdutf8 compat on path and filename bytes",
       "check": "Only 0.49–0.51× on 64-byte multilingual text. Skip validation for existing Rust strings.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/router/valid/README.md",
@@ -586,6 +632,8 @@
         "simdutf8"
       ],
       "try_first": "simdutf8 compat",
+      "origin": "Third-party",
+      "baseline": "Rust str::from_utf8",
       "evidence": "3.21–4.62× vs str::from_utf8 on three files of 6–60 KB",
       "check": "Check error types and actual invalid input frequency.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/router/utf8/README.md",
@@ -605,8 +653,10 @@
       "crates": [
         "simdutf8"
       ],
-      "try_first": "Rust str::from_utf8",
-      "evidence": "compat reached 0.857–0.971× Rust",
+      "try_first": "Keep Rust str::from_utf8",
+      "origin": "Rust",
+      "baseline": "Rust str::from_utf8",
+      "evidence": "simdutf8 compat reached 0.857–0.971× the Rust baseline",
       "check": "Rust also won when the first byte of a 64 KiB buffer was invalid.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/router/utf8/README.md",
       "bundle": null,
@@ -627,6 +677,8 @@
         "lexical-write-integer"
       ],
       "try_first": "itoa",
+      "origin": "Third-party",
+      "baseline": "Rust write! and lexical-write-integer",
       "evidence": "2.48–2.70× vs write! and 1.57–1.63× vs lexical-write-integer on 14,194 elapsed times",
       "check": "Includes checked UTF-8 for lexical. Check a byte sink separately.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/router/numbers/README.md",
@@ -649,7 +701,9 @@
         "itoa"
       ],
       "try_first": "itoa",
-      "evidence": "201 µs vs Zuse 378 µs",
+      "origin": "Third-party",
+      "baseline": "Rust write!",
+      "evidence": "201 µs vs 526 µs for u32 output",
       "check": "Check destination reuse.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/COVERAGE.md",
       "bundle": "ztext",
@@ -672,7 +726,9 @@
         "str-aggregate"
       ],
       "try_first": "hashbrown entry_ref",
-      "evidence": "Preliminary 1.196–1.246× vs zmap on 128 or 4,096 distinct keys",
+      "origin": "Third-party",
+      "baseline": "Rust HashMap::entry with owned keys",
+      "evidence": "2.44–2.96× on 128 or 4,096 distinct keys, 1.12–1.18× on unique keys",
       "check": "Check map type and count unique keys.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/router/README.md#string-keys",
       "bundle": null,
@@ -694,7 +750,9 @@
         "str-aggregate"
       ],
       "try_first": "Rust borrowed probe",
-      "evidence": "428 µs vs zmap 447 µs",
+      "origin": "Rust",
+      "baseline": "Rust HashMap::entry with owned keys",
+      "evidence": "428 µs vs 842 µs for the registry field",
       "check": "Measure unique keys and use the same hasher.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/COVERAGE.md",
       "bundle": "zmap",
@@ -715,6 +773,8 @@
         "heck"
       ],
       "try_first": "ztext",
+      "origin": "Zuse patch",
+      "baseline": "heck 0.5.0",
       "evidence": "3.227× vs heck on Python identifiers",
       "check": "Check Unicode and acronym splits.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/ztext/README.md",
@@ -736,6 +796,8 @@
         "pest"
       ],
       "try_first": "zpeg",
+      "origin": "Zuse patch",
+      "baseline": "pest 2.9.7",
       "evidence": "1.38–1.42× JSON and 1.266–1.269× TOML vs pest",
       "check": "Check diagnostics on invalid inputs.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zpeg/README.md",
@@ -757,7 +819,9 @@
         "globset"
       ],
       "try_first": "globset",
-      "evidence": "24.35–30.91× vs glob and 6.78–8.23× vs zglob in separate tests",
+      "origin": "Third-party",
+      "baseline": "glob 0.3.4",
+      "evidence": "24.35–30.91× for 32 precompiled patterns",
       "check": "Only precompiled compatible patterns. Check Unicode wildcards and braces.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/router/globs/README.md",
       "bundle": "zglob-set",
@@ -780,7 +844,9 @@
         "fast-glob"
       ],
       "try_first": "Rust ends_with",
-      "evidence": "2.40–2.90× vs zglob and 14.67–15.56× vs globset in separate runs",
+      "origin": "Rust",
+      "baseline": "globset 0.4.22",
+      "evidence": "14.67–15.56× for a fixed suffix",
       "check": "Fixed case-sensitive suffix only. Wildcards must span separators.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/router/literals/README.md",
       "bundle": "zglob",
@@ -803,7 +869,9 @@
         "fast-glob"
       ],
       "try_first": "Rust contains",
-      "evidence": "13.50–18.28× vs zglob for the literal src/ anywhere in a path",
+      "origin": "Rust",
+      "baseline": "globset 0.4.22",
+      "evidence": "9.48–11.66× for the literal src/ anywhere in a path",
       "check": "Only when both stars can cross separators. No general glob syntax.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/router/literals/README.md",
       "bundle": "zglob",
@@ -824,6 +892,8 @@
         "glob"
       ],
       "try_first": "zglob",
+      "origin": "Zuse patch",
+      "baseline": "glob 0.3.4",
       "evidence": "4.55–4.60× vs glob on mixed patterns",
       "check": "Excludes directory traversal. Test terminal stars.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zglob/README.md",
@@ -844,6 +914,8 @@
         "tokenizers"
       ],
       "try_first": "zembed",
+      "origin": "Zuse patch",
+      "baseline": "Hugging Face TEI 1.10.1",
       "evidence": "1.371× short prose and 1.483× paragraphs vs TEI",
       "check": "Check varied lengths and numerical agreement.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zembed/README.md",
@@ -863,7 +935,9 @@
       "crates": [
         "axum"
       ],
-      "try_first": "zweb",
+      "try_first": "zweb handler changes",
+      "origin": "Zuse integration",
+      "baseline": "Rust sort_unstable_by and sort_unstable",
       "evidence": "1.525× vs full sorting across three handler changes",
       "check": "Check filter selectivity and pagination depth.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zweb/README.md",
@@ -884,7 +958,9 @@
       "crates": [
         "tokio"
       ],
-      "try_first": "bounded worker",
+      "try_first": "Bounded Rayon worker with Tokio",
+      "origin": "Zuse integration",
+      "baseline": "Inline CPU work on Tokio",
       "evidence": "p99 fell from 14.07 to 1.26 ms on eight streams. Throughput fell 1.63%",
       "check": "Monitor throughput and cancellation.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zasync/README.md",
@@ -906,6 +982,8 @@
         "unicode-normalization"
       ],
       "try_first": "zunicode",
+      "origin": "Zuse patch",
+      "baseline": "unicode-normalization 0.1.26",
       "evidence": "2.478× NFC and 2.546× NFKC vs unicode-normalization",
       "check": "Match normalization form and Unicode version.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zunicode/README.md",
@@ -926,7 +1004,9 @@
       "crates": [
         "tokenizers"
       ],
-      "try_first": "ztoken experiment",
+      "try_first": "ztoken with upstream WordPiece work",
+      "origin": "Zuse + upstream",
+      "baseline": "Hugging Face tokenizers 1.0.0",
       "evidence": "Full stack · 3.609× BERT, 2.892× MiniLM vs tokenizers 1.0.0",
       "check": "Check model and language. Keep upstream for offsets.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/ztoken/README.md",
@@ -948,6 +1028,8 @@
         "mimalloc"
       ],
       "try_first": "mimalloc",
+      "origin": "Third-party",
+      "baseline": "Rust System",
       "evidence": "8.03 ms vs System 30.02 ms on a warm Linux test",
       "check": "Check peak RSS and get approval for global allocator changes.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/CHOICES.md#memory-allocation",
@@ -970,6 +1052,8 @@
         "base64-simd"
       ],
       "try_first": "base64-simd",
+      "origin": "Third-party",
+      "baseline": "base64 0.23.1",
       "evidence": "2.92–2.99× vs base64 0.23.1 on 1, 4 and 64 KiB inputs",
       "check": "Standard alphabet and reused output slices. Check actual sizes.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/router/base64/README.md",
@@ -991,6 +1075,8 @@
         "base64-simd"
       ],
       "try_first": "base64-simd",
+      "origin": "Third-party",
+      "baseline": "base64 0.23.1",
       "evidence": "2.27–2.31× vs base64 0.23.1 for 1, 4 and 64 KiB outputs",
       "check": "Verify errors, capacity and padding rules. Streaming was untested.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/router/base64/README.md",
@@ -1012,6 +1098,8 @@
         "zune-jpeg"
       ],
       "try_first": "zune-jpeg 0.5.17 with direct RGBA output",
+      "origin": "Third-party",
+      "baseline": "image 0.25.10",
       "evidence": "1.21–1.24× vs image 0.25.10 on synthetic 256–257 × 193 tiles",
       "check": "Both use the same decoder. Grain reached 1.02–1.03×. Test real photos and color conversion.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/router/jpeg/README.md",
@@ -1030,21 +1118,25 @@
     {
       "workload": "Compression · Warm raw LZ4 blocks",
       "crates": [
+        "lz4",
         "lz4_flex"
       ],
-      "try_first": "lz4_flex 0.11.7 block::decompress_into",
-      "evidence": "1.62–4.55× vs forward-copy Rust and 1.98–5.44× vs bulk-copy Rust on 128-byte and 4 KiB chunks",
-      "check": "Valid blocks and reused output only. Both controls were local. Compare another released decoder.",
-      "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/router/lz4/README.md",
+      "try_first": "lz4 1.28.1 if native code is allowed",
+      "origin": "Third-party",
+      "baseline": "lz4_flex 0.11.7",
+      "evidence": "1.13–1.30× for 128-byte and 4 KiB raw blocks with reusable output",
+      "check": "The Zuse zlz4 feature re-exports lz4_flex only. Test invalid input and size limits.",
+      "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/router/lz4-paired/README.md",
       "bundle": "zlz4",
       "area": "crates",
-      "method": "existing-api",
+      "method": "dependency",
       "operation": "lz4",
       "signals": [
+        "lz4::",
         "lz4_flex::",
         "decompress_into"
       ],
-      "change": "For raw blocks with known output limits reuse an output slice with lz4_flex::block::decompress_into and honor the returned length.",
+      "change": "Compare lz4::block::decompress_to_buffer and lz4_flex::block::decompress_into on identical blocks with known output limits. Only lz4_flex ships through zlz4.",
       "verify": "Verify capacity limits and malformed blocks. Keep frame and dictionary handling separate."
     },
     {
@@ -1054,6 +1146,8 @@
         "ruzstd"
       ],
       "try_first": "zstd",
+      "origin": "Third-party",
+      "baseline": "ruzstd 0.9.1",
       "evidence": "3.46–3.50× vs ruzstd 0.9.1 on five small frames on Apple Silicon",
       "check": "Check native dependency constraints, dictionaries and complete frame output.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/zstd/README.md",
@@ -1063,6 +1157,7 @@
       "operation": "huffman",
       "signals": [
         "zstd::",
+        "ruzstd::",
         "Zstandard"
       ],
       "change": "Compare zstd with ruzstd on identical Zstandard frames if native dependencies are acceptable. Preserve the existing wire format.",
@@ -1381,6 +1476,8 @@
         "blazing-radix"
       ],
       "try_first": "Compare append_sorted_bytes on repeated runs",
+      "origin": "Zuse",
+      "baseline": "voracious_radix_sort 2.1.12",
       "evidence": "3.30–3.48× vs voracious_radix_sort for 83 bytes in runs of 11",
       "check": "Keep a control for tiny, random and broken runs.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/phase-three/sort/README.md",
@@ -2166,6 +2263,8 @@
         "simdutf8"
       ],
       "try_first": "Compare verify_field for boolean checks",
+      "origin": "Zuse",
+      "baseline": "smoothutf8 0.2.3",
       "evidence": "1.89–2.01× vs smoothutf8 on variable 8–32 byte ASCII",
       "check": "Multilingual fields lost. Preserve error offsets if needed.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/phase-three/utf8/README.md",
@@ -2303,6 +2402,8 @@
         "lexical-write-integer"
       ],
       "try_first": "Compare append_u32_lines with itoap",
+      "origin": "Zuse",
+      "baseline": "itoap 1.0.1",
       "evidence": "1.249–1.258× on small round IDs vs itoap",
       "check": "Full-width values lost. Require unsigned decimal with LF.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/phase-three/decimal/README.md",
@@ -2650,6 +2751,8 @@
         "memchr"
       ],
       "try_first": "Compare AdaptiveSet on repeated queries",
+      "origin": "Zuse",
+      "baseline": "daachorse 5.1.0",
       "evidence": "1.18–1.20× vs daachorse on 16-pattern traces",
       "check": "Prebuilt sets only. Keep packed search for small sets.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/phase-three/search/README.md",
@@ -2672,7 +2775,9 @@
         "zuse"
       ],
       "try_first": "Compare percentiles_with_top with tuned selection",
-      "evidence": "1.117–1.118× for a dashboard with 24,576 rows and 64 recurring keys vs tuned Rust",
+      "origin": "Zuse",
+      "baseline": "Rust HashMap::get_mut and select_nth_unstable",
+      "evidence": "1.121–1.137× for 24,576 rows and 64 recurring keys. Wide values lost at 0.981–0.982×.",
       "check": "The full dashboard includes parsing and aggregation. Keep tuned Rust for wide values.",
       "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/phase-two/README.md#dashboard",
       "bundle": "zstats",
