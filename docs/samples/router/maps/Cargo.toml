@@ -1,0 +1,9 @@
+[package]
+name = "router-maps"
+edition = "2021"
+version = "0.0.1"
+publish = false
+[workspace]
+[dependencies]
+hashbrown = {version = "=0.17.2", default-features = false}
+str-aggregate = {path = "../../../../zmap"}

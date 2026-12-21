@@ -1,0 +1,95 @@
+"""Find relevant comparisons without executing code from the target."""
+import argparse
+import html
+import json
+from pathlib import Path
+import re
+import tomllib
+from urllib.parse import urljoin
+
+BASE = "https://github.com/dkkgto/Zuse/blob/main/docs/"
+MAP = Path(__file__).resolve().parents[1] / "docs/ROUTER.md"
+
+
+def routes():
+    for line in MAP.read_text(encoding="utf8").splitlines():
+        if not line.startswith("| ["):
+            continue
+        link, crates, first, result, caveat = (s.strip() for s in line.strip("|").split("|"))
+        name, path = re.fullmatch(r"\[(.+?)\]\((.+?)\)", link).groups()
+        page, sep, anchor = path.partition("#")
+        if page.endswith("/"):
+            page += "README.md"
+        source = urljoin(BASE, page) + sep + anchor
+        yield dict(workload=name, crates=crates.split(", "), try_first=first,
+                   evidence=result, check=caveat, source=source)
+
+
+def render(rows):
+    print("""<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zuse · Crate Map</title>
+<style>
+body{margin:5% auto;padding:0 5%;max-width:1150px;background:#101112;color:#eee;font:16px/1.5 system-ui}
+header,small{font:14px monospace;letter-spacing:.12em;color:#bbb}
+header{padding:12px 0;border-bottom:1px solid #555}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px}
+article{background:#1c1d1f;padding:20px;border-top:2px solid #aaa}
+h1{font-size:clamp(36px,6vw,74px);letter-spacing:-.05em;margin:.35em 0}
+h2{font-size:19px;margin:10px 0} p{color:#ccc} a{color:white}
+input{font:inherit;padding:12px;width:100%;box-sizing:border-box}
+output{display:block;margin:16px 0;color:#ccc} [hidden]{display:none}
+</style><header>█▓▒░ ZUSE / RUST PERFORMANCE TOOLKIT</header>
+<h1>Crate Map</h1><p>Find a workload, then test the suggested option against your own code.
+Results apply to the linked comparisons only.</p>
+<input type="search" aria-label="Search comparisons" placeholder="Search workloads or crates">
+<output aria-live="polite"></output><main>""")
+    for row in rows:
+        category, name = row["workload"].split(" · ", 1)
+        esc = html.escape
+        print(f"""<article><small>{esc(category.upper())}</small>
+<h2>{esc(name)}</h2>Try <strong>{esc(row['try_first'])}</strong>
+<p>{esc(row['evidence'])}</p><p>{esc(row['check'])}</p>
+<p>{esc(', '.join(row['crates']))}</p><a href="{esc(row['source'])}">View evidence ↗</a></article>""")
+    print("""</main><script>
+const input=document.querySelector('input');
+function filter(){
+ let count=0;
+ for(const card of document.querySelectorAll('article')){
+  card.hidden=!card.textContent.toLowerCase().includes(input.value.trim().toLowerCase());
+  if(!card.hidden)count++;
+ }
+ document.querySelector('output').textContent=count+' comparisons';
+}
+input.oninput=filter;filter();
+</script></html>""")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lock", type=Path)
+    parser.add_argument("--query", default="")
+    fmt = parser.add_mutually_exclusive_group()
+    fmt.add_argument("--html", action="store_true")
+    fmt.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+    names = None
+    if args.lock:
+        with args.lock.open("rb") as stream:
+            names = {pkg["name"] for pkg in tomllib.load(stream).get("package", [])}
+    rows = [r for r in routes()
+            if (names is None or names.intersection(r["crates"]))
+            and args.query.casefold() in " ".join(str(v) for k, v in r.items() if k != "source").casefold()]
+    if args.html:
+        render(rows)
+    elif args.json:
+        print(json.dumps(rows, ensure_ascii=False, indent=2))
+    elif not rows:
+        print("No comparisons matched. Try a workload search without --lock.")
+    else:
+        for r in rows:
+            print(f"{r['workload']} → test {r['try_first']}\n  {r['evidence']}\n  {r['check']}\n  {r['source']}")
+
+
+if __name__ == "__main__":
+    main()

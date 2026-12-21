@@ -1,0 +1,9 @@
+[package]
+name = "router-readers"
+version = "0.1.0"
+edition = "2024"
+publish = false
+[dependencies]
+zuse-byte-lines = { path = "../../../../zio" }
+bstr = { version = "=1.14.0", default-features = false, features = ["std"] }
+linereader = "=0.4.0"

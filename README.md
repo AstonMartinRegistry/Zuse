@@ -2,7 +2,7 @@
 
 ![Zuse — Rust performance toolkit](art/zuse.svg)
 
-[**Agent instruction**](OPTIMIZE.md)　 /　 [**Cargo guide**](docs/USAGE.md)　 /　 [**Measurements**](docs/BASELINES.md)　 /　 [**Source index**](docs/INDEX.md)
+[**Agent instruction**](OPTIMIZE.md)　 /　 [**Cargo guide**](docs/USAGE.md)　 /　 [**Crate Map**](#crate-map)　 /　 [**Measurements**](docs/BASELINES.md)　 /　 [**Source index**](docs/INDEX.md)
 
 </div>
 
@@ -49,6 +49,20 @@ With [position-independent executables](docs/COMBINED.md#position-independent-ex
 [See the six workloads, controls and limitations](docs/COMBINED.md)
 
 [Additional benchmarks and when to keep the existing crate](docs/COVERAGE.md)
+
+### Crate Map
+
+[Browse all 25 workload comparisons](docs/ROUTER.md) or [search by Cargo.lock](docs/ROUTER.md#search-locally). Start with the row closest to your workload. The fastest option can change with buffer size, ownership or key distribution.
+
+| Category | Try first | Measured result |
+|:--|:--|:--|
+| [Line reading](docs/samples/router/#byte-lines) | zio for warm lines under 64 KiB | **1.065×** vs bstr and **1.421×** vs linereader with 64 KiB buffers |
+| [String counts](docs/samples/router/#string-keys) | hashbrown entry_ref for repeated keys | **1.196–1.246×** vs zmap at 128 or 4,096 distinct keys |
+| [JSON](zjson/) | simd-json for borrowed reads | **2.68–2.69×** vs serde_json on nine documents |
+| [Sorting](docs/COVERAGE.md) | voracious_radix_sort for a full stable sort | **192 µs** vs Rust 459 µs for 24,576 records with u32 keys |
+| [Integer formatting](docs/COVERAGE.md) | itoa for appending u32 values | **201 µs** vs Zuse 378 µs |
+
+The first two rows are preliminary ARM64 Mac results. [With seven-byte buffers](docs/COVERAGE.md), bstr beat zio on a separate registry workload.
 
 ### What to try first
 

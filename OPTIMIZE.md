@@ -31,6 +31,8 @@ The tuner runs programs repeatedly. Use a safe read-only job that prints stable,
 
 Use available profiling or a focused timing experiment. Rank the largest contributors. Measure a single change at a time. Prefer doing less work before micro-optimizing the same loop. Examples include selecting the visible page before sorting it, combining rank queries, reusing a searcher or avoiding repeated allocation. Check stable ordering, empty inputs, duplicates, late outliers, Unicode and error paths.
 
+Consult the [Crate Map](docs/ROUTER.md) for the measured operation. With a Zuse checkout and Python 3.11+, run `python3 "$ZUSE/scripts/router.py" --lock Cargo.lock --json` from the project root. Also search by workload with `--query` alone. A name match cannot establish compatibility or a bottleneck. Include the strongest compatible released alternative in the comparison even when it outperforms Zuse.
+
 ## Check the versions the application uses
 
 From the target workspace, run the following with the same package, target and feature flags as the workload. This works without installing Zuse.
