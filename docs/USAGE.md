@@ -16,6 +16,8 @@ From a trusted project with an up-to-date Cargo.lock, list binary targets and de
 cargo zuse inspect
 ```
 
+For `tokenizers`, inspection gives separate guidance for each resolved version. It does not upgrade dependencies or apply patches. Check the active dependency path and features with [the agent checklist](../ztoken/#agent-checklist) before changing code.
+
 Choose a short, deterministic workload that produces a checksum or another stable result on standard output. Replace the package name, binary and flags below with those of your program.
 
 ```sh

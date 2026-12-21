@@ -31,6 +31,18 @@ The tuner runs programs repeatedly. Use a safe read-only job that prints stable,
 
 Use available profiling or a focused timing experiment. Rank the largest contributors. Measure a single change at a time. Prefer doing less work before micro-optimizing the same loop. Examples include selecting the visible page before sorting it, combining rank queries, reusing a searcher or avoiding repeated allocation. Check stable ordering, empty inputs, duplicates, late outliers, Unicode and error paths.
 
+## Check the versions the application uses
+
+From the target workspace, run the following with the same package, target and feature flags as the workload. This works without installing Zuse.
+
+```sh
+cargo tree --locked --edges normal
+```
+
+Trace dependencies to the code being measured. For build time, include build dependencies and proc macros. Check the resolved version, source and enabled features before selecting a patch. If there is no current lockfile, use the project's normal resolution process in a disposable checkout. Do not change the user's lockfile just to inspect it.
+
+For example, a project using `tokenizers = "0.23.2"` can still be on 0.23.x even though 1.0.0 is available. Follow the [ztoken checklist](ztoken/#agent-checklist) if WordPiece encoding is a bottleneck. Measure any upstream migration separately from Zuse. If an upgrade is unavailable or breaks required behavior, keep evaluating compatible changes on the existing version.
+
 ## Compare established options
 
 Check [existing options](docs/CHOICES.md) and current upstream implementations before adding code. Record the installed version, the strongest compatible alternative and the proposed Zuse change. Benchmark all three on the same inputs, including the application's current path. Skip duplicate builds when two paths are identical. Test established options even when no Zuse replacement is ready.

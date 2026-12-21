@@ -26,7 +26,7 @@ Rebuild the original and candidate with the same profile. Measure steady traffic
 
 ## BERT tokenization
 
-Start with [tokenizers 1.0.0](https://docs.rs/crate/tokenizers/1.0.0) and reuse the loaded model. For ID-only indexing, compare [ztoken](../ztoken/) on the same documents. Leave legacy punctuation off for 1.0.0 behavior. Verify IDs and special tokens before migrating an index. Keep a tokenizer with native offsets for highlighting.
+Benchmark the version your project uses and reuse the loaded model. Follow the [version checklist](../ztoken/#agent-checklist) to compare an upstream upgrade separately from a Zuse change. For ID-only indexing, compare [ztoken](../ztoken/) on the same documents. Leave legacy punctuation off for 1.0.0 behavior. Verify IDs and special tokens before migrating an index. Keep a tokenizer with native offsets for highlighting.
 
 ## Fragmented network reads
 

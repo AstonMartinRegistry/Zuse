@@ -2,9 +2,26 @@
 
 # ztoken · BERT WordPiece
 
-**Experimental patches**　 /　 [Language results](LANGUAGES.md)　 /　 [Setup](#test-the-patches)　 /　 [Verification](../docs/VERIFY.md)
+**Experimental patches**　 /　 [Agent checklist](#agent-checklist)　 /　 [Language results](LANGUAGES.md)　 /　 [Setup](#test-the-patches)　 /　 [Verification](../docs/VERIFY.md)
 
 ztoken speeds up BERT token ID generation by processing common text in batches, reusing WordPiece lookups and precomputing Unicode normalization. It builds on [SBrandeis’s PR #2893](https://github.com/huggingface/tokenizers/pull/2893). The figures below measure the full stack, including that upstream work.
+
+## Agent checklist
+
+[Hugging Face tokenizers 1.0.0](https://docs.rs/crate/tokenizers/1.0.0) is available on crates.io. Under [Cargo’s version rules](https://doc.rust-lang.org/cargo/reference/specifying-dependencies.html#default-requirements), `tokenizers = "0.23.2"` permits versions from 0.23.2 up to, but excluding, 0.24.0. Running `cargo update` alone cannot move that requirement to 1.0.
+
+1. **Find the active version.** Run `cargo tree --locked --edges normal` in the target project with its usual features. If multiple versions appear, trace each one with `cargo tree --locked --invert tokenizers@0.23.2`, substituting the version found. Check whether another crate controls the dependency.
+2. **Time the current application.** Save its outputs on real inputs and a second independent set. Check the model and verify WordPiece is on the hot path.
+3. **Choose the matching experiment.** Keep changes isolated and compare each to the unchanged application.
+
+| Resolved dependency | First comparison |
+|:--|:--|
+| Unmodified 0.23.2 | Try the standalone [WordPiece patch](wordpiece-0232.patch) on a disposable copy. If an upgrade is viable, benchmark [migration to 1.0](https://huggingface.co/docs/tokenizers/main/en/migration) independently. |
+| 1.0.0 | Use the released crate as the control. Test the [pinned development stack](#test-the-patches) separately with legacy punctuation off. |
+| Other version or fork | Verify the source and API. Keep the existing implementation if the patch base does not match. |
+| No WordPiece workload | Skip ztoken and continue with the [optimization guide](../OPTIMIZE.md#match-a-component). |
+
+Compare IDs, row lengths, masks, padding, truncation, special tokens and any required offsets before timing. Include multilingual punctuation and empty input. Keep the existing encoder if required behavior changes. Report the measured gain from each change separately. The table below uses 1.0.0 as its baseline.
 
 ## Comparison with tokenizers 1.0.0
 
@@ -46,4 +63,4 @@ Use a disposable checkout of [the pinned upstream commit](https://github.com/hug
 3. Apply [03-punctuation.patch](03-punctuation.patch) and put [bert_release.bin](bert_release.bin) in `tk-encode/src/pre_tokenizers/`. The feature is optional. [Generate](generate_punctuation.rs) and [verify](verify_punctuation.rs) the 8,064-byte table with the pinned legacy rules.
 4. Compare all IDs and lengths with your existing tokenizer before timing. Use the [language report](LANGUAGES.md#method) to check the published calculations.
 
-The separate [WordPiece patch](wordpiece-0232.patch) applies only to unmodified 0.23.2. Never combine it with the three patches above.
+Keep the standalone 0.23.2 patch separate from this three-patch experiment.

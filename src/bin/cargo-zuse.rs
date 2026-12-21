@@ -30,6 +30,13 @@ const PROFILES: [(&str, &str); 4] = [
 fn cargo() -> Command {
     Command::new(env::var_os("CARGO").unwrap_or_else(|| "cargo".into()))
 }
+fn tokenizer_advice(version: &str) -> &'static str {
+    match version {
+        "0.23.2" => "Time the current encoder first. Only unmodified 0.23.2 can use wordpiece-0232.patch. Evaluate migration to 1.0 separately.",
+        "1.0.0" => "Use this version as the control. Test ztoken separately on its pinned upstream commit with legacy punctuation disabled.",
+        _ => "Keep this version as the control. Check its source and API before testing alternatives. No direct version match for the Zuse patches.",
+    }
+}
 fn inspect(offline: bool) -> Result<()> {
     let mut cmd = cargo();
     cmd.args(["metadata", "--format-version", "1", "--locked"]);
@@ -80,11 +87,18 @@ fn inspect(offline: bool) -> Result<()> {
         if versions.len() > 1 {
             println!("Review duplicate packages: {name} {} (check cargo tree -d before changing versions)",versions.join(", "));
         }
+        if name == "tokenizers" {
+            for version in &versions {
+                println!("  tokenizers {version} — {}", tokenizer_advice(version));
+            }
+            println!("  Trace the active dependency with cargo tree --locked. Compare every token ID, special token and required offset before timing.");
+            println!("  Guide: https://github.com/AstonMartinRegistry/Zuse/tree/main/ztoken#agent-checklist");
+            continue;
+        }
         let note = match name.as_str() {
    "serde_json"=>"For many changing JSON Pointer paths, compare the optional zjson feature with standard lookups. Prepare repeated paths once.",
    "miniz_oxide"=>"Measure one-shot and streaming buffers separately. Track peak RSS and level changes.",
    "unicode-normalization"=>"Match Unicode tables exactly and measure NFC/NFKC on your languages.",
-   "tokenizers"=>"Check original byte offsets and IDs before timing WordPiece changes.",
    "tokio"|"rayon"=>"Measure thread count, concurrency and tail latency on representative requests.",
    "syn"|"proc-macro2"=>"Measure clean and incremental builds independently with cargo build --timings.",
    "glob"|"pest"|"heck"=>"See the text review for input-specific fast paths.",
@@ -394,6 +408,22 @@ fn main() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn tokenizer_guidance_requires_an_exact_version() {
+        assert!(tokenizer_advice("0.23.2").contains("wordpiece-0232.patch"));
+        assert!(tokenizer_advice("1.0.0").contains("legacy punctuation disabled"));
+        for version in [
+            "0.23.1",
+            "0.23.20",
+            "1.0.0-rc.6",
+            "1.0.1",
+            "1.0.1-dev.0",
+            "?",
+        ] {
+            assert!(tokenizer_advice(version).contains("No direct version match"));
+        }
+    }
+
     #[test]
     fn decision() {
         let (s, w) = score(&[[100, 90], [100, 91], [100, 92], [100, 110]]);

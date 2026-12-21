@@ -8,6 +8,16 @@
 
 Zuse is a Rust performance toolkit. The [agent instruction](OPTIMIZE.md) guides your coding agent through four areas and tests which changes work best together on your workload.
 
+### Give your agent one instruction
+
+```text
+Use https://github.com/AstonMartinRegistry/Zuse/blob/main/OPTIMIZE.md to optimize this Rust project. Benchmark the current code and dependency versions first. Test relevant Zuse changes, library upgrades and build settings separately, then together. Keep only safe, repeatable wins that preserve behavior. Report measurements and remaining risks.
+```
+
+Any coding agent with repository access can read [OPTIMIZE.md](OPTIMIZE.md) directly. With a local Zuse checkout, substitute the path to that file for the URL. The Cargo tuner is optional.
+
+### Where Zuse looks for gains
+
 - **Build** — Explore how Rust compiles your project. `zbuild` tests Cargo release settings, including link-time optimization, without changing your source code.
 - **Algorithms** — Replace expensive operations in your code with reusable routines for sorting, searching, computing statistics and processing data.
 - **Crates** — Speed up work handled by dependencies. Zuse provides patches for specific versions of existing Rust crates and standalone alternatives for specialized tasks.
@@ -55,19 +65,11 @@ The JSON lookup helper is available with the optional [`zjson` feature](docs/USA
 | Workload | Established option | Zuse alternative |
 |:--|:--|:--|
 | Frequent allocation of response buffers | [Test mimalloc against Rust System](docs/CHOICES.md#memory-allocation) | [zalloc](zalloc/) passed targeted fork tests. With [reusable buffer slots](zalloc/#reusing-buffer-slots), mimalloc won 11 of 12 unpaced confirmation pairs at 80 slots per worker. |
-| BERT tokenization | [Reuse a released Hugging Face tokenizer](docs/CHOICES.md#bert-tokenization) | [ztoken](ztoken/) accelerates ID generation. Keep an offset-capable encoder for highlighting. |
+| BERT tokenization | [Check the project’s tokenizer version](ztoken/#agent-checklist) | 1.0.0 is available on crates.io. Projects using `tokenizers = "0.23.2"` stay on 0.23.x until the requirement changes. [Compare the options](docs/CHOICES.md#bert-tokenization). |
 | Small, fragmented reads | [Preallocate a BytesMut buffer](docs/CHOICES.md#fragmented-network-reads) | [Bounded reader example](zio/fragmented.rs) using bytes. Earlier 4 KiB preallocation tests reached 2.91–3.15× vs starting empty. |
 | Huffman decoding | [Check format compatibility and compare optimized decoders](docs/CHOICES.md#huffman-decoding) | [zhuff](zhuff/) uses a different frame format. Zstandard HUF won on all six real-file slices. |
 
 [Compare measurements, trade-offs and setup steps](docs/CHOICES.md)
-
-### Give your agent one instruction
-
-```text
-Use https://github.com/AstonMartinRegistry/Zuse/blob/main/OPTIMIZE.md to optimize this Rust project. Compare my current code, established libraries and relevant Zuse optimizations. Test changes separately and together with build tuning. Keep only safe, verified changes with all identified edge cases covered. Report measured gains and unresolved risks.
-```
-
-Your agent can read [OPTIMIZE.md](OPTIMIZE.md) directly on GitHub or use a local checkout.
 
 <details>
 <summary>Browse the interactive field guide offline</summary>
