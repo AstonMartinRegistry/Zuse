@@ -84,8 +84,8 @@
     "ztoken",
     "BERT WordPiece",
     "Patch",
-    "Load the released encoder on the first match to retrieve native byte offsets. Keep exact ID comparisons on replayed documents.",
-    "Two 6,000-row streams included startup and teardown. The advantage appeared by batch four. One-off jobs and high hit rates can lose. The 12.96–14.40× development result applies to a first ID-only batch with models already loaded."
+    "Generate WordPiece IDs for indexing and compare every row against your existing tokenizer.",
+    "Measured against tokenizers 1.0.0 with models loaded. The timed stack enabled legacy punctuation. Leave it off for 1.0.0 behavior. Native offsets are unavailable."
   ],
   [
     3,

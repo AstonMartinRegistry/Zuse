@@ -1,0 +1,32 @@
+file_id,locale,language,rows
+1,bg,Bulgarian,2656
+2,bn,Bengali,2437
+3,cs,Czech,4768
+4,es,Spanish,4924
+5,fa,Persian,848
+6,fi,Finnish,2718
+7,hu,Hungarian,5760
+8,id,Indonesian,13104
+9,ka,Georgian,3257
+10,nl,Dutch,8002
+11,pl,Polish,7741
+12,pt_BR,Portuguese (Brazil),3792
+13,ro,Romanian,3049
+14,sr,Serbian,4531
+15,sv,Swedish,7157
+16,ta,Tamil,8368
+17,th,Thai,4891
+18,tr,Turkish,12818
+19,uk,Ukrainian,15306
+20,zh_TW,Traditional Chinese,3923
+21,ar,Arabic,215
+22,de,German,511
+23,el,Greek,426
+24,en,English,371
+25,fr,French,847
+26,he,Hebrew,504
+27,hi,Hindi,88
+28,ja,Japanese,155
+29,ko,Korean,298
+30,ru,Russian,232
+31,vi,Vietnamese,210

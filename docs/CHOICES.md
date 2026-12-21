@@ -26,11 +26,7 @@ Rebuild the original and candidate with the same profile. Measure steady traffic
 
 ## BERT tokenization
 
-**Start with [tokenizers 1.0.0](https://docs.rs/crate/tokenizers/1.0.0)** for new ID-only benchmarks. Compare the [three-patch development stack](../ztoken/#comparison-with-tokenizers-100) only when the model and output requirements match.
-
-**For applications pinned to [tokenizers 0.23.2](https://docs.rs/tokenizers/0.23.2/tokenizers/tokenizer/struct.TokenizerImpl.html#method.encode_fast).** Load the tokenizer once when the process handles multiple requests. Test `encode_fast` for ID-only callers. Keep `encode` if callers use offsets for highlighting. Verify IDs, special tokens and punctuation on the exact model. Time model loading and repeated calls separately.
-
-**Zuse status** — [ztoken](../ztoken/) now has an opt-in compatibility table that passed the tested punctuation cases. The development API still lacks native offsets. A separate experimental WordPiece loader reduced median load time from 24.75 to 11.02 ms on a reserved sample against 0.23.2, but repeated single-row calls lost up to about 10% of throughput. The loader is a research result, separate from the packaged patch. Neither qualifies as a general replacement.
+Start with [tokenizers 1.0.0](https://docs.rs/crate/tokenizers/1.0.0) and reuse the loaded model. For ID-only indexing, compare [ztoken](../ztoken/) on the same documents. Leave legacy punctuation off for 1.0.0 behavior. Verify IDs and special tokens before migrating an index. Keep a tokenizer with native offsets for highlighting.
 
 ## Fragmented network reads
 
@@ -46,4 +42,4 @@ Rebuild the original and candidate with the same profile. Measure steady traffic
 
 ## How to read the results
 
-All figures are workload-specific Linux x86-64 experiments. The allocator comparison used eight alternating pairs with fresh processes. The buffer tests used eight pairs per input. The tokenizer study used two BERT models with a warm filesystem cache. The Huffman comparison used 12 alternating pairs per file and repeated with reversed file order. Reproduce results on your own hardware before adopting a change. See the [agent instruction](../OPTIMIZE.md) for acceptance criteria.
+All figures are workload-specific Linux x86-64 experiments. The allocator comparison used eight alternating pairs with fresh processes. The buffer tests used eight pairs per input. The tokenizer tests measured warm ID generation with models already loaded. The Huffman comparison used 12 alternating pairs per file and repeated with reversed file order. Reproduce results on your own hardware before adopting a change. See the [agent instruction](../OPTIMIZE.md) for acceptance criteria.
