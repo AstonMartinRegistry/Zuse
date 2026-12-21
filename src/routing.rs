@@ -6,6 +6,10 @@ use crate::{phase3, route::Route};
 /// One input is an ordered batch of independent rows.
 pub type Rows = [Vec<u8>];
 pub type Batch<I, B, C> = Route<I, usize, fn(&I) -> Option<usize>, B, C>;
+/// A decimal writer calibrated for batches of unsigned integers.
+pub type DecimalBatch<B> = Batch<[u32], B, fn(&[u32]) -> String>;
+/// A byte sorter calibrated for batches of rows.
+pub type SortedBatch<B> = Batch<Rows, B, fn(&Rows) -> Vec<u8>>;
 pub type Flags<B> = Batch<Rows, B, fn(&Rows) -> Vec<bool>>;
 
 fn sampled<T>(items: &[T]) -> impl Iterator<Item = &T> {
@@ -22,10 +26,7 @@ fn small_ids(xs: &[u32]) -> Option<usize> {
 }
 
 /// Format unsigned decimal numbers, one LF after every value.
-pub fn decimal<B: Fn(&[u32]) -> String>(
-    base: B,
-    inputs: &[&[u32]],
-) -> Batch<[u32], B, fn(&[u32]) -> String> {
+pub fn decimal<B: Fn(&[u32]) -> String>(base: B, inputs: &[&[u32]]) -> DecimalBatch<B> {
     Route::calibrate(
         small_ids,
         base,
@@ -67,10 +68,7 @@ fn clustered(rows: &Rows) -> Option<usize> {
 }
 
 /// Sort each row independently and concatenate its bytes in row order.
-pub fn sort<B: Fn(&Rows) -> Vec<u8>>(
-    base: B,
-    inputs: &[&Rows],
-) -> Batch<Rows, B, fn(&Rows) -> Vec<u8>> {
+pub fn sort<B: Fn(&Rows) -> Vec<u8>>(base: B, inputs: &[&Rows]) -> SortedBatch<B> {
     Route::calibrate(
         clustered,
         base,

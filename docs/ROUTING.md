@@ -27,14 +27,15 @@ Run the application's release checks on the selected configuration. Preserve com
 From a checkout with Python 3.11 or later, run the following commands.
 
 ```sh
-python3 scripts/router.py --project /path/to/rust-project --json
+python3 scripts/router.py --project /path/to/rust-project --summary
+python3 scripts/router.py --project /path/to/rust-project --operation record-reuse --json
 python3 scripts/router.py --profiles
 python3 scripts/router.py --route sort/clustered83x11
 python3 scripts/router.py --route utf8/variable_languages --json
 python3 scripts/router.py --route search/forward/16
 ```
 
-The first command reads Rust source and the root lockfile locally. It returns candidate locations, implementation steps, required checks and matching profiles. Verify the operation with a profiler. A source match cannot establish input distribution or semantics.
+The first command reads Rust source and the root lockfile locally. The summary groups comparisons by operation. Add `--json` for structured output. Replace `--summary` with `--operation ID --json` for implementation steps, checks and matching profiles. Verify the operation with a profiler. A source match cannot establish input distribution or semantics.
 
 The four specialized entries in [optimizations.json](../optimizations.json) include 92 measured profiles. Each profile records the direct candidate, Rust dispatch API, compatible controls, speedup range and how many of six measurements met both thresholds. Choose a profile only if the actual operation and data match the linked benchmark. For other workloads, follow the catalog's controls and use a custom route when appropriate.
 

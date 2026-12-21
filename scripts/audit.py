@@ -16,8 +16,12 @@ for filename in sorted(tracked):
         for rel in re.findall(r'\]\(([^)]+)\)', f.read_text()):
             if rel.startswith(('https://','http://','#')): continue
             p=(f.parent/rel.split('#')[0]).resolve()
-            if p.is_dir(): p=p/'README.md'
-            assert p.relative_to(root).as_posix() in tracked,(filename,rel)
+            target = p.relative_to(root).as_posix()
+            if p.is_dir():
+                # GitHub links to raw sample directories need tracked contents.
+                assert any(name.startswith(target + '/') for name in tracked), (filename, rel)
+            else:
+                assert target in tracked, (filename, rel)
 modules=json.loads((root/'scripts/modules.json').read_text())
 assert (root/'README.md').read_text().count('| Module | Measured result | Baseline | When to use it |') == len({m[0] for m in modules})
 for _,name,*_ in modules:
@@ -31,4 +35,9 @@ for _,name,*_ in modules:
 export = subprocess.check_output([sys.executable, '-B', 'scripts/router.py', '--catalog'], cwd=root)
 assert export == (root/'optimizations.json').read_bytes(), 'Regenerate optimizations.json with scripts/router.py --catalog'
 assert f"Browse all {len(json.loads(export)['optimizations'])} workload comparisons" in (root/'README.md').read_text()
+for sample in ("routed-six-b511b27", "selected-six-b41b11c", "selected-six-2715a6f"):
+    folder = root / "docs/samples" / sample
+    actual = subprocess.check_output([sys.executable, "-B", folder / "report.py"], cwd=root)
+    assert actual == (folder / "results.txt").read_bytes(), sample
+subprocess.run([sys.executable, "-B", root / "docs/samples/record-reuse/alloc/report.py"], check=True)
 print(len(tracked),'tracked files,',len(modules),'components, local links and SVG markup OK')

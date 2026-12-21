@@ -147,6 +147,23 @@ input.oninput=filter;filter();
 </script></html>""")
 
 
+def summarize(rows):
+    """Group alternative implementations without treating a source match as a win."""
+    groups = {}
+    for row in rows:
+        op = row["operation"]
+        group = groups.setdefault(op, dict(operation=op, comparisons=0, locations=[],
+                                           locked_versions={}, bundles=[]))
+        group["comparisons"] += 1
+        for loc in row.get("locations", []):
+            if loc not in group["locations"] and len(group["locations"]) < 3:
+                group["locations"].append(loc)
+        group["locked_versions"].update(row.get("locked_versions", {}))
+        if row["bundle"] and row["bundle"] not in group["bundles"]:
+            group["bundles"].append(row["bundle"])
+    return list(groups.values())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--route", metavar="PROFILE", help="Choose a benchmark priority, e.g. utf8/variable_ascii")
@@ -156,12 +173,19 @@ def main():
     inputs.add_argument("--project", type=Path, help="Read Cargo.lock and Rust source for clues only")
     parser.add_argument("--bundle", choices=sorted(BUNDLES))
     parser.add_argument("--area", choices=sorted({r["area"] for r in RECIPES.values()}))
+    parser.add_argument("--operation", help="Exact operation ID from the summary")
+    parser.add_argument("--summary", action="store_true",
+                        help="Group matching comparisons by operation. Use --json for agents.")
     parser.add_argument("--catalog", action="store_true", help="Export the complete GitHub JSON catalog")
     parser.add_argument("--query", default="")
     fmt = parser.add_mutually_exclusive_group()
     fmt.add_argument("--html", action="store_true")
     fmt.add_argument("--json", action="store_true")
     args = parser.parse_args()
+    if (args.summary or args.operation) and (args.route is not None or args.profiles or args.catalog):
+        parser.error("--summary and --operation filter comparisons only")
+    if args.summary and args.html:
+        parser.error("Use --summary with text or --json")
     if args.route is not None or args.profiles:
         if (args.project or args.lock or args.bundle or args.area or args.query or args.catalog
                 or args.html or (args.route is not None and args.profiles)):
@@ -198,10 +222,25 @@ def main():
             names = {pkg["name"] for pkg in tomllib.load(stream).get("package", [])}
     rows = [r for r in pool
             if (args.area is None or args.area == r["area"])
+            and (args.operation is None or args.operation == r["operation"])
             and (args.bundle is None or args.bundle == r["bundle"])
             and (names is None or names.intersection(r["crates"]))
             and args.query.casefold() in " ".join(str(v) for k, v in r.items() if k != "source").casefold()]
-    if args.html:
+    if args.summary:
+        groups = summarize(rows)
+        if args.json:
+            print(json.dumps(groups, ensure_ascii=False, indent=2))
+        elif not groups:
+            print("No matching operations. Try removing filters.")
+        else:
+            print(f"{len(groups)} operations · {len(rows)} comparisons · verify with a profiler")
+            for group in groups:
+                loc = next(iter(group["locations"]), None)
+                hint = (f"{loc['file']}:{loc['line']}" if loc else
+                        ", ".join(group["locked_versions"]) or "catalog")
+                print(f"{group['operation']:<24} {group['comparisons']:>2}  {hint}")
+            print("Replace --summary with --operation ID to see controls and checks.")
+    elif args.html:
         render(rows)
     elif args.json:
         print(json.dumps(rows, ensure_ascii=False, indent=2))

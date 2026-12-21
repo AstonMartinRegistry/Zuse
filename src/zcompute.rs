@@ -36,9 +36,9 @@ pub fn square_f64(n: usize, a: &[f64], b: &[f64], out: &mut [f64]) -> bool {
                     }
                 }
             }
-            for r in 0..rows {
+            for (r, row) in acc.iter().take(rows).enumerate() {
                 let start = (i + r) * n + j;
-                out[start..start + cols].copy_from_slice(&acc[r][..cols]);
+                out[start..start + cols].copy_from_slice(&row[..cols]);
             }
         }
     }

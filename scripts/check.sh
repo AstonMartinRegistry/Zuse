@@ -7,6 +7,9 @@ python3 -B docs/samples/routing/report.py
 python3 -B docs/samples/phase-three/report.py | cmp - docs/samples/phase-three/results.csv
 python3 -B docs/samples/phase-three/report.py docs/samples/phase-three/repeat | cmp - docs/samples/phase-three/repeat/results.csv
 cargo test --locked --release --no-default-features
+cargo test --locked --release --features zjson-parse
+cargo test --locked --release --features zjson-parse,zjson --test typed_json
+cargo test --locked --release --features zjson,serde_json/preserve_order --test check_pointer
 cargo test --locked --release --features phase3 --test routing
 cargo test --locked --release --all-features
 cargo test --locked --release --manifest-path zhuff/Cargo.toml --lib

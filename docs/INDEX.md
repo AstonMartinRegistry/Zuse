@@ -4,6 +4,7 @@ The root Cargo crate installs the portable library and optional tuner. Patch fol
 
 | Category | Folder | Role | Integration |
 |---|---|---|---|
+| Routing | [Build-time selection](ROUTING.md#build-time-selection) | Compare compiled implementations on two inputs | Cargo command |
 | Routing | [Calibration](../src/route.rs) | Compare pure functions on local data | Root API |
 | Routing | [Batch routes](../src/routing.rs) | Sort, UTF-8, decimal and literal search | Cargo feature `phase3` |
 | Routing | [Evidence](../scripts/evidence.py) | Generate benchmark priorities from both passes | [Agent CLI](ROUTING.md) |
@@ -22,6 +23,7 @@ The root Cargo crate installs the portable library and optional tuner. Patch fol
 | Crates | [zembed](../zembed/) | CPU embeddings | Patch |
 | Crates | [zhuff](../zhuff/) | Huffman decoder | Standalone crate |
 | Systems | [mimalloc](../mimalloc/) | Response buffer allocation | Third-party crate |
+| Systems | [zsystem](samples/record-reuse/) | Record buffers and recurring string keys | Cargo feature `zsystem` |
 | Systems | [bytes](../bytes/) | BytesMut preallocation for fragmented reads | Third-party crate |
 | Systems | [zray](../zray/) | Ray queries | Standalone crate |
 | Systems | [zweb](../zweb/) | HTTP handlers | Application diff |

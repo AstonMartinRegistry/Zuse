@@ -2,9 +2,23 @@
 
 Use this file as the agent instruction. Work in the user's target project. Keep Zuse itself separate. If you have only this URL, read the instructions on GitHub or clone `https://github.com/dkkgto/Zuse.git` into a new temporary directory. Never upload the target project or its inputs.
 
+## First pass
+
+1. Read the target instructions and preserve local changes. [Measure the current release build](#establish-the-baseline) and reserve a second input. Identify the hot operation and its output contract.
+2. From the Zuse checkout, scan the target with Python 3.11+. Use the compact summary first. Replace the sample path and operation with the actual project and a matching operation ID.
+
+```sh
+python3 scripts/router.py --project ../my-rust-project --summary --json
+python3 scripts/router.py --project ../my-rust-project --operation record-reuse --json
+```
+
+3. Use `locations` and `locked_versions` as clues. Check `method`, `bundle`, `change`, `check` and `verify` in the detailed output. Profile before editing. When there is no match, follow the measured bottleneck.
+4. Compare one compatible change at a time. Use [select](docs/ROUTING.md#build-time-selection) for feature-gated implementations, [tune](docs/USAGE.md#try-the-tuner) for compiler profiles or the project's own harness for a library or service.
+5. Confirm on the reserved input, run the project's tests and [report the result](#return-a-short-performance-report). Preserve the baseline if a gain fails confirmation or behavior differs.
+
 ## Route the workload
 
-Use [intelligent routing](docs/ROUTING.md) by default when investigating a bottleneck. From the Zuse checkout run `python3 scripts/router.py --project /path/to/target --json` or inspect the catalog directly. Confirm the hot operation, output contract and input distribution. Source matches alone are insufficient.
+Use [intelligent routing](docs/ROUTING.md) to investigate the measured bottleneck. If Python is unavailable, read the [catalog](optimizations.json) directly.
 
 For entries with `profiles`, use the closest matching measured case. On `benchmark_candidate`, test the direct implementation with a compatible deployed baseline and the strongest applicable control. On `prefer_control`, prioritize the listed controls. Without a matching case, preserve the original while collecting local evidence. Keep the source project private. The scanner never executes the target.
 

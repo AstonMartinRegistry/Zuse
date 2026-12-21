@@ -1,5 +1,7 @@
 # What each measurement compares
 
+Start with the [latest six-program comparison](samples/selected-six-2715a6f/) for application results or [the Crate Map](ROUTER.md) for individual operations.
+
 [Additional API measurements, patch comparisons and regressions](COVERAGE.md)
 
 The baseline is the function, upstream dependency or application pattern being replaced. For a throughput ratio above 1, larger is faster. A measurement describes the named workload only. Missing comparisons stay unscored. [Release criteria](../OPTIMIZE.md) apply separately to every change.

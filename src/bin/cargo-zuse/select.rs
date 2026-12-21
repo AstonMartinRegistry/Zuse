@@ -134,12 +134,13 @@ pub(super) fn select(mut x: Options) -> Result<()> {
         x.out.join("results.json"),
         serde_json::to_vec_pretty(&info)?,
     )?;
+    let label = builds[best]["profile"].as_str().unwrap_or("baseline");
     println!(
-        "Selected {} with features {:?}\n{}",
-        builds[best]["profile"],
-        plans[best],
-        bins[best].display()
+        "Selected {label} · features {}",
+        plans[best].as_deref().unwrap_or("defaults")
     );
+    println!("Binary  {}", bins[best].display());
+    println!("Report  {}", x.out.join("results.json").display());
     Ok(())
 }
 

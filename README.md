@@ -6,11 +6,31 @@
 
 </div>
 
-**Zuse is a Rust performance toolkit for developers and coding agents.** It helps you compare standard Rust, released crates and Zuse algorithms on your hardware. For stable workloads, [build-time selection](docs/ROUTING.md#build-time-selection) compares release binaries and keeps the fastest confirmed implementation without runtime calibration.
+**Zuse helps you find faster Rust code for your workload.** Compare your existing implementation with standard Rust, released crates and Zuse algorithms. Keep the changes that preserve output and win on a second input.
 
-### 1.494× across six Rust workloads with build-time selection
+**[Research preview](NOTICE.md)** · [Try the demo](docs/USAGE.md#run-the-demo) · [Find an optimization](docs/ROUTER.md) · [See what ships](docs/INDEX.md)
 
-The [six-program benchmark](docs/samples/selected-six-2715a6f/) measured **1.49386×** with automatic selection and **1.49532×** with a manual combination against stock Rust. The updated selector chose packaged `zsystem` for allocation. Across all six applications, the automatic build used about 33% less elapsed time on a geometric-mean basis. Gains vary by workload.
+### Start here
+
+**Using an agent?** Paste this into your project's chat.
+
+```text
+Follow https://github.com/dkkgto/Zuse/blob/main/OPTIMIZE.md to profile this Rust project, test matching optimizations and keep only verified, repeatable gains. Report before and after timings and any trade-offs.
+```
+
+**Working directly?** Scan a project with Python 3.11+ and Git. The scan reads Rust files and Cargo metadata locally without running the project.
+
+```sh
+git clone https://github.com/dkkgto/Zuse.git
+cd Zuse
+python3 scripts/router.py --project ../my-rust-project --summary
+```
+
+Replace `../my-rust-project` with your project path. For a runnable example, use `docs/samples/record-reuse`. Pick an operation from the summary and [compare alternatives](docs/USAGE.md#choose-a-tool).
+
+### 1.494× across six Rust workloads
+
+The [six-program benchmark](docs/samples/selected-six-2715a6f/) measured **1.494×** with automatic selection and **1.495×** with a manual combination against stock Rust. The automatic build reduced elapsed time by about 33% on a geometric-mean basis. Results varied from 1.10× for Huffman coding to 3.48× for HTTP. Scanning alone makes no changes.
 
 ```
 ZUSE
@@ -27,15 +47,9 @@ ZUSE
 
 When a shopper asks for 20 products, the server can select just those rows and keep equal prices in their original order. With the same data layout, [page selection alone](zsort/#numeric-pages-on-a-read-only-catalog) cut CPU cycles by **13.6%** on the web workload.
 
-**Give your agent one instruction**
-
-```text
-Follow https://github.com/dkkgto/Zuse/blob/main/OPTIMIZE.md to profile this Rust project, test matching optimizations and keep only verified, repeatable gains.
-```
-
 ![Build](art/build.svg)
 
-Tune how Cargo compiles your project. [Compare release profiles](zbuild/RESULTS.md) or [see the six-application benchmark](docs/COMBINED.md).
+Tune how Cargo compiles your project. [Compare release profiles](zbuild/RESULTS.md) or [see the six-application benchmark](docs/samples/selected-six-2715a6f/).
 
 | Module | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|
@@ -61,7 +75,7 @@ Reduce the work required to sort, search, aggregate and process data. [Adaptive 
 
 ![Crates](art/crates.svg)
 
-Choose a dependency, enable a Cargo feature or apply a version-specific patch. [Browse all 51 comparisons](docs/ROUTER.md).
+Choose a dependency, enable a Cargo feature or apply a version-specific patch. [Browse all 51 workload comparisons](docs/ROUTER.md).
 
 | Module | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|

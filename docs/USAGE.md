@@ -2,9 +2,42 @@
 
 Zuse helps you test build settings on your Rust project and use faster algorithms where they fit. The Cargo command is optional. The root crate forbids unsafe Rust. The optional JSON parser dependency includes reviewed unsafe code for string handling.
 
+## Run the demo
+
+Use a checkout of this repository or the complete source bundle. The preview includes local dependencies and is unavailable through crates.io. Use Rust 1.88 or newer. The scanner needs Python 3.11 or newer. Review [use and attribution](../NOTICE.md) before adopting code.
+
+From a fresh checkout, try the included record formatter. These commands for macOS and Linux install the tool under a new temporary directory and run the example in a subshell. Your project and shell configuration stay unchanged.
+
+```sh
+(
+  set -eu
+  run="$(mktemp -d)"
+  cargo install --path . --locked --features tuner --bin cargo-zuse --root "$run/tool"
+  export PATH="$run/tool/bin:$PATH"
+  cd docs/samples/record-reuse
+  cargo zuse select --bin record-reuse --candidate reuse \
+    --out "$run/results" --confirm-arg confirm -- screen
+)
+```
+
+Look for **Selected candidate-1** or **Selected baseline**. The first means buffer reuse won twice. The second keeps the original implementation. Either outcome is valid. The tool prints the measured binary and report paths. A changed output or failed job stops selection. [Read the example](samples/record-reuse/).
+
+## Choose a tool
+
+| Goal | Start with | Result |
+|---|---|---|
+| Find relevant code | `python3 scripts/router.py --project ../my-rust-project --summary` | Candidate operations with source locations or dependency clues |
+| Understand a match | `python3 scripts/router.py --operation record-reuse` | Controls, changes, limits and checks |
+| Find your binary | `cargo zuse inspect` | Cargo targets, features and dependency hints |
+| Compare build settings | [cargo zuse tune](#try-the-tuner) | Compiler profile measurements |
+| Compare implementations | [cargo zuse select](ROUTING.md#build-time-selection) | A measured binary and its feature set |
+| Use an API directly | [Cargo features](#optional-crate-bundles) | Only the modules you enable |
+
+Run Python commands from Zuse. Run installed Cargo commands from your target project. Replace the example path and operation with your own. The scanner never rewrites code. Add the alternatives you want to test behind Cargo features before using `select`. For a server or library use a representative benchmark harness.
+
 ## Intelligent routing
 
-The root API [Route::calibrate](../src/route.rs) compares two supplied functions on each of your calibration batches. Use the [routing guide and Rust example](ROUTING.md) to enable the four built-in batch routes. Profile recommendations work without installing the library.
+Prefer build-time selection for stable workloads. For batches that change over time, the root API [Route::calibrate](../src/route.rs) compares two supplied functions on each of your calibration batches. Use the [routing guide and Rust example](ROUTING.md) to enable the four built-in batch routes. Profile recommendations work without installing the library.
 
 ## Optional crate bundles
 
@@ -28,7 +61,7 @@ zuse = { path = "../Zuse", features = ["ztext", "zio", "zsort"] }
 | `zmap` | `sum_by_key`, `aggregate`, `aggregate_borrowed` | Sum u64 values by string with checked overflow or combine values with custom callbacks. |
 | `zutf8` | `verify`, `from_utf8` | Compare smoothutf8 for boolean checks and simdutf8 for complete buffers with error positions. Keep standard Rust for small or frequently invalid data when it wins. |
 | `zbase64`, `zlz4` | `zcompress::base64`, `zcompress::lz4` | Use base64-simd and lz4_flex raw blocks. Enable both with `zcompress`. Preserve alphabet, padding, output bounds and frame format. |
-| `zsystem` | `ResponseBuffer`, [RecordBuffers and increment](samples/record-reuse/) | Reuse a byte buffer. Oversized capacity is released on the next write. No global allocator change or secure erasure. |
+| `zsystem` | `ResponseBuffer`, [RecordBuffers and increment](samples/record-reuse/) | Reuse byte or record buffers and count recurring keys. Oversized capacity is released on the next write. No global allocator change or secure erasure. |
 | `zjson`, `zjson-parse` | `resolve`, `resolve_mut`, `zjson_parse::from_slice` | Enable the paths for dynamic lookup and typed parsing independently. See the compatibility details below. |
 
 ### Percentiles and top rows together

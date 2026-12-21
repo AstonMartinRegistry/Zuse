@@ -14,6 +14,16 @@ def run(*args):
 
 
 class RouterTest(unittest.TestCase):
+    def test_summary(self):
+        rows = json.loads(run("--json"))
+        groups = json.loads(run("--summary", "--json"))
+        self.assertEqual(len(groups), len({r["operation"] for r in rows}))
+        self.assertEqual(sum(g["comparisons"] for g in groups), len(rows))
+        self.assertEqual(json.loads(run("--operation", "record-reuse", "--json")),
+                         [r for r in rows if r["operation"] == "record-reuse"])
+        self.assertIn(b"--operation", run("--summary"))
+        self.assertEqual(json.loads(run("--operation", "absent", "--summary", "--json")), [])
+
     def test_bundles(self):
         catalog = json.loads(run("--catalog"))
         self.assertEqual(catalog["bundles"]["ztext"]["itoa"], "zuse::ztext::itoa")
@@ -82,6 +92,10 @@ class RouterTest(unittest.TestCase):
                 (project / "src/link.rs").symlink_to(skipped)
             before = code.read_bytes()
             result = json.loads(run("--project", project, "--json"))
+            summary = json.loads(run("--project", project, "--summary", "--json"))
+            hit = next(g for g in summary if g["operation"] == "pagination")
+            self.assertEqual(hit["locations"][0]["file"], "src/lib.rs")
+            self.assertNotIn("profiles", hit)
             self.assertEqual(before, code.read_bytes())
             self.assertFalse((project / "Cargo.lock").exists())
             self.assertFalse(any(r["operation"] == "typed-json" for r in result))

@@ -1,8 +1,10 @@
 # Verify the checkout
 
+For the complete release check, run `bash scripts/verify-release.sh` from a clean Git checkout. Use a current stable Rust toolchain, Git and Python 3.11+. The script validates the catalog, benchmark records, parser sources, tests, package metadata and extracted source bundle. The standalone Cargo archive needs local overrides for zio, zmap and the JSON parser. Distribute the full source tree for this preview. Review [the usage terms](../NOTICE.md) before sharing it.
+
 Run `bash scripts/check.sh` to verify the routing profiles against both sets of recorded results, the local matcher, default features and optional batch routes. Follow the [held-out benchmark](samples/routing/) to test the routing decision on this CPU. The selected implementation can vary. Run `bash scripts/package-source.sh` to verify the catalog and tests from the extracted archive.
 
-Run commands from the repository root. The root crate uses Rust 2021. The command and the isolated experimental crates were tested with Rust 1.100 on Linux x86-64. The allocator targets Linux. The declared root minimum Rust version is 1.88 and has not been checked independently.
+Run commands from the repository root. The root crate uses Rust 2021. The command and the isolated experimental crates were tested with Rust 1.100 on Linux x86-64. The allocator targets Linux. The root crate passed `cargo +1.88.0 check --release --locked --all-features --all-targets` on Apple Silicon. The separate benchmark projects may require newer toolchains.
 
 ```sh
 cargo test --locked --release --all-features

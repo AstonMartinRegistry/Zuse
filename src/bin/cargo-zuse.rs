@@ -11,13 +11,31 @@ use std::{
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 #[path = "cargo-zuse/select.rs"]
 mod select;
-const HELP: &str = "cargo zuse inspect [--offline]
-cargo zuse select --bin NAME --out NEW_DIRECTORY --candidate FEATURE[,FEATURE]... --confirm-arg ARG [--pairs 10] [other tune options] -- ARGS...
-cargo zuse tune --bin NAME --out NEW_DIRECTORY [--package NAME] [--features A,B] [--offline] [--pairs 6] [--timeout 60] [--confirm-arg ARG]... [-- ARGS...]
-Run from your project. Cargo.lock is required. Use only trusted finite commands that can
-be run repeatedly without side effects. Standard input is closed. Standard output must
-be deterministic, nonempty and at most 1 MiB. Each profile uses a separate build tree.
-The output directory includes the builds and timings. Your manifest stays unchanged.";
+const HELP: &str = "Zuse · Compare Rust release builds
+
+  cargo zuse inspect [--offline]
+      List binaries, dependencies and potential comparisons.
+  cargo zuse tune --bin NAME --out NEW_DIR [OPTIONS] -- ARGS...
+      Compare compiler profiles. Default 6 pairs per input.
+  cargo zuse select --bin NAME --out NEW_DIR --candidate FEATURES --confirm-arg ARG [OPTIONS] -- ARGS...
+      Compare feature sets. Default 10 pairs per input. Use a distinct confirmation input.
+
+Options
+  --package NAME      Select a workspace package
+  --features A,B      Enable common features in every build
+  --candidate A,B     Add one feature set to compare (select only, repeatable)
+  --confirm-arg ARG   Repeat for each argument of the second workload
+  --pairs N           Even number of pairs from 4 to 100
+  --timeout SECONDS   Per workload invocation, default 60
+  --offline           Use cached dependencies
+  --locked            Always enabled. A current Cargo.lock is required.
+
+Example in docs/samples/record-reuse
+  cargo zuse select --bin record-reuse --out .zuse-run --candidate reuse --confirm-arg confirm -- screen
+
+Run from a trusted project with a repeatable, finite job and no side effects.
+Stdin is closed. Stdout must be deterministic, nonblank and at most 1 MiB.
+Read results.json in NEW_DIR for measurements. The manifest stays unchanged.";
 const PROFILES: [(&str, &str); 4] = [
     ("baseline", ""),
     ("single", "[profile.release]\ncodegen-units = 1\n"),
@@ -95,7 +113,7 @@ fn inspect(offline: bool) -> Result<()> {
                 println!("  tokenizers {version} — {}", tokenizer_advice(version));
             }
             println!("  Trace the active dependency with cargo tree --locked. Compare every token ID, special token and required offset before timing.");
-            println!("  Guide: https://github.com/AstonMartinRegistry/Zuse/tree/main/ztoken#agent-checklist");
+            println!("  Guide: https://github.com/dkkgto/Zuse/tree/main/ztoken#agent-checklist");
             continue;
         }
         let note = match name.as_str() {
@@ -156,6 +174,7 @@ fn parse(input: Vec<String>, selecting: bool) -> Result<Options> {
             "--confirm-arg" => x
                 .confirm_args
                 .push(it.next().ok_or("missing confirmation argument")?),
+            "--locked" => {} // All Cargo invocations already use --locked.
             "--offline" => x.offline = true,
             "--" => {
                 x.args = it.collect();
@@ -406,12 +425,22 @@ fn main() -> Result<()> {
     if a.first().map(String::as_str) == Some("zuse") {
         a.remove(0);
     }
+    if matches!(
+        a.first().map(String::as_str),
+        Some("inspect" | "tune" | "select")
+    ) && matches!(a.get(1).map(String::as_str), Some("--help" | "-h"))
+    {
+        println!("{HELP}");
+        return Ok(());
+    }
     match a.first().map(String::as_str) {
         None | Some("--help" | "help" | "-h") => {
             println!("{HELP}");
             Ok(())
         }
-        Some("inspect") if a[1..].iter().all(|s| s == "--offline") => inspect(a.len() > 1),
+        Some("inspect") if a[1..].iter().all(|s| s == "--offline" || s == "--locked") => {
+            inspect(a.iter().any(|s| s == "--offline"))
+        }
         Some("tune") => tune(parse(a.split_off(1), false)?),
         Some("select") => select::select(parse(a.split_off(1), true)?),
         _ => Err(HELP.into()),
@@ -447,6 +476,7 @@ mod tests {
     fn arguments() {
         let p = |s: &str| parse(s.split_whitespace().map(str::to_owned).collect(), false);
         assert!(p("--bin a --out b --pairs 5").is_err());
+        assert!(p("--bin a --out b --locked").is_ok());
         assert_eq!(
             p("--bin a --out b -- --out d").unwrap().args,
             ["--out", "d"]
