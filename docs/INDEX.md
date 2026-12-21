@@ -1,6 +1,16 @@
-# Zuse source index
+# Zuse project guide
 
-[Who supplies each implementation](BASELINES.md#reading-the-comparisons) · [Baselines by workload](ROUTER.md)
+| I want to | Start here |
+|---|---|
+| Try the demo or add a feature | [Quick start](USAGE.md) |
+| Optimize a project with an agent | [Agent instructions](../OPTIMIZE.md) |
+| Find a faster implementation | [Crate Map](ROUTER.md) |
+| Configure build-time or runtime selection | [Routing](ROUTING.md) |
+| Check the numbers | [Performance review](samples/selected-six-7229113/) · [Methodology](BASELINES.md) |
+| Review the source preview | [Release notes](RELEASE.md) · [Verification](VERIFY.md) · [Usage terms](../NOTICE.md) |
+
+<details>
+<summary>Source index by category</summary>
 
 The root Cargo crate installs the portable library and optional tuner. Patch folders are independent. Standalone crates build from their own manifests.
 
@@ -31,3 +41,5 @@ The root Cargo crate installs the portable library and optional tuner. Patch fol
 | Systems | [zray](../zray/) | Ray queries | Standalone crate |
 | Systems | [zweb](../zweb/) | HTTP handlers | Application diff |
 | Systems | [zasync](../zasync/) | Async responsiveness | Application diff |
+
+</details>

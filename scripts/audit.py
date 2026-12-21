@@ -41,7 +41,7 @@ preview = subprocess.check_output([sys.executable, '-B', 'scripts/preview.py'], 
 assert preview.count(b'<details>') == len(modules)
 export = subprocess.check_output([sys.executable, '-B', 'scripts/router.py', '--catalog'], cwd=root)
 assert export == (root/'optimizations.json').read_bytes(), 'Regenerate optimizations.json with scripts/router.py --catalog'
-assert f"Browse all {len(json.loads(export)['optimizations'])} workload comparisons" in (root/'README.md').read_text()
+assert f"Browse all {len(json.loads(export)['optimizations'])} workload comparisons" in (root/'docs/ROUTER.md').read_text()
 for sample in ("routed-six-b511b27", "selected-six-b41b11c", "selected-six-2715a6f", "selected-six-7229113"):
     folder = root / "docs/samples" / sample
     actual = subprocess.check_output([sys.executable, "-B", folder / "report.py"], cwd=root)

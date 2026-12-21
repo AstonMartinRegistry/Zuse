@@ -32,6 +32,9 @@ The [routed batch measurements](samples/routing/) include workload checks, dispa
 
 ## Standard library
 
+<details>
+<summary>Sorting, ranks and earlier regressions</summary>
+
 The [page benchmark](../scripts/pages.rs) builds a stable index with Rust’s `sort_by_key` and extracts 50 positions. Both implementations return exactly the same original indices. For random keys the geometric means were 5.84× and 5.90× across three lengths and three offsets per seed. Duplicates reduced these to 2.20× and 2.03×. One duplicate-heavy result was 0.98×. [First sample](samples/j00837.txt) · [Second sample](samples/j00838.txt)
 
 The [rank benchmark](../scripts/offset.rs) copies the input to preserve the caller’s data, then uses `select_nth_unstable` for one rank or `sort_unstable` for multiple ranks. Each result is checked against an independent sort. Both benchmarks alternate order over ten pairs per case and report the ratio of median times. See [reproduction commands](VERIFY.md).
@@ -45,7 +48,12 @@ The [rank benchmark](../scripts/offset.rs) copies the input to preserve the call
 
 The revised selector counts offsets from the minimum. The same two seeds took 0.349 and 0.347 ms against 2.720 and 2.724 ms for copy and sort. A new seed took 0.356 ms against 2.749 ms. [First](samples/rank-33437.txt) · [Second](samples/rank-71983.txt) · [New](samples/rank-349983.txt). Columns give length, minimum possible value, range width, rank count, stock ns, Zuse ns and ratio. Single-rank queries copy and select directly.
 
+</details>
+
 ## Dependency comparisons
+
+<details>
+<summary>Methods and upstream controls</summary>
 
 [Typed JSON parsing](../zjson/#parsing-typed-github-issues) measures deserialization and drop. [Dynamic JSON field lookup](../zjson/#packaged-benchmark) includes a separate batch of reads or edits. The ratios apply to different workloads and cannot be multiplied.
 
@@ -56,8 +64,15 @@ The revised selector counts offsets from the minimum. The same two seeds took 0.
 - **Allocation.** The old delayed policy could hang at startup during fork. [Guarded allocator results](../zalloc/) cover a separate patch against mimalloc 0.1.52. Keep application defaults unless verified.
 - **Compression.** The memory comparison uses 192 simultaneous miniz_oxide streams after reset. Huffman needs a reference decoder with equivalent framing and codebooks before a ratio is meaningful.
 
+</details>
+
 ## Application comparisons
+
+<details>
+<summary>HTTP and application measurements</summary>
 
 [Combined application and build study](COMBINED.md)
 
 The HTTP control sorts matching indices, report rows and prices with standard Rust sorts. The original server benchmark recorded 1,728 requests/s for the control, 3,121 for page selection and 3,514 for all changes. Ratios use paired measurements. All 100,000 response digests matched. The separate async test compares running handler work directly on the event loop with bounded offloading. Measure throughput and tail latency together.
+
+</details>

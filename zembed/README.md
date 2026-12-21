@@ -2,13 +2,9 @@
 
 # zembed · CPU embeddings
 
-**Zuse patch** · Zuse supplies a patch to upstream code. The original project retains its own authorship. [Attribution](../NOTICE.md)
+**Zuse patch**
 
-[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **1.371× short prose, 1.483× paragraphs**
-
-**Patch**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
-
-**1.35× short prose, 1.49× paragraphs** · Original study baseline — Hugging Face TEI 1.10.1, MiniLM CPU inference.
+**1.371× short prose, 1.483× paragraphs** · Hugging Face TEI 1.10.1, MiniLM CPU inference
 
 **When to use it**
 
@@ -21,3 +17,5 @@ The opt-ins are TEI_CPU_UNPAD=1, TEI_CPU_GROUP=1 and TEI_CPU_PACK=2. The cap is 
 ```text
 ░░▒▒▓▓██    ZEMBED
 ```
+
+[Benchmark details](../docs/samples/selected-six-7229113/#component-measurements)

@@ -2,13 +2,9 @@
 
 # zminiz · DEFLATE buffers
 
-**Zuse patch** · Zuse supplies a patch to upstream code. The original project retains its own authorship. [Attribution](../NOTICE.md)
+**Zuse patch**
 
-[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **38.5% less memory**
-
-**Patch**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
-
-**38.5% less memory** · Original study baseline — miniz_oxide 7600725, level 1 after reset.
+**38.5% less memory** · miniz_oxide 7600725, level 1 after reset
 
 **When to use it**
 
@@ -21,3 +17,5 @@ Apply in numeric order. Level 1 resident memory after reset fell from 312.0 to 1
 ```text
 ░░▒▒▓▓██    ZMINIZ
 ```
+
+[Benchmark details](../docs/samples/selected-six-7229113/#component-measurements)

@@ -2,13 +2,9 @@
 
 # zsort · Partial selection
 
-**Zuse** · Zuse supplies this implementation. Compare it against the named baseline on your inputs. [Attribution](../NOTICE.md)
+**Zuse** · Library
 
-[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **6.22–6.23×**
-
-**Library**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
-
-**5.84–5.90×** · Original study baseline — Rust sort_by_key on random keys.
+**6.22–6.23×** · Rust sort_by_key on random keys
 
 **When to use it**
 
@@ -33,3 +29,5 @@ To run a standalone check from the repository root, compile `rustc --edition 202
 ```text
 ░░▒▒▓▓██    ZSORT
 ```
+
+[Benchmark details](../docs/samples/selected-six-7229113/#component-measurements)

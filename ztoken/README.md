@@ -2,11 +2,13 @@
 
 # ztoken · BERT WordPiece
 
-**Zuse + upstream** · Zuse patches build on upstream WordPiece work. The full-stack result includes both contributions. [Attribution](../NOTICE.md)
+**Zuse + upstream** · The full stack includes upstream WordPiece changes.
 
-[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **3.609× BERT, 2.892× MiniLM**
+**3.609× BERT, 2.892× MiniLM** · Hugging Face tokenizers 1.0.0, warm IDs, full stack
 
-**Experimental patches**　 /　 [Agent checklist](#agent-checklist)　 /　 [Language results](LANGUAGES.md)　 /　 [Setup](#test-the-patches)　 /　 [Verification](../docs/VERIFY.md)
+**When to use it**
+
+Try it when a loaded WordPiece model repeatedly produces token IDs. Keep the existing encoder if you need byte offsets.
 
 ztoken speeds up BERT token ID generation by processing common text in batches, reusing WordPiece lookups and precomputing Unicode normalization. It builds on [SBrandeis’s PR #2893](https://github.com/huggingface/tokenizers/pull/2893). The figures below measure the full stack, including that upstream work.
 
@@ -29,9 +31,8 @@ Compare IDs, row lengths, masks, padding, truncation, special tokens and any req
 
 ## Comparison with tokenizers 1.0.0
 
-**When to use it**
-
-Try it when a loaded WordPiece model repeatedly produces token IDs. Keep the existing encoder if you need byte offsets.
+<details>
+<summary>Model results and multilingual tests</summary>
 
 | Model and paired samples | Files | Forward | Reverse | IDs checked |
 |:--|--:|--:|--:|--:|
@@ -42,11 +43,11 @@ Try it when a loaded WordPiece model repeatedly produces token IDs. Keep the exi
 
 Every timed file matched [Hugging Face tokenizers 1.0.0](https://docs.rs/crate/tokenizers/1.0.0) on every ID and row length. These are **warm, single-threaded throughput ratios** with automatic special tokens off. They exclude model loading, inference and byte offsets. MiniLM pads or truncates each row to 128 tokens.
 
-**When to use it**
-
 Benchmark each model on the languages you serve. On 3,923 Traditional Chinese lines, BERT-base-uncased reached 3.15–3.16× and cased multilingual BERT reached 1.72×.
 
 [Compare all 31 languages and the separate Chinese test](LANGUAGES.md). The 36-file set adds five books to the 31 language files.
+
+</details>
 
 ## Choose punctuation rules
 
@@ -60,6 +61,9 @@ The two punctuation settings agreed on the timed inputs. We measured the default
 
 ## Test the patches
 
+<details>
+<summary>Patch order, files and verification steps</summary>
+
 Use a disposable checkout of [the pinned upstream commit](https://github.com/huggingface/tokenizers/commit/7ad599ee6582dd9b27e6982aa3fde94245bbcd75). These patches are outside Zuse’s default dependency graph.
 
 1. From the upstream `tokenizers/` directory, check and apply [01-guarded.patch](01-guarded.patch) using the [patch guide](../docs/VERIFY.md#dependency-patches). Verify [base.sha256](base.sha256) after this step.
@@ -68,3 +72,7 @@ Use a disposable checkout of [the pinned upstream commit](https://github.com/hug
 4. Compare all IDs and lengths with your existing tokenizer before timing. Use the [language report](LANGUAGES.md#method) to check the published calculations.
 
 Keep the standalone 0.23.2 patch separate from this three-patch experiment.
+
+</details>
+
+[Benchmark details](../docs/samples/selected-six-7229113/#component-measurements)

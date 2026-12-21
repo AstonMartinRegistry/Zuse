@@ -2,13 +2,9 @@
 
 # zweb · HTTP handlers
 
-**Zuse integration** · Zuse applies standard Rust selection APIs in example HTTP handlers. [Attribution](../NOTICE.md)
+**Zuse integration** · Application diff · Uses standard Rust selection APIs.
 
-**Application diff**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
-
-**1.525× combined, 1.462× page only** · Baseline — Rust sort_unstable_by and sort_unstable in HTTP handlers.
-
-[Timing records and earlier results](../docs/samples/selected-six-7229113/#component-measurements)
+**1.525× combined, 1.462× page only** · Rust sort_unstable_by and sort_unstable in HTTP handlers
 
 **When to use it**
 
@@ -32,3 +28,5 @@ The saved server binaries reached 1.462× for page selection and 1.525× for the
 ```text
 ░░▒▒▓▓██    ZWEB
 ```
+
+[Benchmark details](../docs/samples/selected-six-7229113/#component-measurements)

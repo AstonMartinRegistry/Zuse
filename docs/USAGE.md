@@ -2,10 +2,6 @@
 
 Zuse helps you test build settings on your Rust project and use faster algorithms where they fit. The Cargo command is optional. The root crate forbids unsafe Rust. The optional JSON parser dependency includes reviewed unsafe code for string handling.
 
-## Which code runs?
-
-The [Crate Map](ROUTER.md) names the provider and baseline for each comparison. A Zuse feature can expose an upstream dependency unchanged. For example, `zbase64` calls base64-simd and `zlz4` calls lz4_flex. The native [lz4 comparison](samples/router/lz4-paired/) uses a separate dependency. Zuse supplies the page and rank selectors, the JSON lookup helper and record buffers. The typed JSON parser uses a patched serde_json backend.
-
 ## Run the demo
 
 Use a checkout of this repository or the complete source bundle. The preview includes local dependencies and is unavailable through crates.io. Use Rust 1.88 or newer. The scanner needs Python 3.11 or newer. Review [use and attribution](../NOTICE.md) before adopting code.
@@ -43,7 +39,14 @@ Run Python commands from Zuse. Run installed Cargo commands from your target pro
 
 Prefer build-time selection for stable workloads. For batches that change over time, the root API [Route::calibrate](../src/route.rs) compares two supplied functions on each of your calibration batches. Use the [routing guide and Rust example](ROUTING.md) to enable the four built-in batch routes. Profile recommendations work without installing the library.
 
+## Which code runs?
+
+The [Crate Map](ROUTER.md) lists each implementation and its baseline. A Zuse feature can expose an upstream dependency unchanged. For example, `zbase64` calls base64-simd and `zlz4` calls lz4_flex. The native [lz4 comparison](samples/router/lz4-paired/) uses a separate dependency. Zuse supplies the page and rank selectors, the JSON lookup helper and record buffers. The typed JSON parser uses a patched serde_json backend.
+
 ## Optional crate bundles
+
+<details>
+<summary>Feature list, dependencies and examples</summary>
 
 Enable only the groups you use. For a checkout next to your project, add this dependency in Cargo.toml.
 
@@ -97,7 +100,12 @@ assert_eq!(finder.find(b"log: error"), Some(5));
 
 Enabling a feature alone leaves existing calls unchanged. Prefer a direct upstream dependency when you need only one crate. Measure the chosen call on your inputs. The [Crate Map](ROUTER.md) lists comparisons and limitations.
 
+</details>
+
 ## Try the tuner
+
+<details>
+<summary>Install, compare builds and check the chosen profile</summary>
 
 Use [cargo zuse select](ROUTING.md#build-time-selection) for feature-gated implementations and `cargo zuse tune` for compiler profiles. Both use the same installation.
 
@@ -133,7 +141,12 @@ cargo --config ../zuse-run/recommended.toml build --release --locked
 
 **Limits.** Allow disk space for four separate release builds. Run only programs you trust that terminate on their own and are safe to run repeatedly. With default settings Zuse launches the program up to 54 times. The tuner supplies closed stdin, inherits the environment and working directory, and limits each direct workload process to 60 seconds by default. Set `--timeout SECONDS` for slower programs. Build steps and descendants are outside that limit. Avoid programs that start subprocesses. It checks exact nonblank stdout up to 1 MiB and successful exit codes. It does not compare stderr or files, verify numerical tolerances or check all application behavior. Avoid servers and commands with side effects. Measurements include process startup. Use representative data, quiet hardware and a second workload. The command rejects CARGO_PROFILE_RELEASE_LTO and CARGO_PROFILE_RELEASE_CODEGEN_UNITS overrides. Check other build flags before interpreting results. Build cost and executable size are reported separately from runtime. Zuse writes its results to a new directory and does not rewrite Cargo.toml.
 
+</details>
+
 ## Library
+
+<details>
+<summary>Add Zuse to Cargo.toml and use the core API</summary>
 
 Add Zuse as a path dependency from a sibling project. Adjust the path for the extracted directory.
 ```toml
@@ -153,7 +166,12 @@ assert_eq!(rows[1], (3, "a"));
 
 Use `cargo test --locked --release` here. To try whole-program optimization in a consumer, pass `--config /path/to/package/profiles/lto.toml` to Cargo before `build --release`. Measure build time, memory and runtime for your application. The profile leaves CPU targeting alone.
 
+</details>
+
 ## Optional typed JSON parsing
+
+<details>
+<summary>Parse text-heavy records with zjson-parse</summary>
 
 Use a sibling Zuse checkout or the extracted source bundle. For a Git dependency, pin the reviewed commit in your project. Keep your existing serde_json dependency for other call sites.
 
@@ -180,7 +198,12 @@ This experimental feature bundles [a modified serde_json 1.0.157](../zjson/parse
 
 Try it when a typed importer reads selected fields from text-heavy records. Keep serde_json for [integer arrays](TYPED-JSON.md#integer-arrays) unless the full release application shows a repeatable gain. To also use the dynamic helpers, enable `features = ["zjson-parse", "zjson"]`. Neither feature replaces the application's parser automatically.
 
+</details>
+
 ## Optional JSON lookups
+
+<details>
+<summary>Read and edit dynamic fields with zjson</summary>
 
 Enable `zjson` when your application already parses JSON into a `serde_json::Value` and reads or edits many paths that change per request. This feature works independently of the Cargo tuner.
 
@@ -213,14 +236,19 @@ cargo run --release --locked --features zjson --example zjson -- order.json path
 
 The example reads both files and edits only in memory. Each line gives operation, path count, round, repetitions, standard elapsed ns and helper elapsed ns. It includes parsing and dropping the document.
 
+</details>
+
 ## Choosing an API
+
+<details>
+<summary>Select pages, ranks and text operations</summary>
 
 - For many ranks on the same input, call `stats::nth_many_u32` once. Ranks are zero-based and may repeat. Invalid ranks panic. Bounded selection uses one usize per bucket up to 2²⁰ bins. Larger bounds use the general algorithm after validation.
 - For small records with few varying key bytes, measure `sort::copy_by_u64`. The general `sort::by_u64` keeps indices for non-Copy values. Both have linear scratch costs. Compare against standard stable sorting on your inputs.
 - Build `find::Finder` once per repeated query. Use `ShortFinder` for short patterns only. Repeated prefix matches can make it slow.
 - Reuse `itoa::Buffer` for formatting. A custom Integer implementation must return a valid slice offset and UTF-8 or formatting will panic.
 
-The separate research distribution contains patches, measurements and review notes. The library works without those files. This alpha is for evaluation. No upstream patches are applied automatically.
+The checkout includes research patches and measurements. No upstream patches are applied automatically.
 
 ### Stable pages and clustered ranks
 
@@ -234,9 +262,14 @@ assert_eq!(zuse::stats::nth_many_clustered_u32(&timestamps, &[1, 3]), [65_535, 6
 
 Choose `page_by` for a small page of a large unsorted collection. It returns original indices, breaks ties in input order and leaves the data alone. It can allocate one index per element. The clustered and general rank entry points now share the same adaptive implementation. Neither rank function accepts out-of-bounds ranks.
 
-Check the entire distribution with `cargo test --release --locked --all-features`. See [the measurements](../zbuild/profile-matrix.csv).
+Run the library tests with `cargo test --release --locked --all-features`.
+
+</details>
 
 ## Phase three research
+
+<details>
+<summary>Experimental sort, UTF-8, formatting and search APIs</summary>
 
 The Cargo feature `phase3` exposes both [calibrated routes](ROUTING.md) and the four direct functions below. Existing calls stay unchanged. See [controls, recorded losses and raw timings](samples/phase-three/).
 
@@ -255,3 +288,5 @@ assert!(set.is_match(b"GET /index"));
 ```
 
 Reuse output buffers and compile dictionaries outside the loop. Unsupported dictionaries return None. Keep the original search path available. Use a validator with error offsets when the caller needs diagnostics.
+
+</details>

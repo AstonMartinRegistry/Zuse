@@ -2,16 +2,12 @@
 
 # zstats · Rank queries
 
-**Zuse** · Zuse supplies this implementation. Compare it against the named baseline on your inputs. [Attribution](../NOTICE.md)
+**Zuse** · Library
 
-[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **1.119–1.144× · three percentiles** · **13.45–13.77× · 128 narrow-range ranks on Mac**
-
-**Library**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
-
-| Workload | Original study | Rust baseline |
-|:--|--:|:--|
-| [p50, p95 and p99](#application-measurements) on 16,384 recorded request times | **1.09–1.13×** | Copy and use `select_nth_unstable`, median first |
-| [128 evenly spaced ranks](#when-counting-wins) on 300,001 synthetic values in a narrow range | **7.73–7.84×** | Copy and fully sort with `sort_unstable` |
+| Measured result | Rust baseline |
+|---|---|
+| **1.119–1.144× · three percentiles** | Rust select_nth_unstable, median first |
+| **13.45–13.77× · 128 narrow-range ranks on Mac** | Rust sort_unstable on a copy of the full input |
 
 The larger ratio compares counting with a full sort. The three-percentile test compares two methods that both avoid a full sort.
 
@@ -50,3 +46,5 @@ Optimized Linux checks included 113,809 calls per build on 32–256 KiB stacks w
 ### Separate experiment with 101 percentiles
 
 On two new 12,288-sample traces, an experimental selector that groups values in one buffer achieved 2.18–2.55× the speed of voracious_radix_sort 1.2.2 for 101 exact percentiles. This is a research result. It used more memory than the current selector on the larger traces and lost on some synthetic inputs with extreme values. The library still uses the adaptive algorithm described above.
+
+[Benchmark details](../docs/samples/selected-six-7229113/#component-measurements)

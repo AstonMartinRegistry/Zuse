@@ -2,13 +2,9 @@
 
 # zio · Resumable byte lines
 
-**Zuse** · Zuse supplies this implementation. Compare it against the named baseline on your inputs. [Attribution](../NOTICE.md)
+**Zuse** · Standalone crate
 
-[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **1.952×**
-
-**Standalone crate**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
-
-**2.00×** · Original study baseline — Rust BufRead::read_until, five warm files.
+**1.952×** · Rust BufRead::read_until, five warm files
 
 **When to use it**
 
@@ -51,3 +47,4 @@ The visitor stores at most the configured number of payload bytes plus one pendi
 
 Run `cargo test` for unit, consumer and documentation examples. The only runtime dependency is memchr.
 
+[Benchmark details](../docs/samples/selected-six-7229113/#component-measurements)

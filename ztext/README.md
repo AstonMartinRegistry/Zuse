@@ -2,13 +2,9 @@
 
 # ztext · Search and formatting
 
-**Zuse patch** · Zuse patches heck for this measurement. The optional bundle also exposes upstream text crates. [Attribution](../NOTICE.md)
+**Zuse patch** · Library · The timing is for the heck patch. The library also exposes upstream crates.
 
-[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **3.227×**
-
-**Library**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
-
-**3.22×** · Original study baseline — heck 0.5.0, Python identifiers.
+**3.227×** · heck 0.5.0, Python identifiers
 
 **When to use it**
 
@@ -23,3 +19,5 @@ Build `zuse::find::Finder` once for repeated substring searches. Reuse `zuse::it
 ```text
 ░░▒▒▓▓██    ZTEXT
 ```
+
+[Benchmark details](../docs/samples/selected-six-7229113/#component-measurements)

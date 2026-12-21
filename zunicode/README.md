@@ -2,13 +2,9 @@
 
 # zunicode · Unicode normalization
 
-**Zuse patch** · Zuse supplies a patch to upstream code. The original project retains its own authorship. [Attribution](../NOTICE.md)
+**Zuse patch**
 
-[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **2.478× NFC, 2.546× NFKC**
-
-**Patch**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
-
-**2.25× NFC, 2.31× NFKC** · Original study baseline — unicode-normalization 0.1.26, 31 text inputs.
+**2.478× NFC, 2.546× NFKC** · unicode-normalization 0.1.26, 31 text inputs
 
 **When to use it**
 
@@ -23,3 +19,5 @@ Check stock.sha256, apply vs-stock.patch, then copy shared.bin to src/. The gene
 ```text
 ░░▒▒▓▓██    ZUNICODE
 ```
+
+[Benchmark details](../docs/samples/selected-six-7229113/#component-measurements)

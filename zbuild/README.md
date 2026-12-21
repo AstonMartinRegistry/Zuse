@@ -2,13 +2,9 @@
 
 # zbuild · Build profiles
 
-**Cargo** · Cargo and rustc supply ThinLTO. Zuse benchmarks and selects configurations. [Attribution](../NOTICE.md)
+**Cargo** · Cargo tool · Zuse selects Cargo settings.
 
-[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **1.220×**
-
-**Cargo tool**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
-
-**1.225×** · Original study baseline — Cargo release defaults, nom_parse.
+**1.220×** · Cargo release defaults, nom_parse
 
 **When to use it**
 
@@ -31,3 +27,5 @@ The [12 build pairs](../docs/samples/clean-ci.csv) used unmodified registry depe
 | lsp-types 0.97.0 | 10.4% less time, 4/4 wins | 9.6% less time, 2/2 wins |
 
 Each percentage compares mean wall time with and without the profile. Other work shared CPU time in the first series, including one OCI build that took 4.7% longer with the profile. In the second series, only the two sibling threads of one physical core were reserved. The profile trades dependency debugging information and incremental compilation for shorter clean builds. Runtime performance was outside this test.
+
+[Benchmark details](../docs/samples/selected-six-7229113/#component-measurements)

@@ -2,13 +2,9 @@
 
 # zpeg · Parsing expression grammars
 
-**Zuse patch** · Zuse supplies a patch to upstream code. The original project retains its own authorship. [Attribution](../NOTICE.md)
+**Zuse patch**
 
-[Latest review](../docs/samples/selected-six-7229113/#component-measurements) · **1.38–1.42× JSON, 1.266–1.269× TOML**
-
-**Patch**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
-
-**1.44–1.45× JSON, 1.27–1.28× TOML** · Original study baseline — pest 2.9.7, default diagnostics.
+**1.38–1.42× JSON, 1.266–1.269× TOML** · pest 2.9.7, default diagnostics
 
 **When to use it**
 
@@ -21,3 +17,5 @@ Apply 01-outline.patch followed by 02-lazy.patch at the pest workspace root. Bot
 ```text
 ░░▒▒▓▓██    ZPEG
 ```
+
+[Benchmark details](../docs/samples/selected-six-7229113/#component-measurements)

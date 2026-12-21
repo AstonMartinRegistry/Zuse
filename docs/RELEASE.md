@@ -17,4 +17,4 @@ The scanner supports operation filters and compact summaries. The build-time sel
 - Prefer shifts and masks for Morton encoding until target-specific tests justify the table. Check latency and throughput together when changing HTTP handlers.
 - Keep the experimental allocator outside production deployments. The [allocator notes](../zalloc/) document the fork issue. The root crate never installs a global allocator.
 - Test tokenizer punctuation and offsets against your current model. Keep stock serde_json on integer-heavy input unless measurements justify changing it.
-- A full application benchmark requires private fixtures. The repository includes saved results and validation scripts. Replays of older experimental binaries are labeled separately.
+- A full application benchmark requires private fixtures. The repository includes saved results and validation scripts. The performance review identifies measurements made with previously compiled binaries.

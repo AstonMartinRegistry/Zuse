@@ -2,13 +2,9 @@
 
 # zray · Ray queries
 
-**Zuse** · Zuse supplies this implementation. Compare it against the named baseline on your inputs. [Attribution](../NOTICE.md)
+**Zuse** · Standalone crate
 
-**Standalone crate**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
-
-**0.978× default, 1.025× native** · Baseline — Morton encoding by shifts and masks in spread10.
-
-[Timing records and earlier results](../docs/samples/selected-six-7229113/#component-measurements)
+**0.978× default, 1.025× native** · Rust shifts and masks in spread10
 
 **When to use it**
 
@@ -23,3 +19,5 @@ The default build was 2.2% slower across 28 cases. The native build gained 2.5%.
 ```text
 ░░▒▒▓▓██    ZRAY
 ```
+
+[Benchmark details](../docs/samples/selected-six-7229113/#component-measurements)
