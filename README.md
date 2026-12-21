@@ -2,53 +2,62 @@
 
 ![Zuse — Rust performance toolkit](art/zuse.svg)
 
-[**Agent instruction**](OPTIMIZE.md)　 /　 [**Cargo guide**](docs/USAGE.md)　 /　 [**Crate Map**](#crate-map)　 /　 [**Measurements**](docs/BASELINES.md)　 /　 [**Source index**](docs/INDEX.md)
+[**Agent instruction**](OPTIMIZE.md)　 /　 [**Cargo guide**](docs/USAGE.md)　 /　 [**Crate Map**](#crate-map)　 /　 [**Experiments**](#experimental-algorithms)　 /　 [**Measurements**](docs/BASELINES.md)　 /　 [**Source index**](docs/INDEX.md)
 
 </div>
 
-Zuse helps a coding agent find and test faster ways to run your Rust code. The [optimization catalog](optimizations.json) covers standard Rust, build settings, third-party crates and Zuse implementations. Your project's benchmarks decide which changes to keep. [Optional crate bundles](docs/USAGE.md#optional-crate-bundles) let one dependency cover text, I/O, JSON, sorting, percentiles, aggregation and codecs. The [combined benchmark](docs/samples/combined/) tests four features together. [Phase two](docs/samples/phase-two/) tests a single pass over histogram counts for both percentiles and top rows, plus optional path matching and JPEG decoding. [Phase three](docs/samples/phase-three/) compares experimental byte sorting, UTF-8 validation, literal search and integer output with their strongest tested alternatives.
+**Zuse helps coding agents speed up Rust projects.** Start with a measured bottleneck, compare standard Rust, released crates and Zuse implementations on the same input, then keep the fastest option that preserves behavior.
 
 ### Give your agent one instruction
 
 ```text
-Follow https://github.com/dkkgto/Zuse/blob/main/OPTIMIZE.md to profile this Rust project, implement relevant optimizations, and keep only safe, repeatable gains. Report before-and-after measurements and remaining risks.
+Follow https://github.com/dkkgto/Zuse/blob/main/OPTIMIZE.md to profile this Rust project. Test the best matching optimizations, verify equivalent results and keep only repeatable gains. Report the baseline, speedup and any regressions.
 ```
 
-The agent can read the [instructions](OPTIMIZE.md) and [raw JSON catalog](https://raw.githubusercontent.com/dkkgto/Zuse/main/optimizations.json) directly from GitHub. No installation is required. For example, if a handler sorts every order to return ten, the agent can compare partial selection, a released crate and Zuse on the same requests, checking that ties stay in order.
+The agent can read the [45 workload comparisons](docs/ROUTER.md) and [machine-readable catalog](optimizations.json) directly from GitHub. To use Zuse code, enable only the [Cargo features](docs/USAGE.md#optional-crate-bundles) you need. Some features expose existing crates, others provide Zuse algorithms. Version-specific patches have their own instructions.
 
 ### Where Zuse looks for gains
 
-- **Build** — Explore how Rust compiles your project. `zbuild` tests Cargo release settings, including link-time optimization, without changing your source code.
-- **Algorithms** — Replace expensive operations in your code with reusable routines for sorting, searching, computing statistics and processing data.
-- **Crates** — Speed up work handled by dependencies. Zuse provides patches for specific versions of existing Rust crates and standalone alternatives for specialized tasks.
-- **Systems** — Improve how an application uses resources and coordinates work, from memory allocation and async scheduling to how a server handles a request.
-
-**Example — a Rust web application**
-
-```
+```text
 ZUSE
- ├── Build        Optimize compilation
- ├── Algorithms   Replace expensive sorting with zsort
- ├── Crates       Accelerate typed JSON parsing with zjson-parse
- └── Systems      Optimize request handling and memory
-                         │
-                         ▼
-              Faster Rust application
+ ├── Build        Tune Cargo and compiler settings
+ ├── Algorithms   Change how the program does the work
+ ├── Crates       Select, combine or patch dependencies
+ └── Systems      Improve memory use, I/O and scheduling
 ```
-
-> **Research preview.** These results describe experiments. A speedup alone does not qualify a component for release. Keep the existing implementation whenever safety, edge cases or behavior remain unresolved.
 
 ### How much faster was the combined build?
 
-On the original six Rust workloads, Zuse reached **1.570–1.5845× by CPU cycles** and **1.460–1.474× by elapsed time** against stock Cargo release. The compiler and build recipe alone reached **1.234–1.236× by cycles**. These are geometric means for this suite. The biggest change came from the web application, which scans fewer fields and selects only the requested rows.
+| Workload | Measured result | What changed |
+|:--|:--|:--|
+| [Six Rust applications](docs/COMBINED.md) | **1.460–1.474×** by elapsed time vs stock Cargo release | Build settings and application changes together. The largest gain came from scanning fewer fields and selecting only the requested rows in a web handler. |
+| [Dashboard with 24,576 rows and 64 recurring keys](docs/samples/phase-two/#dashboard) | **2.755–2.840×** vs straightforward Rust, **1.117–1.118×** vs tuned Rust | Combine parsing, aggregation, three percentiles and a stable top ten. One pass over the counts serves both queries. |
 
-In the repeat, hand-tuned Rust reached 1.444× and Zuse reached 1.5845× by cycles. The applications used different data layouts. A separate run isolated the [numeric page selector](zsort/#numeric-pages-on-a-read-only-catalog) by using identical layouts. It improved the web workload by **15.7%** and the suite by **2.2%**. The layout added around 2 MiB of startup memory. The selector can lose badly with extreme outliers.
+The dashboard beat tuned Rust in **46 of 48** paired rounds on recurring keys. With values spread across the full u32 range, it reached **0.974–1.001×**. Keep tuned Rust for that case. [Run the dashboard example](examples/combined.rs) or [inspect the original four-feature benchmark](docs/samples/combined/).
 
-With [position-independent executables](docs/COMBINED.md#position-independent-executables-with-the-numeric-selector), the same six workloads reached **1.440–1.452× by elapsed time** against stock in two further runs.
+<details>
+<summary>Separate the compiler, data layout and algorithm gains</summary>
 
-[See the six workloads, controls and limitations](docs/COMBINED.md)
+On the six-application suite, compiler settings alone reached **1.234–1.236× by CPU cycles** against stock. The combined changes reached **1.570–1.5845×** by cycles. In the repeat, tuned Rust reached 1.444× and Zuse reached 1.5845× with different data layouts.
 
-[Additional benchmarks and when to keep the existing crate](docs/COVERAGE.md)
+Holding layout constant, the [numeric page selector](zsort/#numeric-pages-on-a-read-only-catalog) improved the web workload by **15.7%** and the suite by **2.2%**. The layout added about 2 MiB at startup. Extreme outliers can make the selector slower. [Position-independent builds](docs/COMBINED.md#position-independent-executables-with-the-numeric-selector) reached 1.440–1.452× by elapsed time against stock.
+
+</details>
+
+### Experimental algorithms
+
+Four new implementations are available through the [optional `phase3` feature](docs/USAGE.md#phase-three-research). Automatic optimization leaves them off. Each number compares a single operation with its fastest tested alternative on that input.
+
+| Operation | Speedup | Fastest tested alternative | When it helps |
+|:--|:--|:--|:--|
+| [Sort byte rows](docs/samples/phase-three/sort/) | **3.30–3.48×** | voracious_radix_sort 2.1.12 | Synthetic 83-byte rows with runs of 11 equal bytes. Random 12-byte rows fell to **0.23–0.24×** vs blazing-radix. |
+| [Validate UTF-8](docs/samples/phase-three/utf8/) | **1.89–2.01×** | smoothutf8 0.2.3 | Check printable ASCII fields of 8–32 bytes when only a yes or no is needed. Multilingual fields reached **0.88–0.94×**. |
+| [Append decimal lines](docs/samples/phase-three/decimal/) | **1.249–1.258×** | itoap 1.0.1 | Write small round numbers followed by a newline into a reused String. Full-width u32 values reached **0.76–0.78×**. |
+| [Search for any literal](docs/samples/phase-three/search/) | **1.18–1.20×** | daachorse 5.1.0 | Reuse 16 patterns across timing records and stop at the first match. Setup is excluded. Colliding patterns were roughly even with Aho-Corasick. |
+
+**32 of 92 cases** met both thresholds across all six measurements on one ARM64 Mac. Each required at least 3% median improvement and wins in at least 75% of paired rounds. Some inputs repeat. These results apply to the measured operations only.
+
+[Source study](docs/samples/phase-three/) · [411 screened packages](docs/samples/phase-three/sources.csv) · [All results](docs/samples/phase-three/results.csv) · [Repeat](docs/samples/phase-three/repeat/results.csv)
 
 ### Crate Map
 
@@ -69,13 +78,7 @@ With [position-independent executables](docs/COMBINED.md#position-independent-ex
 
 The first seven rows are preliminary ARM64 Mac results. [With seven-byte buffers](docs/COVERAGE.md), bstr beat zio on a separate registry workload.
 
-### What to try first
-
-| Workload | Established option | Zuse alternative |
-|:--|:--|:--|
-| Huffman decoding | [Check format compatibility and compare optimized decoders](docs/CHOICES.md#huffman-decoding) | [zhuff](zhuff/) uses a different frame format. Zstandard HUF won on all six real-file slices. |
-
-[Compare measurements, trade-offs and setup steps](docs/CHOICES.md)
+[Compare setup and trade-offs](docs/CHOICES.md) · [More benchmarks](docs/COVERAGE.md)
 
 <details>
 <summary>Browse the interactive field guide offline</summary>
@@ -109,6 +112,8 @@ let ids = zuse::sort::page_by(&prices, 1, 2, Ord::cmp);
 assert_eq!(ids, [0, 2]); // Ties stay in input order.
 ```
 
+[Combine percentiles and top rows](docs/samples/phase-two/#dashboard) with `zstats::percentiles_with_top` when both answers come from the same read-only u32 sample.
+
 ![Crates](art/crates.svg)
 
 | Module | Measured result | Baseline | When to use it |
@@ -122,6 +127,8 @@ assert_eq!(ids, [0, 2]); // Ties stay in input order.
 | [**zembed**](zembed/) | **1.35× short prose, 1.49× paragraphs** | Hugging Face TEI 1.10.1, MiniLM CPU inference | Pack short CPU embedding requests when they vary in length and padding wastes computation. |
 | [**zhuff**](zhuff/) | **8.04–9.93× · six file slices** | bitstream-io 2.6.0, prebuilt tree, identical compressed streams | Decode compatible canonical Huffman streams with variable code lengths. Keep Zstandard HUF for Zstandard frames. |
 
+For JPEG input, [zimage](docs/samples/phase-two/#paths-and-jpeg) decoded 257×193 grayscale images directly to RGBA8 at **1.174–1.182×** the throughput of image 0.25.10. Both paths use zune-jpeg. The noise test showed no consistent gain. Keep the existing decoder if you need metadata or color management.
+
 ![Systems](art/systems.svg)
 
 | Module | Measured result | Baseline | When to use it |
@@ -133,6 +140,8 @@ assert_eq!(ids, [0, 2]); // Ties stay in input order.
 | [**zasync**](zasync/) | **15.37 → 1.04 ms p99** | Inline CPU work on one Tokio event loop, eight streams | Move CPU work to a bounded worker when it stalls the Tokio event loop and tail latency matters more than peak throughput. |
 
 ### Run it yourself
+
+For library code, start with the [Cargo guide](docs/USAGE.md). To compare release profiles for a batch program, install the optional tuner.
 
 ```sh
 # From the Zuse checkout
