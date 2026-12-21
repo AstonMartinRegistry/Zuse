@@ -28,7 +28,7 @@ zuse = { path = "../Zuse", features = ["ztext", "zio", "zsort"] }
 | `zmap` | `sum_by_key`, `aggregate`, `aggregate_borrowed` | Sum u64 values by string with checked overflow or combine values with custom callbacks. |
 | `zutf8` | `verify`, `from_utf8` | Compare smoothutf8 for boolean checks and simdutf8 for complete buffers with error positions. Keep standard Rust for small or frequently invalid data when it wins. |
 | `zbase64`, `zlz4` | `zcompress::base64`, `zcompress::lz4` | Use base64-simd and lz4_flex raw blocks. Enable both with `zcompress`. Preserve alphabet, padding, output bounds and frame format. |
-| `zsystem` | `ResponseBuffer` | Reuse a byte buffer. Oversized capacity is released on the next write. No global allocator change or secure erasure. |
+| `zsystem` | `ResponseBuffer`, [RecordBuffers and increment](samples/record-reuse/) | Reuse a byte buffer. Oversized capacity is released on the next write. No global allocator change or secure erasure. |
 | `zjson`, `zjson-parse` | `resolve`, `resolve_mut`, `zjson_parse::from_slice` | Enable the paths for dynamic lookup and typed parsing independently. See the compatibility details below. |
 
 ### Percentiles and top rows together

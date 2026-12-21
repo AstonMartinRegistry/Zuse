@@ -1,0 +1,13 @@
+[package]
+name = "record-reuse"
+edition = "2021"
+version = "0.1.0"
+publish = false
+
+[workspace]
+
+[features]
+reuse = ["dep:zuse"]
+
+[dependencies]
+zuse = { path = "../../..", features = ["zsystem"], optional = true }

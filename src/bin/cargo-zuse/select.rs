@@ -46,6 +46,30 @@ fn plans(x: &Options) -> Result<Vec<Option<String>>> {
     Ok(plans)
 }
 
+// Selection only. Keep the compiler tuner and runtime router independent.
+fn qualifies(pairs: &[[u64; 2]]) -> bool {
+    let (speed, wins) = score(pairs);
+    let n = pairs.len();
+    if passes(speed, wins, n) {
+        return true;
+    }
+    // Reject small apparent gains driven by one execution order. The caller
+    // alternates the first binary and always supplies an even number of pairs.
+    n >= 10
+        && speed >= 1.005
+        && wins * 10 >= 9 * n
+        && (0..2).all(|offset| {
+            pairs
+                .iter()
+                .skip(offset)
+                .step_by(2)
+                .filter(|[a, b]| *a as f64 / *b as f64 >= 1.0025)
+                .count()
+                * 2
+                > n / 2
+        })
+}
+
 pub(super) fn select(mut x: Options) -> Result<()> {
     let plans = plans(&x)?;
     fs::create_dir(&x.out)?;
@@ -84,7 +108,7 @@ pub(super) fn select(mut x: Options) -> Result<()> {
             run(pair[1], args, &mut expected, x.timeout)?;
             let pairs = measure(&x, pair, args, &mut expected, i + usize::from(confirm))?;
             let (speed, wins) = score(&pairs);
-            let pass = passes(speed, wins, x.pairs);
+            let pass = qualifies(&pairs);
             println!("{stage} candidate-{i} {speed:.3}x {wins}/{} wins", x.pairs);
             timings.push(json!({"stage":stage,"candidate":i,"paired_ns":pairs,
                 "median_speedup":speed,"wins":wins,"passed":pass}));
@@ -102,7 +126,7 @@ pub(super) fn select(mut x: Options) -> Result<()> {
     }
 
     // Point to the measured artifact. Rebuilding it could change layout or flags.
-    let info = json!({"schema":1,"mode":"select","bin":x.bin,"package":x.package,
+    let info = json!({"schema":1,"mode":"select","policy":"paired-v2","bin":x.bin,"package":x.package,
         "os":env::consts::OS,"arch":env::consts::ARCH,"offline":x.offline,
         "timeout_seconds":x.timeout.as_secs(),"builds":builds,"timings":timings,
         "selected":best,"features":plans[best],"executable":builds[best]["executable"]});
@@ -122,6 +146,25 @@ pub(super) fn select(mut x: Options) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn small_gains_need_strong_evidence() {
+        let mut v = [[1007, 1000]; 10];
+        assert!(qualifies(&v));
+        assert!(!qualifies(&v[..8]));
+        let biased: Vec<_> = [[1011, 1000], [1001, 1000]]
+            .into_iter()
+            .cycle()
+            .take(10)
+            .collect();
+        assert!(!qualifies(&biased));
+        assert!(!qualifies(&[[1004, 1000]; 10]));
+        v[1] = [999, 1000];
+        assert!(qualifies(&v));
+        v[3] = [999, 1000];
+        assert!(!qualifies(&v));
+        assert!(qualifies(&[[1040, 1000]; 6]));
+    }
+
     #[test]
     fn independent_candidates_and_holdout() {
         let p = |s: &str| {

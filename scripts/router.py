@@ -28,7 +28,7 @@ BUNDLES = {
     "zbase64": {"base64-simd": "zuse::zcompress::base64"},
     "zlz4": {"lz4_flex": "zuse::zcompress::lz4"},
     "zutf8": {"smoothutf8": "zuse::zutf8::verify", "simdutf8": "zuse::zutf8::from_utf8"},
-    "zsystem": {"zuse": "zuse::zsystem::ResponseBuffer"},
+    "zsystem": {"zuse": "zuse::zsystem::{ResponseBuffer, RecordBuffers, increment}"},
     "ztext": {"memchr": "zuse::ztext::memchr", "aho-corasick": "zuse::ztext::aho_corasick",
               "itoa": "zuse::ztext::itoa"},
     "zio": {"bstr": "zuse::zio::bstr", "bytes": "zuse::zio::bytes",
@@ -52,7 +52,7 @@ def bundle_for(recipe):
     if op == "pagination" and recipe["area"] == "algorithms":
         return "zsort"
     if recipe["method"] == "zuse-feature":
-        return {"percentiles": "zstats", "typed-json": "zjson-parse", "json-paths": "zjson"}.get(op)
+        return {"record-reuse": "zsystem", "percentiles": "zstats", "typed-json": "zjson-parse", "json-paths": "zjson"}.get(op)
     if op == "key-counts" and recipe["method"] == "std":
         return "zmap"
     if op == "utf8" and recipe["method"] == "dependency":
@@ -87,7 +87,11 @@ def catalog():
     if len(rows) != len(RECIPES) or {r["workload"] for r in rows} != RECIPES.keys():
         raise ValueError("Each measured workload needs exactly one matching recipe")
     return dict(schema_version=1, instructions="https://github.com/dkkgto/Zuse/blob/main/OPTIMIZE.md",
-                policy=dict(routing="enabled", runtime="zuse::route::Route::calibrate", status="research", auto_apply=False,
+                policy=dict(routing="enabled",
+                            build_selection=dict(command="cargo zuse select", default_pairs=10,
+                                small_gain_percent=0.5, min_pairs_for_small_gain=10, small_gain_win_fraction=0.90,
+                                small_gain_order_check="At least 0.25% gain in a strict majority of each order.",
+                                confirmation="Qualify again on a distinct input."), runtime="zuse::route::Route::calibrate", status="research", auto_apply=False,
                             baseline="Measure the current implementation on the target project.",
                             validation="Preserve behavior. Test each change alone and in combination.",
                             default_min_pairs_per_input=6, default_min_throughput_gain_percent=3,

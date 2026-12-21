@@ -3,6 +3,15 @@
   "instructions": "https://github.com/dkkgto/Zuse/blob/main/OPTIMIZE.md",
   "policy": {
     "routing": "enabled",
+    "build_selection": {
+      "command": "cargo zuse select",
+      "default_pairs": 10,
+      "small_gain_percent": 0.5,
+      "min_pairs_for_small_gain": 10,
+      "small_gain_win_fraction": 0.9,
+      "small_gain_order_check": "At least 0.25% gain in a strict majority of each order.",
+      "confirmation": "Qualify again on a distinct input."
+    },
     "runtime": "zuse::route::Route::calibrate",
     "status": "research",
     "auto_apply": false,
@@ -51,7 +60,7 @@
       "simdutf8": "zuse::zutf8::from_utf8"
     },
     "zsystem": {
-      "zuse": "zuse::zsystem::ResponseBuffer"
+      "zuse": "zuse::zsystem::{ResponseBuffer, RecordBuffers, increment}"
     },
     "ztext": {
       "memchr": "zuse::ztext::memchr",
@@ -88,6 +97,27 @@
       ],
       "change": "Compare the existing release profile with cargo --config 'profile.release.lto=\"thin\"' build --release in a separate target directory. Preserve package, target and features.",
       "verify": "Compare identical outputs, runtime, rebuild time and executable size on the deployment CPU."
+    },
+    {
+      "workload": "Memory · Repeated numbered records",
+      "crates": [],
+      "try_first": "zsystem RecordBuffers and increment",
+      "evidence": "3.27–3.35× vs fresh strings, format! and owned key lookups on Apple Silicon",
+      "check": "Check separators, Unicode expansion, count overflow, mostly unique keys and retained capacity.",
+      "source": "https://github.com/dkkgto/Zuse/blob/main/docs/samples/record-reuse/README.md",
+      "bundle": "zsystem",
+      "area": "systems",
+      "method": "zuse-feature",
+      "operation": "record-reuse",
+      "signals": [
+        "format!(",
+        ".to_uppercase(",
+        ".entry(",
+        ".to_owned()",
+        ".to_string()"
+      ],
+      "change": "Use zsystem::RecordBuffers for space-separated records, itoa::push for numbers and zsystem::increment for recurring string keys. Compare against the existing implementation.",
+      "verify": "Compare record bytes, Unicode, empty fields, duplicate counts, overflow behavior, peak memory and high-cardinality inputs."
     },
     {
       "workload": "Memory · Reuse response buffers",

@@ -8,9 +8,9 @@
 
 **Zuse is a Rust performance toolkit for developers and coding agents.** It helps you compare standard Rust, released crates and Zuse algorithms on your hardware. For stable workloads, [build-time selection](docs/ROUTING.md#build-time-selection) compares release binaries and keeps the fastest confirmed implementation without runtime calibration.
 
-### 1.46–1.47× overall speedup across six Rust workloads
+### 1.495× across six Rust workloads with build-time selection
 
-Combining build settings and application changes cut elapsed time by **about 32%** versus stock Cargo release. The [six-workload benchmark](docs/COMBINED.md#hybrid-scans-and-numeric-pages) reports the geometric mean across the suite. Gains varied by program.
+The [six-program benchmark](docs/samples/selected-six-b41b11c/) measured **1.4946×** with automatic selection and **1.4997×** with a manually combined configuration against stock Rust. The automatic result means about 33% less elapsed time on a geometric-mean basis. This experiment used the allocation prototype and the original selector. Performance depends on your workload.
 
 ```
 ZUSE
@@ -61,7 +61,7 @@ Reduce the work required to sort, search, aggregate and process data. [Adaptive 
 
 ![Crates](art/crates.svg)
 
-Choose a dependency, enable a Cargo feature or apply a version-specific patch. [Browse all 50 comparisons](docs/ROUTER.md).
+Choose a dependency, enable a Cargo feature or apply a version-specific patch. [Browse all 51 comparisons](docs/ROUTER.md).
 
 | Module | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|
@@ -81,6 +81,7 @@ Improve memory use, I/O and request latency by changing how the application mana
 
 | Module | Measured result | Baseline | When to use it |
 |:--|:--|:--|:--|
+| [**zsystem**](docs/samples/record-reuse/) | **3.27–3.35×** on repeated numbered records | Rust format!, fresh strings and owned map keys per lookup | Reuse field buffers and count recurring keys when formatting many short records. |
 | [**mimalloc**](mimalloc/) | **3.52×** on one warm file-serving workload | Rust System vs mimalloc 0.1.52 on Linux, 35.43 → 10.06 ms | Test mimalloc when large response buffers are allocated and freed frequently. Check peak memory as well as latency. |
 | [**bytes**](bytes/) | **2.91–3.15×** with 4 KiB preallocated | bytes 1.12.2, initially empty BytesMut buffer | Preallocate a BytesMut buffer when messages arrive in small fragments and the buffer repeatedly grows. |
 | [**zray**](zray/) | **1.023–1.030×** | Morton encoding by shifts and masks in spread10 | Try the lookup table when rebuilding a spatial index requires repeated Morton encoding. Include index construction in the timing. |

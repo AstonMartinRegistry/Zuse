@@ -15,6 +15,10 @@ add("build", "cargo", "release-profile", "Cargo.toml profile.release lto codegen
     'Compare the existing release profile with cargo --config \'profile.release.lto="thin"\' build --release in a separate target directory. Preserve package, target and features.',
     "Compare identical outputs, runtime, rebuild time and executable size on the deployment CPU.",
     "Build · Release profile for parsing")
+add("systems", "zuse-feature", "record-reuse", "format!( .to_uppercase( .entry( .to_owned() .to_string()",
+    "Use zsystem::RecordBuffers for space-separated records, itoa::push for numbers and zsystem::increment for recurring string keys. Compare against the existing implementation.",
+    "Compare record bytes, Unicode, empty fields, duplicate counts, overflow behavior, peak memory and high-cardinality inputs.",
+    "Memory · Repeated numbered records")
 add("systems", "std", "buffer-reuse", "Vec::with_capacity vec![ Vec::new resize clear",
     "Move storage outside the request loop. Clear and refill only after the last consumer releases the buffer. Bound retained capacity.",
     "Compare response bytes, zero-length requests, peak RSS and retained memory after a burst.",

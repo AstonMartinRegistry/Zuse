@@ -22,7 +22,7 @@ for line in (root/'README.md').read_text().splitlines():
   results.setdefault(key.split('**')[1], []).append((result.strip('*'),base,use))
 assert len(results)==len(mods)
 cats=['Build','Algorithms','Crates','Systems']
-out+=title+'''<h1>Rust optimizations by workload</h1><p><a href="https://github.com/dkkgto/Zuse/blob/main/docs/ROUTING.md">Intelligent routing ↗</a> · 50 comparisons · 92 measured profiles. Calibrate on two local batches and keep the original path when inputs change.</p><p>Research preview. Choose a module based on the work that takes time in your application. Measurements apply to the named baselines. Keep the original whenever safety or edge cases remain unresolved.</p>
+out+=title+'''<h1>Rust optimizations by workload</h1><p><a href="https://github.com/dkkgto/Zuse/blob/main/docs/ROUTING.md">Intelligent routing ↗</a> · 51 comparisons · 92 measured profiles. Calibrate on two local batches and keep the original path when inputs change.</p><p>Research preview. Choose a module based on the work that takes time in your application. Measurements apply to the named baselines. Keep the original whenever safety or edge cases remain unresolved.</p>
 <div class="row"><span>One agent instruction</span><button id="copy">Copy ↗</button></div><div class="prompt" id="instruction">'''+q(instruction)+'''</div>
 '''
 out+='<nav id="modules">'+''.join(f'<a href="#{t.lower()}">{t}</a>' for t in cats)+'</nav>'

@@ -19,6 +19,6 @@ The new allocation option won every screening and confirmation pair. On the full
 
 Compiling the earlier alternatives directly without the new allocation code reached 1.4746×, within noise of the prior recipe. Adding the allocation change to those direct alternatives reached **1.4997×**, the fastest measured configuration. It beat the automatic selection by about 0.34%. The 3% screening threshold kept the original Huffman and HTTP paths despite small, consistent wins for the alternatives. These results support the allocation change on this workload. They do not establish a general speedup from selection alone.
 
-Four optimized builds passed 106 tests each. All 432 timed results matched the original checksums. Ray queries and generics show timing variation on identical optimized executables. The six applications and candidate adaptations are private research code. The allocation change has not been added to the public library.
+Four optimized builds passed 106 tests each. All 432 timed results matched the original checksums. Ray queries and generics show timing variation on identical optimized executables. The six applications and candidate adaptations are private research code. The allocation prototype was subsequently adapted into the [optional zsystem feature](../record-reuse/). This historical run used the earlier 3% selector rule.
 
 [Methods](METHODS.md) · [Detailed results](results.txt) · [Timing records](ec2/) · [Analysis](report.py)

@@ -1,0 +1,130 @@
+{
+  "arch": "aarch64",
+  "bin": "record-reuse",
+  "builds": [
+    {
+      "build_ms": 416,
+      "bytes": 476464,
+      "executable": "baseline/build/release/record-reuse",
+      "features": null,
+      "profile": "baseline"
+    },
+    {
+      "build_ms": 1202,
+      "bytes": 478176,
+      "executable": "candidate-1/build/release/record-reuse",
+      "features": "reuse",
+      "profile": "candidate-1"
+    }
+  ],
+  "executable": "candidate-1/build/release/record-reuse",
+  "features": "reuse",
+  "mode": "select",
+  "offline": true,
+  "os": "macos",
+  "package": null,
+  "policy": "paired-v2",
+  "schema": 1,
+  "selected": 1,
+  "timeout_seconds": 60,
+  "timings": [
+    {
+      "candidate": 1,
+      "median_speedup": 3.2700846889612682,
+      "paired_ns": [
+        [
+          106210167,
+          32433083
+        ],
+        [
+          107354000,
+          32876000
+        ],
+        [
+          107298833,
+          33372667
+        ],
+        [
+          105995583,
+          36180625
+        ],
+        [
+          113493250,
+          59289000
+        ],
+        [
+          113617083,
+          36305000
+        ],
+        [
+          117509875,
+          33477916
+        ],
+        [
+          109000625,
+          31558958
+        ],
+        [
+          107151708,
+          31477083
+        ],
+        [
+          105967541,
+          31753542
+        ]
+      ],
+      "passed": true,
+      "stage": "screen",
+      "wins": 10
+    },
+    {
+      "candidate": 1,
+      "median_speedup": 3.3450520605770766,
+      "paired_ns": [
+        [
+          133901667,
+          41327083
+        ],
+        [
+          135183292,
+          40680375
+        ],
+        [
+          135622250,
+          41568875
+        ],
+        [
+          131544417,
+          39068209
+        ],
+        [
+          134822333,
+          39298584
+        ],
+        [
+          128608333,
+          38042958
+        ],
+        [
+          126898084,
+          37507750
+        ],
+        [
+          132535542,
+          38725792
+        ],
+        [
+          139062209,
+          46971375
+        ],
+        [
+          130330750,
+          39644917
+        ]
+      ],
+      "passed": true,
+      "stage": "confirm",
+      "wins": 10
+    }
+  ]
+}

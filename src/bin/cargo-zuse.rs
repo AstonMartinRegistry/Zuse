@@ -12,7 +12,7 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 #[path = "cargo-zuse/select.rs"]
 mod select;
 const HELP: &str = "cargo zuse inspect [--offline]
-cargo zuse select --bin NAME --out NEW_DIRECTORY --candidate FEATURE[,FEATURE]... --confirm-arg ARG [other tune options] -- ARGS...
+cargo zuse select --bin NAME --out NEW_DIRECTORY --candidate FEATURE[,FEATURE]... --confirm-arg ARG [--pairs 10] [other tune options] -- ARGS...
 cargo zuse tune --bin NAME --out NEW_DIRECTORY [--package NAME] [--features A,B] [--offline] [--pairs 6] [--timeout 60] [--confirm-arg ARG]... [-- ARGS...]
 Run from your project. Cargo.lock is required. Use only trusted finite commands that can
 be run repeatedly without side effects. Standard input is closed. Standard output must
@@ -131,7 +131,7 @@ fn parse(input: Vec<String>, selecting: bool) -> Result<Options> {
         package: None,
         features: None,
         out: PathBuf::new(),
-        pairs: 6,
+        pairs: if selecting { 10 } else { 6 },
         timeout: Duration::from_secs(60),
         offline: false,
         args: vec![],

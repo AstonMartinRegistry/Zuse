@@ -2,13 +2,14 @@
 
 [Route by workload](ROUTING.md) · [Local routing trials](samples/routing/) · [Source inventory](samples/phase-three/sources.csv)
 
-The catalog contains 50 comparisons. Four include 92 measured profiles. In 32 profiles the candidate passed all six runs. In the other 60 start with the controls. Always confirm the target project separately.
+The catalog contains 51 comparisons. Four include 92 measured profiles. In 32 profiles the candidate passed all six runs. In the other 60 start with the controls. Always confirm the target project separately.
 
 Start with the operation you measured. Each row suggests the first comparison to run on your data. Follow the workload link for the tested versions, controls and limitations. A crate name in a lockfile is only a clue. Check the active features, target and hot path.
 
 | Workload | Crates to match | Try first | Evidence | Check before switching |
 |:--|:--|:--|:--|:--|
 | [Build · Release profile for parsing](../zbuild/) | — | ThinLTO trial | 1.225× vs Cargo release defaults on nom_parse | Measure clean build time and binary size. Keep portable CPU settings. |
+| [Memory · Repeated numbered records](samples/record-reuse/) | — | zsystem RecordBuffers and increment | 3.27–3.35× vs fresh strings, format! and owned key lookups on Apple Silicon | Check separators, Unicode expansion, count overflow, mostly unique keys and retained capacity. |
 | [Memory · Reuse response buffers](CHOICES.md#memory-allocation) | — | Reuse existing buffers | 3.12× with Rust System vs fresh allocation in the response buffer study | Bound retained capacity and check peak memory during bursts. |
 | [Memory · Level 1 DEFLATE streams](../zminiz/) | miniz_oxide | zminiz experimental patch | 38.5% less resident memory per stream after reset vs miniz_oxide 7600725 | Memory metric only. Check level changes and reset behavior. |
 | [Spatial · Morton encoding](../zray/) | — | zray lookup table | 1.023–1.030× vs shifts and masks in spread10 | Include index construction and compare a direct scan for few rays. |
