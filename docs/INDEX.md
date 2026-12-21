@@ -19,6 +19,7 @@ The root Cargo crate installs the portable library and optional tuner. Patch fol
 | Crates | [zembed](../zembed/) | CPU embeddings | Patch |
 | Crates | [zhuff](../zhuff/) | Huffman decoder | Standalone crate |
 | Systems | [mimalloc](../mimalloc/) | Response buffer allocation | Third-party crate |
+| Systems | [bytes](../bytes/) | BytesMut preallocation for fragmented reads | Third-party crate |
 | Systems | [zray](../zray/) | Ray queries | Standalone crate |
 | Systems | [zweb](../zweb/) | HTTP handlers | Application diff |
 | Systems | [zasync](../zasync/) | Async responsiveness | Application diff |

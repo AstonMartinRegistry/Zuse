@@ -121,6 +121,14 @@
   ],
   [
     4,
+    "bytes",
+    "Buffer preallocation for fragmented reads",
+    "Third-party crate",
+    "Allocate 4 KiB on the first nonempty read with BytesMut::with_capacity. The comparison used 1–57 byte fragments and a 32-message queue.",
+    "An existing 8 KiB buffer was slightly faster. See the [measurements](../docs/CHOICES.md#fragmented-network-reads) and [bounded reader](../zio/fragmented.rs)."
+  ],
+  [
+    4,
     "zray",
     "Ray queries",
     "Standalone crate",
