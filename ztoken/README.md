@@ -18,9 +18,28 @@ For the full development stack, start with SBrandeis PR 2893 at 7ad599ee6582dd9b
 
 Apply 02-starter.patch and place default.bin in tk-encode/src/normalizers/. Regenerate with generate.rs against the same guarded dependency versions. Projected offsets matched on the sampled documents. The development API returns IDs only. The original fallback had 142 scalar classification differences. The third patch restores the older model’s punctuation rules when explicitly enabled.
 
+## Historical BERT IDs only
+
+**20.31–20.46×** the throughput of Hugging Face tokenizers 0.23.2 `encode_fast` for BERT-base-uncased on 36 files. This figure covers the full development stack, including upstream PR 2893 and the first two Zuse patches. It cannot isolate the contribution of Zuse alone.
+
+**Real-world example**
+
+An indexer needs BERT token IDs from 36 files. This earlier stack included upstream work and differed on some punctuation.
+
+| Input | Files | Forward | Reverse |
+|:--|--:|--:|--:|
+| Locale text | 20 | 17.09× | 16.94× |
+| Wikipedia text | 11 | 26.10× | 26.05× |
+| Books | 5 | 24.60× | 24.25× |
+| All files | 36 | **20.46×** | **20.31×** |
+
+Every token ID and row length matched across these files. Other inputs exposed punctuation differences. This run predates the [compatibility patch](#bert-0232-compatibility). The development API returns IDs only. For native byte offsets, see [selective highlighting](#highlight-only-matching-documents).
+
+The test encoded nonempty lines with no added special tokens. Timing included checking IDs and excluded reading files and loading models. Each process ran one warmup and three timed passes. We used the median elapsed time per process, the median ratio of six alternating pairs per file, then the geometric mean across files. The repeat reversed file order. Recalculate the [per-file timings](../docs/samples/bert-ids.csv) with `python3 scripts/bert_ids.py`.
+
 ### Smaller change for released tokenizers
 
-Use [wordpiece-0232.patch](wordpiece-0232.patch) alone against unmodified tokenizers 0.23.2 to test a reusable UTF-8 scratch string and one vocabulary lookup per probe. This independent experiment keeps the released API. It achieved **1.051–1.058×** warm ID throughput on 3,005 new rows across five groups. Books and README lines sometimes gained less than 3%. The 12.96–14.40× measurement below uses a different development stack.
+Use [wordpiece-0232.patch](wordpiece-0232.patch) alone against unmodified tokenizers 0.23.2 to test a reusable UTF-8 scratch string and one vocabulary lookup per probe. This independent experiment keeps the released API. It achieved **1.051–1.058×** warm ID throughput on 3,005 new rows across five groups. Books and README lines sometimes gained less than 3%. The 12.96–14.40× measurement below covers the first batch after loading a different development stack.
 
 Each run matched 14,282 encoding checks with and without special tokens, plus 88 direct WordPiece cases covering unknown tokens, boundaries and Unicode. Token strings, byte offsets and masks were checked outside the timed region. The scratch variant matched stock retained string capacities on 40 fragmented inputs. Each process used eight alternating pairs per group. [Forward](fixed-forward.txt) · [Reverse](fixed-reverse.txt) · [Capacity checks](capacity.txt). In the capacity file the last six columns are total and maximum bytes for stock, an earlier rejected variant and the fixed variant. Total process memory and the full upstream suite remain unverified.
 

@@ -21,7 +21,9 @@ modules=json.loads((root/'scripts/modules.json').read_text())
 for _,name,*_ in modules:
     assert name+'/README.md' in tracked
     assert f']({name}/)' in (root/'README.md').read_text()
-    row=next(line for line in (root/'README.md').read_text().splitlines() if line.startswith(f'| [**{name}**]'))
-    example=row.strip('|').split('|')[-1].strip()
-    assert example and f'**Real-world example**\n\n{example}' in (root/name/'README.md').read_text(),name
+    rows=[line for line in (root/'README.md').read_text().splitlines() if line.startswith(f'| [**{name}**]')]
+    assert rows, name
+    for row in rows:
+        example=row.strip('|').split('|')[-1].strip()
+        assert example and f'**Real-world example**\n\n{example}' in (root/name/'README.md').read_text(),name
 print(len(tracked),'tracked files,',len(modules),'components, local links and SVG markup OK')

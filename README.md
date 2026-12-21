@@ -90,6 +90,7 @@ Run `python3 scripts/preview.py > Zuse.html` from the repository root and open t
 |:--|:--|:--|:--|
 | [**zsort**](zsort/) | **5.84–5.90×** | Rust sort_by_key on random keys | A store shows the 50 cheapest matching products. Select that page and preserve the order of ties. |
 | [**zstats**](zstats/) | **1.09–1.13× · three percentiles** | Rust select_nth_unstable, median first | A monitoring dashboard calculates p50, p95 and p99 for 16,384 recorded request times. |
+| [**zstats**](zstats/#when-counting-wins) | **7.73–7.84× · 128 ranks in a narrow range** | Rust sort_unstable on a copy of the full input | A sensor dashboard estimates a distribution from 128 evenly spaced ranks. The test used 300,001 synthetic readings spanning 4,096 possible values. |
 | [**ztext**](ztext/) | **3.22×** | heck 0.5.0, Python identifiers | An API client generator converts thousands of field names from camelCase to snake_case. |
 | [**zmap**](zmap/) | **1.15×** | Rust HashMap::entry with owned strings, ten books | A log analyzer counts requests by route. Look up each route before allocating another copy of its name. |
 | [**zio**](zio/) | **2.00×** | Rust BufRead::read_until, five warm files | A log collector reads long records split across socket buffers. Resume partial lines after a blocked read. |
@@ -108,6 +109,7 @@ assert_eq!(ids, [0, 2]); // Ties stay in input order.
 | [**zjson**](zjson/) | **1.50–1.53×** with the optional feature | serde_json 1.0.157 with pointer or pointer_mut, nine documents | An analytics service reads or updates hundreds of fields chosen by a customer. Prepare the paths once if they recur. |
 | [**zglob**](zglob/) | **4.34×** | glob 0.3.4, mixed patterns on real paths | A backup tool filters a manifest of file paths against exclusion patterns before uploading files. |
 | [**zunicode**](zunicode/) | **2.25× NFC, 2.31× NFKC** | unicode-normalization 0.1.26, 31 text inputs | A catalog search matches full-width product codes to ordinary Latin letters and digits using NFKC. |
+| [**ztoken**](ztoken/#historical-bert-ids-only) | **20.31–20.46× · IDs only, historical full stack** | Hugging Face tokenizers 0.23.2 encode_fast, no special tokens | An indexer needs BERT token IDs from 36 files. This earlier stack included upstream work and differed on some punctuation. |
 | [**ztoken**](ztoken/) | **2.13–2.26× · selective highlighting** | Faster of tokenizers 0.23.2 encode and encode_fast plus replay | A search indexer collects BERT token IDs for every document and highlights only matching rows. Use the released encoder when most rows need offsets. |
 | [**zmacro**](zmacro/) | **Hold · inconsistent build gains** | syn 2.0.119 and proc-macro2 1.0.107 | A generated SDK derives serialization traits on hundreds of structs. Keep stock dependencies unless clean rebuilds improve consistently. |
 | [**zminiz**](zminiz/) | **38.5% less memory** | miniz_oxide 7600725, level 1 after reset | A WebSocket gateway keeps a compression stream per connection. Smaller buffers save memory across thousands of mostly idle clients. |

@@ -4,7 +4,12 @@
 
 **Library**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**1.09–1.13× · three percentiles** · Baseline — Rust select_nth_unstable, median first.
+| Workload | Speedup | Rust baseline |
+|:--|--:|:--|
+| [p50, p95 and p99](#application-measurements) on 16,384 recorded request times | **1.09–1.13×** | Copy and use `select_nth_unstable`, median first |
+| [128 evenly spaced ranks](#when-counting-wins) on 300,001 synthetic values in a narrow range | **7.73–7.84×** | Copy and fully sort with `sort_unstable` |
+
+The larger ratio compares counting with a full sort. The three-percentile test compares two methods that both avoid a full sort.
 
 **Real-world example**
 
@@ -16,7 +21,11 @@ One rank copies and selects. For multiple ranks the algorithm checks the actual 
 
 ### When counting wins
 
-The old cross-boundary case took 15 times longer than sorting. With 300,001 values across a 4,096-value range the revised code reached 7.80× and 7.84× on the two old seeds, then 7.73× on a new one. A different data distribution can favor ordinary selection. In a web handler computing two percentiles, the margin over median-first Rust selection was only 0.6–1.5%.
+**Real-world example**
+
+A sensor dashboard estimates a distribution from 128 evenly spaced ranks. The test used 300,001 synthetic readings spanning 4,096 possible values.
+
+The selector counts occurrences of each value and walks those counts to find the requested ranks. With the same range and three random seeds it reached [7.80×](../docs/samples/rank-33437.txt), [7.84×](../docs/samples/rank-71983.txt) and [7.73×](../docs/samples/rank-349983.txt) against full sorting. A different data distribution can favor ordinary selection. In a web handler computing two percentiles, the margin over median-first Rust selection was only 0.6–1.5%.
 
 On three fresh runs of that synthetic case, copying and sorting took 2.80–2.86 ms. The adaptive selector took 0.36–0.38 ms. Counting directly took 0.24–0.25 ms when the code first had to find the range and 0.14–0.15 ms with known bounds. When the range is small and the ranks arrive in order, benchmark simple counting first. [Timing samples](../docs/samples/counting.json).
 

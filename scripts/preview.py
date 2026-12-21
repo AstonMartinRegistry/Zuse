@@ -19,7 +19,7 @@ results={}
 for line in (root/'README.md').read_text().splitlines():
  if line.startswith('| [**'):
   key,result,base,use=[v.strip() for v in line.strip('|').split('|')]
-  results[key.split('**')[1]]=(result.strip('*'),base,use)
+  results.setdefault(key.split('**')[1], []).append((result.strip('*'),base,use))
 assert len(results)==len(mods)
 cats=['Build','Algorithms','Crates','Systems']
 out+=title+'''<h1>Rust optimizations by workload</h1><p>Research preview. Examples illustrate possible uses. Measurements apply to the named baselines. Keep the original whenever safety or edge cases remain unresolved.</p>
@@ -35,8 +35,10 @@ for i,cat in enumerate(cats,1):
  out+=f'<section id="{slug}">'+(root/f'art/{slug}.svg').read_text()
  for n,key,display,kind,lead,body in mods:
   if n!=i:continue
-  r,b,h=results[key]
-  out+=f'<details><summary><strong>{key}</strong><div class="measure"><b>{q(r)}</b><small>Baseline — {q(b)}</small><span><strong class="example">Example</strong> {q(h)}</span></div><span class="tag">{kind}</span></summary><div class="content"><strong>{q(display)}</strong><p>{md(lead,key)}</p><p>{md(body,key)}</p><a href="{url}/tree/main/{key}">View {key} on GitHub ↗</a></div></details>'
+  measurements='<br><br>'.join(
+   f'<b>{q(r)}</b><small>Baseline — {q(b)}</small><span><strong class="example">Example</strong> {q(h)}</span>'
+   for r,b,h in results[key])
+  out+=f'<details><summary><strong>{key}</strong><div class="measure">{measurements}</div><span class="tag">{kind}</span></summary><div class="content"><strong>{q(display)}</strong><p>{md(lead,key)}</p><p>{md(body,key)}</p><a href="{url}/tree/main/{key}">View {key} on GitHub ↗</a></div></details>'
  out+='</section>'
 out+='<footer>'+q((root/'README.md').read_text().split('```text\n')[-1].split('\n```')[0])+'''</footer></main><script>
 const btn=document.querySelector('#copy'),promptText=document.querySelector('#instruction');
