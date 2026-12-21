@@ -1,6 +1,6 @@
 ![Crates](../art/crates.svg)
 
-# zpest · Parsing expression grammars
+# zpeg · Parsing expression grammars
 
 **Patch**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
@@ -12,10 +12,10 @@ A configuration checker parses hundreds of valid TOML files. Build detailed erro
 
 Delay error construction when most parses succeed.
 
-The zpest patches target pest 2.9.7. They move diagnostic allocation out of hot paths and defer token descriptions until an error actually retains them.
+The zpeg patches target the pest 2.9.7 parsing expression grammar (PEG) library. They move diagnostic allocation out of hot paths and defer token descriptions until an error actually retains them.
 
 Apply 01-outline.patch followed by 02-lazy.patch at the pest workspace root. Both patches were measured together. Compare parse trees, errors and positions. The suite passed 218 tests with 13 ignored.
 
 ```text
-░░▒▒▓▓██    ZPEST
+░░▒▒▓▓██    ZPEG
 ```
