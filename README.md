@@ -30,9 +30,9 @@ ZUSE
 
 ### How much faster was the combined build?
 
-Over six Rust workloads, the build recipe reached **1.234–1.236×** the stock release performance by CPU cycles. With compatible library and application changes, it reached **1.425–1.429×**. Most of the extra gain came from selecting only the requested rows in a web application.
+On the original six Rust workloads, Zuse reached **1.570–1.5845× by CPU cycles** and **1.460–1.474× by elapsed time** against stock Cargo release. The compiler and build recipe alone reached **1.234–1.236× by cycles**. These are geometric means for this suite. The biggest change came from the web application, which scans fewer fields and selects only the requested rows.
 
-A read-only catalog layout raised the result to **1.481–1.483× by cycles** and **1.397–1.400× by wall time**. Hand-tuned Rust using the same layout reached **1.479× by cycles**, effectively tied. The layout added about 2 MiB of startup memory and increased p99 latency compared with the earlier hand-tuned server. Keep it experimental.
+In the repeat, hand-tuned Rust reached 1.444× and Zuse reached 1.5845× by cycles. The applications used different data layouts. A separate run isolated the [numeric page selector](zsort/#numeric-pages-on-a-read-only-catalog) by using identical layouts. It improved the web workload by **15.7%** and the suite by **2.2%**. The layout added around 2 MiB of startup memory. The selector can lose badly with extreme outliers.
 
 [See the six workloads, controls and limitations](docs/COMBINED.md)
 
@@ -65,7 +65,7 @@ Your agent needs read access to this private repository. It can use a local chec
 <details>
 <summary>Browse the interactive field guide offline</summary>
 
-Run `python3 scripts/preview.py > Zuse.html` from the repository root and open the file. It contains the artwork, all 20 module cards, and a copy button for the instruction. Only the links to GitHub require network access.
+Run `python3 scripts/preview.py > Zuse.html` from the repository root and open the file. It contains the artwork, the module cards, and a copy button for the instruction. Only the links to GitHub require network access.
 
 </details>
 
@@ -82,7 +82,7 @@ Run `python3 scripts/preview.py > Zuse.html` from the repository root and open t
 | Module | Measured result | Baseline | Real-world example |
 |:--|:--|:--|:--|
 | [**zsort**](zsort/) | **5.84–5.90×** | Rust sort_by_key on random keys | A store shows the 50 cheapest matching products. Select that page and preserve the order of ties. |
-| [**zstats**](zstats/) | **7.73–7.84× · 128 ranks in a narrow range** | Rust copy and sort_unstable | A monitoring dashboard requests 128 percentiles from one batch of tightly clustered latency readings. |
+| [**zstats**](zstats/) | **1.09–1.13× · three percentiles** | Rust select_nth_unstable, median first | A monitoring dashboard calculates p50, p95 and p99 for 16,384 recorded request times. |
 | [**ztext**](ztext/) | **3.22×** | heck 0.5.0, Python identifiers | An API client generator converts thousands of field names from camelCase to snake_case. |
 | [**zmap**](zmap/) | **1.15×** | Rust HashMap::entry with owned strings, ten books | A log analyzer counts requests by route. Look up each route before allocating another copy of its name. |
 | [**zio**](zio/) | **2.00×** | Rust BufRead::read_until, five warm files | A log collector reads long records split across socket buffers. Resume partial lines after a blocked read. |
@@ -115,7 +115,6 @@ assert_eq!(ids, [0, 2]); // Ties stay in input order.
 | [**zray**](zray/) | **1.023–1.030×** | Morton encoding by shifts and masks in spread10 | A molecular viewer casts thousands of rays through the same atoms. A spatial index can pay off when many rays share one scene. |
 | [**zweb**](zweb/) | **2.04× all three handler changes, 1.80× page only** | Rust sort_unstable_by and sort_unstable in HTTP handlers | A sales dashboard displays the top ten orders and median sale value. Return just those results without sorting every order. |
 | [**zasync**](zasync/) | **15.37 → 1.04 ms p99** | Inline CPU work on one Tokio event loop, eight streams | A large report stalls a service’s health checks. Move the calculation to a bounded worker and monitor throughput. |
-| [**zpeep**](zpeep/) | **No verified gain** | Stock LLVM optimization pipeline | A compiler engineer checks whether a packet parser repeats a length comparison after two branches merge. |
 
 ### Run it yourself
 

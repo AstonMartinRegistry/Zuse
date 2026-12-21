@@ -14,7 +14,7 @@ main{max-width:1190px;margin:auto;padding:0 4vw 70px}header,.links,nav,.row{disp
 summary{grid-template-columns:22% 47% 1fr 20px;gap:8px}summary strong{overflow-wrap:anywhere}.measure{padding:10px 0}.measure b{display:block;font-size:21px;letter-spacing:-.03em}.measure span{font-size:14px;display:block}.measure small{display:block;letter-spacing:0;text-transform:none;margin:4px 0;font-size:12px}.content{padding-left:23%}
 @media(max-width:730px){summary{grid-template-columns:1fr 20px;padding:14px 6px;gap:0}summary strong{font-size:17px}summary:after{grid-row:1;grid-column:2}.measure{grid-row:2;grid-column:1/3;padding-bottom:0}.content{padding-left:6px}}
 summary .measure .example{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;margin-right:4px;color:#eee}
-</style><main><header><div>▨　 ZUSE <span>　/　α.03</span></div><div class="links"><a href="#modules">20 modules</a><a class="button" href="REPO">Private GitHub ↗</a></div></header>""".replace('REPO',url)
+</style><main><header><div>▨　 ZUSE <span>　/　α.03</span></div><div class="links"><a href="#modules">MODULE_COUNT modules</a><a class="button" href="REPO">Private GitHub ↗</a></div></header>""".replace('REPO',url).replace('MODULE_COUNT',str(len(mods)))
 results={}
 for line in (root/'README.md').read_text().splitlines():
  if line.startswith('| [**'):

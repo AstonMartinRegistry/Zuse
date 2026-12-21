@@ -1,5 +1,9 @@
 # Six Rust workloads with Zuse
 
+The [latest study](#hybrid-scans-and-numeric-pages) reached 1.570–1.5845× by cycles. The original study below measured how much the first integration added to build tuning.
+
+## Initial integration
+
 **The combined build was about 15.5% faster by CPU cycles than build tuning alone.** The biggest change came from selecting exactly the rows needed to answer a web request. The table shows speed ratios from two runs. Each number divides stock cycles by candidate cycles. Above one is faster.
 
 | Program | Build only | Build and application changes | Added changes |
@@ -81,3 +85,36 @@ The compact layout regressed on the slowest requests. A separate [loopback repla
 | 80% compute | 356 / 1,221 | 274 / 2,492 |
 
 The hand-tuned server with the same index also showed higher p99. Grouping by category can change access order for broad listings. Keep the layout on hold for latency-sensitive services.
+
+## Hybrid scans and numeric pages
+
+A store needs both fast category pages and responsive searches across its full catalog. Grouped access helped category queries but slowed some broad searches. The revised server scans records in their original order when a request does not specify a category. It keeps the compact groups for category queries, reports and computation. Rows arrive in ascending ID order, so the listing can skip sorting by ID. This assumes an immutable catalog with consistent IDs and ordering.
+
+For at least 8,192 matches ordered by price, rating or stock, the numeric variant creates a column of integer keys and uses [stable page selection](../zsort/numpage.rs). Descending order inverts the keys while keeping ties in ascending ID order. Smaller results and names retain the in-place comparison path. This threshold is an experimental choice.
+
+| Workload | Hybrid scans | Hybrid with numeric selection | Original hand tuning in repeat | Numeric repeat |
+|:--|--:|--:|--:|--:|
+| Allocation | 1.536× | 1.536× | 1.554× | 1.538× |
+| Ray queries | 1.176× | 1.177× | 1.172× | 1.175× |
+| Classic Rust | 1.479× | 1.460× | 1.507× | 1.494× |
+| Generics | 1.157× | 1.156× | 1.155× | 1.155× |
+| Huffman | 1.110× | 1.111× | 1.111× | 1.112× |
+| HTTP application | 3.821× | 4.422× | 2.573× | 4.562× |
+| **Six programs, cycles** | **1.536×** | **1.570×** | **1.444×** | **1.5845×** |
+| **Six programs, wall time** | **1.440×** | **1.460×** | **1.362×** | **1.474×** |
+
+The [first comparison](samples/hyb.json) isolates the numeric change. The [repeat](samples/num.json) compares with the original hand-tuned Rust application using released dependencies. Each program row uses stock cycles divided by candidate cycles. Both runs use 12 measured rounds per arm, with three workers measuring two programs each. Both new builds passed the original tests and checksums, with the same research-only build settings and separately trained executables. The repeat reuses the numeric binary. Source changes make these application experiments. The five other workloads showed little change between tuned versions.
+
+**What the selector added.** With the same layout, the web workload used 13.6% fewer cycles, equivalent to 15.7% more throughput per cycle. The suite gained 2.2%. A separate [100,800-request replay](samples/numeric-http.jsonl) matched digests. The numeric version achieved 1.140× and 1.169× hybrid throughput on the mixed workload with one and four requests in flight. On listings only it reached 1.172× and 1.156×. It won all six pairs at each setting. A further 1,523 boundary cases matched stock response bodies. The selector passed 120,000 generated stable-order checks on Linux, including duplicate keys, huge offsets and size thresholds.
+
+### Check the slowest requests
+
+[Four fresh seeds per request mix](samples/numeric-tails.json) rotated server order and matched response digests across 196,608 measured requests. Entries are median p99 latency in microseconds. Compare columns within this run because server load and seeds vary across runs.
+
+| Mix | Original hand tuning | Compact groups everywhere | Hybrid | Hybrid and numeric |
+|:--|--:|--:|--:|--:|
+| 85% listings | 1,813 | 3,132 | 1,777 | 1,789 |
+| 60% reports | 1,477 | 3,537 | 1,382 | 1,367 |
+| 80% compute | 1,359 | 4,428 | 1,415 | 1,249 |
+
+The large p99 regression disappeared on these mixes. [Startup through the first health response](samples/numeric-cost.json) took a median 7.69 ms vs 7.14 ms for the original hand-tuned server over 32 launches. Median resident memory was 17,788 vs 15,736 KiB. Keep the experiment isolated. Extreme numeric outliers, mutable catalogs, different request mixes and deployment hardening still need application-specific checks. Run `python3 scripts/combined.py` to replay the reported ratios and validate matching digests.

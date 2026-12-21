@@ -23,4 +23,3 @@ The root Cargo crate installs the portable library and optional tuner. Patch fol
 | Systems | [zray](../zray/) | Ray queries | Standalone crate |
 | Systems | [zweb](../zweb/) | HTTP handlers | Application diff |
 | Systems | [zasync](../zasync/) | Async responsiveness | Application diff |
-| Systems | [zpeep](../zpeep/) | LLVM comparisons | Compiler experiment |

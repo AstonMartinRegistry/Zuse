@@ -4,15 +4,21 @@
 
 **Library**　 /　 [Index](../docs/INDEX.md)　 /　 [Verification](../docs/VERIFY.md)
 
-**7.73–7.84× · 128 ranks in a narrow range** · Baseline — Rust sort_unstable for multiple ranks.
+**1.09–1.13× · three percentiles** · Baseline — Rust select_nth_unstable, median first.
 
 **Real-world example**
 
-A monitoring dashboard requests 128 percentiles from one batch of tightly clustered latency readings.
+A monitoring dashboard calculates p50, p95 and p99 for 16,384 recorded request times.
+
+A rank is a position in sorted order. The median (p50) is the halfway point. About 95% of recorded requests finished within the p95 time and 99% within the p99 time. Calculating all three took 33–34 microseconds with zstats and about 37 microseconds with optimized Rust. This saves a few microseconds of reporting work per batch. The requests have already finished.
 
 One rank copies and selects. For multiple ranks the algorithm checks the actual span, uses heap counters for compact ranges and avoids repeatedly selecting from one crowded bucket. It keeps duplicate ranks in request order. The clustered entry point shares this logic.
 
+### When counting wins
+
 The old cross-boundary case took 15 times longer than sorting. With 300,001 values across a 4,096-value range the revised code reached 7.80× and 7.84× on the two old seeds, then 7.73× on a new one. A different data distribution can favor ordinary selection. In a web handler computing two percentiles, the margin over median-first Rust selection was only 0.6–1.5%.
+
+On three fresh runs of that synthetic case, copying and sorting took 2.80–2.86 ms. The adaptive selector took 0.36–0.38 ms. Counting directly took 0.24–0.25 ms when the code first had to find the range and 0.14–0.15 ms with known bounds. When the range is small and the ranks arrive in order, benchmark simple counting first. [Timing samples](../docs/samples/counting.json).
 
 ### Application measurements
 
