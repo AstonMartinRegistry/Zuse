@@ -40,7 +40,7 @@ for(const title of ["Build","Algorithms","Crates","Systems"]){
  const height=105;
  let s=open(bannerWidth,height,"Zuse · "+title);
  s+=heading(39,65,title,subtitleSize);
- s+=strip(stripLeft,(height-stripHeight)/2);
+ s+=strip(bannerWidth-39-stripWidth,(height-stripHeight)/2);
  writeFileSync("art/"+title.toLowerCase()+".svg",s+"</svg>");
 }
 
