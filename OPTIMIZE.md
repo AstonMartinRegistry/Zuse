@@ -1,6 +1,6 @@
 # Optimize a Rust project with Zuse
 
-Work in the user's project. Read its instructions and preserve local edits. Keep Zuse separate, use one revision for its instructions, catalog and source, and keep the project and inputs private. If needed, clone `https://github.com/dkkgto/zuse.git` into a fresh directory.
+Work in the user's project. Read its instructions and preserve local edits. Keep Zuse separate, use one revision for its instructions, catalog and source, and keep the project and inputs private. If needed, clone `https://github.com/bleuclid/zuse.git` into a fresh directory.
 
 ## Establish the baseline
 

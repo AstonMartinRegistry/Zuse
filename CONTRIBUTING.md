@@ -1,6 +1,6 @@
 # Contributing to Zuse
 
-You can [report an issue](https://github.com/dkkgto/zuse/issues/new) or fork the repository and open a pull request against `main`. Documentation fixes, failing examples and measurements of slowdowns are welcome.
+You can [report an issue](https://github.com/bleuclid/zuse/issues/new) or fork the repository and open a pull request against `main`. Documentation fixes, failing examples and measurements of slowdowns are welcome.
 
 For a bug, include the smallest example you can share, the expected and actual results, your Rust version, platform and enabled features. Use synthetic inputs if the original data is private.
 

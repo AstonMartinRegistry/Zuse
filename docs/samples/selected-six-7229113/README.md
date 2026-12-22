@@ -1,6 +1,6 @@
 # Zuse 0.1.0-alpha.3 performance review
 
-[Candidate 7229113](https://github.com/dkkgto/zuse/commit/7229113188643837840090f6d60ebf3d2fd2e7cc) · Apple Silicon and Linux EC2 c7i.4xlarge · [Previous run](../selected-six-2715a6f/)
+[Candidate 7229113](https://github.com/bleuclid/zuse/commit/7229113188643837840090f6d60ebf3d2fd2e7cc) · Apple Silicon and Linux EC2 c7i.4xlarge · [Previous run](../selected-six-2715a6f/)
 
 ## Six original applications
 

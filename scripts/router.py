@@ -61,7 +61,7 @@ def bundle_for(recipe):
             "percentiles": "zstats", "buffer-reuse": "zsystem"}.get(op)
 
 
-BASE = "https://github.com/dkkgto/zuse/blob/main/docs/"
+BASE = "https://github.com/bleuclid/zuse/blob/main/docs/"
 MAP = Path(__file__).resolve().parents[1] / "docs/ROUTER.md"
 
 
@@ -87,7 +87,7 @@ def catalog():
     rows = list(routes())
     if len(rows) != len(RECIPES) or {r["workload"] for r in rows} != RECIPES.keys():
         raise ValueError("Each measured workload needs exactly one matching recipe")
-    return dict(schema_version=1, instructions="https://github.com/dkkgto/zuse/blob/main/OPTIMIZE.md",
+    return dict(schema_version=1, instructions="https://github.com/bleuclid/zuse/blob/main/OPTIMIZE.md",
                 policy=dict(routing="enabled",
                             build_selection=dict(command="cargo zuse select", default_pairs=10,
                                 small_gain_percent=0.5, min_pairs_for_small_gain=10, small_gain_win_fraction=0.90,
