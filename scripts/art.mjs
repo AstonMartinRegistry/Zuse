@@ -45,21 +45,21 @@ const routes = [
   ["Crates", "Parse product records with zjson-parse"],
   ["Systems", "Reuse buffers across HTTP requests"],
 ];
-let flow = open(1120, 350, "Zuse · Four ways to speed up a Rust application");
+let flow = open(1120, 280, "Zuse · Four ways to speed up a Rust application");
 flow += '<desc>Tune Cargo, select results with zsort, parse with zjson-parse and reuse HTTP buffers.</desc>';
 // Reuse the banner wordmark at its original aspect ratio.
-flow += '<g transform="translate(36 36) scale(.19)" fill="#f3f3f1">' +
+flow += '<g transform="translate(36 20) scale(.19)" fill="#f3f3f1">' +
   word.map((p,i)=>`<path transform="translate(${i*125} 0)" d="${p}"/>`).join("") + '</g>';
 flow += '<g shape-rendering="crispEdges">';
-flow += '<path d="M52 74v149" stroke="#aaa" stroke-width="3"/>';
+flow += '<path d="M52 54v126" stroke="#aaa" stroke-width="3"/>';
 for (const [i,[name,example]] of routes.entries()) {
-  const y=96+i*42;
+  const y=72+i*36;
   flow+=`<path d="M51 ${y}h36 M106 ${y-13}h-7v26h7 M258 ${y-13}h7v26h-7" fill="none" stroke="#aaa" stroke-width="3"/>`;
   flow+=label(116,y+7,name,22,"#f2f2f2",0);
   flow+=label(291,y+7,example,21,"#cdcdcd",0);
 }
-flow+='<path shape-rendering="geometricPrecision" d="M446 250v29m-10-10 10 10 10-10" fill="none" stroke="#ddd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
-flow+=label(291,317,"Faster Rust application",22,"#f3f3f3",.25);
+flow+='<path shape-rendering="geometricPrecision" d="M446 202v22m-8-8 8 8 8-8" fill="none" stroke="#ddd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+flow+=label(291,257,"Faster Rust application",22,"#f3f3f3",.25);
 // A coarse ordered screen with a diagonal edge, clear of the text.
-flow+=dither(660,30,430,290,5,(x,y)=>1.45*x-.55+.25*Math.cos(6*y+1)+.11*Math.sin(15*x-9*y),"#d3d3d3");
+flow+=dither(660,20,430,240,5,(x,y)=>1.45*x-.55+.25*Math.cos(6*y+1)+.11*Math.sin(15*x-9*y),"#d3d3d3");
 writeFileSync("art/workflow.svg",flow+"</g></svg>");
