@@ -4,6 +4,8 @@
 
 ### <ins>1.496× across six Rust workloads</ins>
 
+[View benchmark results and raw files](docs/samples/selected-six-7229113/#six-original-applications)
+
 Automatic selection cut elapsed time by **33.1%** on a geometric-mean basis against the original Rust release builds in a private Linux suite. Individual results ranged from 1.11× to 3.48×. Your results depend on the workload.
 
 ![Four ways to speed up a Rust application with Zuse. Tune Cargo settings, select a page of results with zsort, parse product records with zjson-parse and reuse HTTP buffers.](art/workflow-tree.svg)
