@@ -38,11 +38,18 @@ hero+=`<g transform="translate(${heroCenter+heroWidth/2} ${zBottom-stripHeight})
 hero+=strip(0,0,heroWidth);
 hero+='</g></svg>';
 writeFileSync("art/zuse.svg",hero);
-for(const title of ["Build","Algorithms","Crates","Systems"]){
+// Vary density by category while sharing the same pixel grid and insets.
+const sections = {
+ Build: (u,v)=>u+.36*(v-.45)+.12*Math.cos(12*u-4*v),
+ Algorithms: (u,v)=>.13+.84*u+.36*Math.cos(6.28*(v-.5)+2.7*Math.sin(9*u)),
+ Crates: (u,v)=>.10+.95*u+.20*((Math.floor(u*11)+Math.floor(v*3))%2 ? 1 : -1),
+ Systems: (u,v)=>u+.24*Math.cos(15*v+.75)+.14*Math.sin(21*u+4*v),
+};
+for(const [title,shade] of Object.entries(sections)){
  const height=stripHeight+2*inset;
  let s=open(bannerWidth,height,"Zuse · "+title);
  s+=heading(inset,height/2+12,title,subtitleSize);
- s+=strip(sectionStripLeft,inset);
+ s+=dither(sectionStripLeft,inset,stripWidth,stripHeight,bannerPitch,shade,"#d3d3d3");
  writeFileSync("art/"+title.toLowerCase()+".svg",s+"</svg>");
 }
 
