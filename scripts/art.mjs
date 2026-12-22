@@ -62,4 +62,4 @@ flow+='<path shape-rendering="geometricPrecision" d="M373 157v18m-6-6 6 6 6-6" f
 flow+=label(246,202,"Faster Rust application",18,"#f3f3f3",.25);
 // A coarse ordered screen with a diagonal edge, clear of the text.
 flow+=dither(546,15,544,188,4,(x,y)=>1.45*x-.55+.25*Math.cos(6*y+1)+.11*Math.sin(15*x-9*y),"#d3d3d3");
-writeFileSync("art/workflow.svg",flow+"</g></svg>");
+writeFileSync("art/workflow-compact.svg",flow+"</g></svg>");
