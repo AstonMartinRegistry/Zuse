@@ -4,6 +4,10 @@ Work in the user's project. Read its instructions and preserve local edits. Keep
 
 **Required deliverable:** return a completed `ZUSE-CHECKLIST.json` with every optimization report, including runs with no wins. If the user supplied a commit link, use that exact checkout. For a main-branch link, fetch current main before starting. Never assume an existing checkout is current. Record the actual Zuse revision with `git rev-parse HEAD` in the Zuse checkout. If offline, disclose the revision used and any mismatch.
 
+## Separate temporary work from deliverables
+
+Before creating files, make a fresh private scratch directory for this run outside the project. Record its canonical path and track each temporary output you create. Put disposable builds, generated fixtures and any temporary Zuse clone in separate subdirectories there. Set `CARGO_TARGET_DIR` only for disposable builds. Keep the final application, build inputs, benchmark harness, measurements, report and checklist in durable locations outside scratch.
+
 ## Establish the baseline
 
 1. Choose a representative workload and metric. Reserve a different input for confirmation. Use a small deterministic harness if the project has none. State its limits.
@@ -12,7 +16,7 @@ Work in the user's project. Read its instructions and preserve local edits. Keep
 
 ## Generate the mandatory checklist
 
-Before editing the target, run this from the same Zuse checkout using Python 3.11+. Substitute the actual project root. Choose a fresh private output path outside the source tree. Generate once and keep the original scan.
+Before editing the target, run this from the same Zuse checkout using Python 3.11+. Substitute the actual project root. Use a fresh private output path outside both the source tree and scratch. Replace the example checklist filename in both commands with that same absolute path. Generate once and keep the original scan.
 
 ```sh
 python3 scripts/router.py --project ../my-rust-project --checklist > ZUSE-CHECKLIST.json
@@ -116,6 +120,15 @@ python3 scripts/router.py --validate-checklist ZUSE-CHECKLIST.json
 
 Resolve missing evidence and pending work before declaring completion. A blocked or deferred item means the run is partial. If a constraint prevents completion, still return the file and explain the validation result. The validator checks reporting completeness. It cannot prove the benchmarks ran or that a change is safe.
 
+## Clean up automatically before handoff
+
+After saving the evidence and validating the checklist, run this stage even if no change won. Respect project instructions and deletion permissions. If approval is required, request it for the specific temporary paths. Leave anything uncertain in place.
+
+1. **Identify disposable files.** Only consider tracked temporary outputs created by this run inside its scratch directory. Stop only your own temporary jobs and leave their working directories first. Exclude active files, user edits, unfamiliar contents, symlinks and mount points. Never sweep by name, run a broad `cargo clean` or clear shared caches, existing checkouts or the project's `target`.
+2. **Protect the application.** Check workspace manifests, resolved dependencies, Cargo configuration, build scripts, launchers, links and runtime asset paths. Preserve source, lockfiles, generated inputs, required tools, binaries, libraries, assets, data and everything needed for offline builds or benchmark reproduction. Keep a Zuse checkout referenced by a path dependency, script or running process. Never rewrite dependencies just to free space.
+3. **Verify before deleting.** Move only eligible scratch items aside reversibly within the private scratch directory. From the retained project, without temporary path overrides, rebuild into a fresh isolated target using the final profile, features and lockfile. Run the project tests and a safe smoke test of the delivered app with disposable data. Check that the retained artifacts work without the moved paths. If a check fails or cannot run, restore the items, report the gap and skip deletion.
+4. **Remove only verified temporary outputs.** Recheck ownership, contents and path containment immediately before deletion. Remove only the isolated items and disposable verification build once no deliverable depends on them. Never follow links or recursively remove an unverified tree. Remove empty scratch directories last. Report what was removed, what was retained and whether the rebuild and smoke test passed.
+
 ## Return a short performance report
 
 Use this order in the final response. Replace all placeholders with measured values. Give the user the result first and put detailed evidence in the checklist.
@@ -127,7 +140,7 @@ Use this order in the final response. Replace all placeholders with measured val
 |---|---:|---:|---:|---:|
 | {change and origin} | {median time} | {median time} | **{ratio}×** | {wins}/{pairs} |
 
-3. **Evidence and trade-offs.** Summarize tests, repeatability, regressions, memory, binary size, build cost and remaining risks. Attach the filled `ZUSE-CHECKLIST.json` even for partial runs. Give the Zuse commit, validation result, outcome counts and unresolved items. Include commands, changed files and skipped candidates in the checklist. Keep it private and review paths and package names before sharing. Exclude secrets, customer data, absolute machine paths and raw inputs.
+3. **Evidence and trade-offs.** Summarize tests, repeatability, regressions, memory, binary size, build cost, cleanup and remaining risks. Attach the filled `ZUSE-CHECKLIST.json` even for partial runs. Give the Zuse commit, validation result, outcome counts and unresolved items. Include commands, changed files and skipped candidates in the checklist. Keep it private and review paths and package names before sharing. Exclude secrets, customer data, absolute machine paths and raw inputs.
 4. **Total speedup.** End the performance report with the line below. Compare the original baseline directly with the final combined build on the independent input. Repeat for distinct workloads if needed.
 
 **Total speedup — {ratio}× on {workload}** · {before} → {after} · {wins}/{pairs} paired wins
