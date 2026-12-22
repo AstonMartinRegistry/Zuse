@@ -12,7 +12,7 @@ Use zjson-parse to extract selected fields from text-heavy JSON. Use zjson to re
 
 ## Typed JSON parsing
 
-Enable `zjson-parse` and call `zuse::zjson_parse::from_slice` for the selected workload. [Cargo setup and a typed example](../docs/USAGE.md#optional-typed-json-parsing) show how to switch one importer. The optional [parser backend](parser/) includes both tested patches. No manual patching is required.
+[Check the verified backend](../docs/TYPED-JSON.md#agent-decision), then enable `zjson-parse` and call `zuse::zjson_parse::from_slice` for the selected workload. [Cargo setup and a typed example](../docs/USAGE.md#optional-typed-json-parsing) show how to switch one importer. The optional [parser backend](parser/) includes both tested patches. No manual patching is required.
 
 On 100 GitHub issues, an independent release application using the feature won [48 of 48 pairs](../docs/TYPED-JSON.md#public-feature-benchmark) against serde_json 1.0.157. Verify performance on your executable. The bundled parser uses its own error type and default settings. Retain the installed parser if it has required custom features.
 

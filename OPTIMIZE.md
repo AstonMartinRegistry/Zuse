@@ -40,6 +40,18 @@ Screen alternatives on training data. Combine compatible winners, remove each ch
 
 Freeze the finalist before independent confirmation. Keep fresh data separate from any input used by the selector. If confirmation fails, revert the change or restart with a new holdout. Never tune against confirmation results and then claim them as independent evidence.
 
+### Automatically trial typed JSON
+
+When profiling finds a hot `serde_json::from_slice` call reading text-heavy typed records, **implement and benchmark the candidate in this run**. Run the following from this Zuse checkout.
+
+```sh
+python3 scripts/router.py --operation typed-json --json
+```
+
+1. Read `parser_action` on the `zjson-parse` route. With `benchmark_if_compatible`, reuse the [backend verification](docs/TYPED-JSON.md#agent-decision). Do not repeat the upstream suite for an unchanged, matching configuration. With `reverify_backend`, restore the verified checkout or reverify first. A static catalog or a crate name alone cannot confirm a local match.
+2. Check `cargo tree --locked -e features` for the deployment target and review the call site. For compatible default settings, enable the [optional feature](docs/USAGE.md#optional-typed-json-parsing) and substitute only that call with `zuse::zjson_parse::from_slice` using the same type. Keep stock as the control. Leave serialization, dynamic lookups, integer arrays and incompatible calls alone.
+3. Run the application checks below and the release criteria. Keep only independently confirmed improvements. Report any specific incompatibility, regression or deferred test.
+
 ## Implement and measure
 
 When authorized, implement the smallest compatible change. Check version-specific patches on disposable source copies with matching features, a clean patch check and upstream tests. Keep dependencies reproducible and independent of temporary directories. Never replace the global allocator, compiler, cryptographic implementation or safety checks automatically.
@@ -64,7 +76,6 @@ Follow the [routing guide](docs/ROUTING.md) for commands. Never tune in build.rs
 
 ### Choose the JSON operation
 
-- For text-heavy JSON parsed from bytes into known Rust types, compare the optional [`zjson-parse` feature](docs/USAGE.md#optional-typed-json-parsing). Add it to the Zuse dependency and replace only the measured `serde_json::from_slice` call with `zuse::zjson_parse::from_slice`. Use the existing type. Keep the original parser elsewhere. No workspace patch is needed.
 - The bundled parser uses serde_json 1.0.157 defaults and has a distinct error type. Check resolved features, float behavior, raw values, error contracts and borrowed strings first. Preserve stock parsing when a required feature or return type is incompatible. For [integer arrays](docs/TYPED-JSON.md#integer-arrays), keep stock serde_json unless the target release application shows a repeatable gain. The earlier scanner alone was near parity in the larger application. A numeric-only benchmark gave a different result.
 - Check valid, malformed, truncated, escaped and multilingual inputs against the application baseline. Compare selected fields, errors and positions. Time the actual release executable and a held-out workload, including numeric controls and binary size. Keep stock if correctness changes, a relevant workload regresses or the retention threshold below fails.
 - For many dynamic fields, compare `zjson` and its `zuse::zjson::{resolve, resolve_mut}` helpers against standard lookups and prepared paths. Hold parsing constant. If both features fit, test them separately and together. Enabling either feature leaves existing calls unchanged.

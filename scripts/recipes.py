@@ -43,9 +43,9 @@ add("systems", "existing-api", "fragmented-reads", "BytesMut::new BytesMut::with
     "Try BytesMut::with_capacity(4096) on the first nonempty read. Split complete frames and reuse the remainder.",
     "Check incomplete frames, maximum length, empty reads and memory across idle connections.",
     "I/O · Fragmented messages")
-add("crates", "zuse-feature", "typed-json", "serde_json::from_slice serde_json::from_str",
-    "Enable zjson-parse on the Zuse dependency. Replace only the measured byte parse with zuse::zjson_parse::from_slice using the same target type.",
-    "Compare fields and error positions on escaped, malformed, multilingual and numeric inputs. Check the distinct error type.",
+add("crates", "zuse-feature", "typed-json", "serde_json::from_slice",
+    "For benchmark_if_compatible, automatically trial zjson-parse on hot typed text records using zuse::zjson_parse::from_slice. For reverify_backend, keep stock pending backend verification.",
+    "Reuse matching backend checks. Verify resolved features, borrowing, errors and offsets, malformed and multilingual inputs, numeric controls and repeatable gains on independent application data.",
     "JSON · Typed text records")
 add("crates", "keep", "typed-json", "serde_json::from_slice serde_json::from_str",
     "Keep the installed serde_json for numeric arrays unless a full-application test confirms a gain.",

@@ -32,7 +32,7 @@ The scan reads local files. Confirm each hint with a profiler. Some results use 
 
 | Workload | Crates to match | Try first | Origin | Baseline | Evidence | Check before switching |
 |:--|:--|:--|:--|:--|:--|:--|
-| [JSON · Typed text records](TYPED-JSON.md) | serde_json, simd-json | zjson-parse | Zuse patch | serde_json 1.0.157 | 1.333–1.339× vs serde_json on 100 issues | Check error types, options and text length. |
+| [JSON · Typed text records](TYPED-JSON.md) | serde_json, simd-json | zjson-parse | Zuse patch | serde_json 1.0.157 | 1.333–1.339× vs serde_json on 100 issues | Check parser_action, resolved features, errors and application timings. |
 | [JSON · Integer arrays](TYPED-JSON.md#integer-arrays) | serde_json | Keep serde_json | Third-party | serde_json 1.0.157 | Stock wins. The patched parser reached 0.984–0.986× stock in the larger program | Repeat in the full binary. |
 | [JSON · Borrowed dynamic reads](../zjson/) | serde_json, simd-json | simd-json | Third-party | serde_json::Value and pointer | 2.68–2.69× on nine documents with borrowed data | Requires mutable input and borrowed lifetimes. Include copy costs. |
 | [JSON · Owned dynamic paths](../zjson/) | serde_json, simd-json | zjson | Zuse | serde_json 1.0.157 pointer and pointer_mut | 1.500–1.514× vs serde_json on nine documents | Test path reuse. Prepared paths can win. |

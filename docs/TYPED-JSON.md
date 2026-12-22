@@ -1,6 +1,17 @@
 # Typed JSON parser verification
 
-The [typed parser experiment](../zjson/#parsing-typed-github-issues) is worth testing when an application extracts a few fields and skips a lot of text. Keep stock serde_json as the default. The parser patches target **serde_json 1.0.157**. Enabling the Zuse `zjson` feature leaves the parser alone.
+Automatically benchmark the optional parser for hot, text-heavy typed records read from bytes. Keep stock serde_json as the control. The separate `zjson` feature leaves parsing unchanged.
+
+## Agent decision
+
+Run `python3 scripts/router.py --operation typed-json --json` in the checkout used for the build. The router checks the backend sources, build script, manifest and Zuse dependency wiring against a pinned digest.
+
+- `benchmark_if_compatible` means the backend matches. Reuse the [correctness checks](#correctness-and-safety) for the bundled serde_json 1.0.157 defaults on tested 64-bit platforms. Implement the trial without waiting for another request.
+- `reverify_backend` means the evidence no longer applies. Use a matching checkout or repeat the backend checks and review before refreshing the pin. Catalog files describe the checkout that generated them.
+- Confirm the actual dependency resolution, target and required semantics. The digest cannot inspect the application's Cargo overrides or features. Preserve calls requiring a concrete serde_json error, nondefault parsing behavior or incompatible borrowing. For other platforms or modified backends, verify that configuration separately.
+- Always compare output, invalid input handling, release performance, memory and relevant latency on the actual project and an independent input. Follow the [release criteria](../OPTIMIZE.md#release-criteria). A matching digest authorizes a trial only.
+
+The stable Apple silicon rerun also passed 97 upstream documentation tests. The [typed expense record test](../tests/typed_json.rs) compares against stock across 91,974 cases including truncated records, single-byte mutations, escaped strings, borrowed fields, numeric limits and malformed UTF-8. These checks apply to the backend shipped at commit `599fbbbc`.
 
 ## Public feature benchmark
 

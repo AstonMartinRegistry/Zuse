@@ -104,3 +104,121 @@ fn optional_paths_work_with_a_stock_value() -> Result<()> {
     assert_eq!(zuse::zjson::resolve(&value, "/a~1b/0/~0").unwrap(), 42);
     Ok(())
 }
+
+#[test]
+fn record_mutations_match_stock() {
+    #[derive(Debug, Deserialize, PartialEq)]
+    struct Cost<'a> {
+        #[serde(borrow)]
+        id: Cow<'a, str>,
+        #[serde(borrow)]
+        source: Cow<'a, str>,
+        #[serde(borrow)]
+        category: Cow<'a, str>,
+        time: u64,
+        cents: u64,
+    }
+
+    let mut n = 0usize;
+    let mut compare = |bytes: &[u8]| {
+        n += 1;
+        let a = serde_json::from_slice::<Cost>(bytes);
+        let b = zuse::zjson_parse::from_slice::<Cost>(bytes);
+        match (a, b) {
+            (Ok(x), Ok(y)) => {
+                assert_eq!(x, y);
+                for (s, t) in [(x.id, y.id), (x.category, y.category), (x.source, y.source)] {
+                    assert_eq!(matches!(s, Cow::Borrowed(_)), matches!(t, Cow::Borrowed(_)));
+                }
+            }
+            (Err(x), Err(y)) => assert_eq!(
+                (
+                    x.line(),
+                    x.column(),
+                    x.to_string(),
+                    format!("{:?}", x.classify())
+                ),
+                (
+                    y.line(),
+                    y.column(),
+                    y.to_string(),
+                    format!("{:?}", y.classify())
+                ),
+                "{bytes:?}"
+            ),
+            _ => panic!("divergence {bytes:?}"),
+        }
+    };
+    for len in [
+        0, 1, 7, 8, 15, 16, 17, 31, 32, 33, 63, 64, 65, 127, 128, 129, 255, 1024, 65536,
+    ] {
+        for suffix in [
+            "",
+            r#"\uD83D\uDE03"#,
+            r#"\uDE03"#,
+            r#"\uD800"#,
+            r#"\u00x1"#,
+            "茶🙂",
+            "\r",
+            "\0",
+            r#"\n"#,
+            r#"\""#,
+            "\\",
+        ] {
+            let a = format!(
+                r#"{{"source":"{}{}","time":1,"category":"茶","cents":10,"id":"a","unknown":[1,true,{{"z":3}}]}}"#,
+                "x".repeat(len),
+                suffix
+            );
+            compare(a.as_bytes());
+        }
+    }
+    for val in [
+        "0",
+        "-1",
+        "null",
+        "1e999",
+        "18446744073709551615",
+        "18446744073709551616",
+        "01",
+        "1.0",
+        "true",
+        "1",
+        "100000000001",
+    ] {
+        compare(
+            format!(r#"{{"id":"x","category":"c","time":1,"source":"z","cents":{val}}}"#)
+                .as_bytes(),
+        );
+    }
+    for part in [
+        "",
+        r#","id":"b""#,
+        r#","extra":[1,2,3]"#,
+        r#","note":"\uD800""#,
+    ] {
+        let mut row = format!(
+            r#"{{"id":"a","source":"München 雲 \"east\"","time":1,"category":"ops","cents":1{part}}}"#
+        ).into_bytes();
+        for i in 0..row.len() {
+            compare(&row[..i]);
+            let saved = row[i];
+            for b in 0..=255 {
+                row[i] = b;
+                compare(&row);
+            }
+            row[i] = saved;
+        }
+    }
+    for depth in [126, 127, 128, 129, 512] {
+        compare(
+            format!(
+                r#"{{"unknown":{}0{},"id":"x","category":"c","time":1,"source":"z","cents":1}}"#,
+                "[".repeat(depth),
+                "]".repeat(depth)
+            )
+            .as_bytes(),
+        );
+    }
+    assert_eq!(n, 91_974);
+}

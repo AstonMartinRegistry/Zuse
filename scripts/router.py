@@ -1,5 +1,6 @@
 """Find relevant comparisons without executing code from the target."""
 import argparse
+import hashlib
 import html
 import json
 from pathlib import Path
@@ -65,6 +66,38 @@ BASE = "https://github.com/bleuclid/zuse/blob/main/docs/"
 MAP = Path(__file__).resolve().parents[1] / "docs/ROUTER.md"
 
 
+# Refresh only after repeating the checks in docs/TYPED-JSON.md.
+PARSER_SHA256 = "68dc6ac3d986d7afc396fc482184d2e7f188f8d4ff4bb001547ffcf3500de46d"
+
+
+def parser_digest(root):
+    """Bind previous test evidence to the backend sources and Cargo wiring."""
+    backend = root / "zjson/parser"
+    files = [backend / "Cargo.toml", backend / "build.rs", *sorted((backend / "src").rglob("*"))]
+    digest = hashlib.sha256()
+    for path in files:
+        if path.is_dir():
+            continue
+        data = path.read_bytes()
+        if path.name == "Cargo.toml":
+            data = data.replace(b"\r\n", b"\n")
+        digest.update(path.relative_to(root).as_posix().encode() + b"\0")
+        digest.update(hashlib.sha256(data).digest())
+    cargo = tomllib.loads((root / "Cargo.toml").read_text(encoding="utf8"))
+    wiring = [cargo["features"]["zjson-parse"], cargo["dependencies"]["zuse-json-parser"]]
+    digest.update(json.dumps(wiring, sort_keys=True).encode())
+    return digest.hexdigest()
+
+
+def parser_action(root):
+    try:
+        if parser_digest(root) == PARSER_SHA256:
+            return "benchmark_if_compatible"
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return "reverify_backend"
+
+
 def routes():
     for line in MAP.read_text(encoding="utf8").splitlines():
         if not line.startswith("| ["):
@@ -76,6 +109,8 @@ def routes():
             page += "README.md"
         source = urljoin(BASE, page) + sep + anchor
         routing = {}
+        if bundle_for(RECIPES[name]) == "zjson-parse":
+            routing["parser_action"] = parser_action(MAP.parents[1])
         if name in {v[0] for v in TOPICS.values()}:
             routing["profiles"] = {k: v for k, v in profiles().items() if v["workload"] == name}
         yield dict(**routing, workload=name, crates=[] if crates == "—" else crates.split(", "), try_first=first,
@@ -156,6 +191,8 @@ def summarize(rows):
         group = groups.setdefault(op, dict(operation=op, comparisons=0, locations=[],
                                            locked_versions={}, bundles=[], origins=[], baselines=[]))
         group["comparisons"] += 1
+        if "parser_action" in row:
+            group["parser_action"] = row["parser_action"]
         for field in ("origin", "baseline"):
             if row[field] not in group[field + "s"]:
                 group[field + "s"].append(row[field])
@@ -255,6 +292,8 @@ def main():
             if "profiles" in r:
                 print(next(iter(r["profiles"].values()))["runtime"], "→ benchmark for", ", ".join(
                     k for k, v in r["profiles"].items() if v["action"] == "benchmark_candidate"))
+            if "parser_action" in r:
+                print("zjson-parse", r["parser_action"])
             if r.get("locations"):
                 hit = r["locations"][0]
                 print(f"{hit['file']}:{hit['line']} ({hit['signal']})")

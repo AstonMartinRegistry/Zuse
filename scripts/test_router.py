@@ -1,6 +1,7 @@
 """Exercise the GitHub catalog and the local read-only matcher."""
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -14,6 +15,23 @@ def run(*args):
 
 
 class RouterTest(unittest.TestCase):
+    def test_parser_verification(self):
+        from router import parser_action
+        route, = json.loads(run("--bundle", "zjson-parse", "--json"))
+        self.assertEqual(route["parser_action"], "benchmark_if_compatible")
+        self.assertEqual(route["signals"], ["serde_json::from_slice"])
+        group, = json.loads(run("--operation", "typed-json", "--summary", "--json"))
+        self.assertEqual(group["parser_action"], route["parser_action"])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            self.assertEqual(parser_action(root), "reverify_backend")
+            shutil.copyfile(ROOT / "Cargo.toml", root / "Cargo.toml")
+            backend = root / "zjson/parser"
+            shutil.copytree(ROOT / "zjson/parser", backend)
+            self.assertEqual(parser_action(root), "benchmark_if_compatible")
+            (backend / "build.rs").write_text("fn main() {}")
+            self.assertEqual(parser_action(root), "reverify_backend")
+
     def test_summary(self):
         rows = json.loads(run("--json"))
         groups = json.loads(run("--summary", "--json"))

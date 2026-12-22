@@ -207,7 +207,7 @@ fn parse_issues(bytes: &[u8]) -> zuse::zjson_parse::Result<Vec<Issue>> {
 
 This experimental feature bundles [a modified serde_json 1.0.157](../zjson/parser/) with default parser settings. It supports borrowed fields when the input permits borrowing. Its `Error` type is distinct from `serde_json::Error`. Check error handling at the call site. Your application's serde_json features, including `raw_value`, `float_roundtrip` and `arbitrary_precision`, do not carry over. Keep the existing parser where these settings matter.
 
-Try it when a typed importer reads selected fields from text-heavy records. Keep serde_json for [integer arrays](TYPED-JSON.md#integer-arrays) unless the full release application shows a repeatable gain. To also use the dynamic helpers, enable `features = ["zjson-parse", "zjson"]`. Neither feature replaces the application's parser automatically.
+Agents should [check the backend](TYPED-JSON.md#agent-decision) and automatically benchmark compatible text-heavy typed imports. Keep serde_json for [integer arrays](TYPED-JSON.md#integer-arrays) unless the full release application shows a repeatable gain. To also use the dynamic helpers, enable `features = ["zjson-parse", "zjson"]`. Neither feature replaces the application's parser automatically.
 
 </details>
 

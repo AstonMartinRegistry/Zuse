@@ -58,6 +58,7 @@ TOML
     exit 0
 fi
 cargo test --locked --tests
+cargo test --locked --doc
 cargo test --locked --tests --all-features
 cargo check --locked --lib --no-default-features --features alloc
 
