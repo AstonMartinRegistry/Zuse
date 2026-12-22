@@ -18,6 +18,7 @@ const glyph="M0 0H295V58L103 225H295V294H0V234L190 69H0Z";
 const bannerWidth=1200, bannerPitch=3;
 const subtitleSize=34, stripLeft=520, stripWidth=594, stripHeight=54;
 const stripRight=stripLeft+stripWidth;
+const sectionStripLeft=bannerWidth-39-stripWidth;
 const strip=(x,y)=>dither(x,y,stripWidth,stripHeight,bannerPitch,
   (u,v)=>u*.95+.15*Math.cos(9*u+3*v+1),"#d3d3d3");
 let hero=open(bannerWidth,428,"Zuse · Rust performance toolkit");
@@ -40,7 +41,7 @@ for(const title of ["Build","Algorithms","Crates","Systems"]){
  const height=105;
  let s=open(bannerWidth,height,"Zuse · "+title);
  s+=heading(39,65,title,subtitleSize);
- s+=strip(bannerWidth-39-stripWidth,(height-stripHeight)/2);
+ s+=strip(sectionStripLeft,(height-stripHeight)/2);
  writeFileSync("art/"+title.toLowerCase()+".svg",s+"</svg>");
 }
 
@@ -66,5 +67,5 @@ flow+='<path shape-rendering="geometricPrecision" d="M433 189v21m-7-7 7 7 7-7" f
 flow+=label(285,242,"Faster Rust application",21,"#f3f3f3",.25);
 // Use the same width and pixel grid as the main banner.
 flow+="</g>";
-flow+=dither(stripLeft,18,stripWidth,228,bannerPitch,(x,y)=>1.75*x-.85+.25*Math.cos(6*y+1)+.11*Math.sin(15*x-9*y),"#d3d3d3");
+flow+=dither(sectionStripLeft,18,stripWidth,228,bannerPitch,(x,y)=>1.75*x-.85+.25*Math.cos(6*y+1)+.11*Math.sin(15*x-9*y),"#d3d3d3");
 writeFileSync("art/workflow-tree.svg",flow+"</svg>");
