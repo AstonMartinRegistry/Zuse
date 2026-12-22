@@ -29,7 +29,7 @@ python3 scripts/router.py --project ../my-rust-project --summary
 
 To build Zuse, use Rust 1.88 or newer and the full Git checkout. This preview includes local dependencies and is unavailable on crates.io.
 
-### Choose a workload
+### <ins>Explore optimizations</ins>
 
 **Source preview** · [Quick start](docs/USAGE.md#run-the-demo) · [Crate Map](docs/ROUTER.md) · [Benchmarks](docs/samples/selected-six-7229113/)
 
