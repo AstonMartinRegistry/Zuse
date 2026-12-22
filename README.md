@@ -2,8 +2,6 @@
 
 **Zuse finds faster ways to run your Rust code.** Profile a workload, compare implementations and keep the changes that preserve output and win on a second input.
 
-**Source preview** · [Quick start](docs/USAGE.md#run-the-demo) · [Crate Map](docs/ROUTER.md) · [Benchmarks](docs/samples/selected-six-7229113/)
-
 ### <ins>1.496× across six Rust workloads</ins>
 
 Automatic selection cut elapsed time by **33.1%** on a geometric-mean basis against the original Rust release builds in a private Linux suite. Individual results ranged from 1.11× to 3.48×. Your results depend on the workload.
@@ -29,6 +27,8 @@ python3 scripts/router.py --project ../my-rust-project --summary
 ```
 
 ### Choose a workload
+
+**Source preview** · [Quick start](docs/USAGE.md#run-the-demo) · [Crate Map](docs/ROUTER.md) · [Benchmarks](docs/samples/selected-six-7229113/)
 
 Open a module for setup instructions. **Zuse patch** means the benchmark used modified upstream code. The ztext, zglob and ztoken results require separate patches even if you enable the Cargo features with those names. The typed JSON patches ship with `zjson-parse`.
 
