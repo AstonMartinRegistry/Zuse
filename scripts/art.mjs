@@ -45,19 +45,29 @@ const routes = [
   ["Crates", "Parse product records with zjson-parse"],
   ["Systems", "Reuse buffers across HTTP requests"],
 ];
-let flow = open(940, 424, "Zuse · Four ways to speed up a Rust application");
-flow += '<desc>Build settings, algorithms, crate patches and buffer reuse can each improve the same Rust application.</desc>';
-flow += label(36, 50, "ZUSE", 28, "#f5f5f5", 3);
-flow += '<path d="M48 66V280" stroke="#98999a" stroke-width="2"/>';
+let flow = open(1120, 350, "Zuse · Four ways to speed up a Rust application");
+flow += '<desc>Tune Cargo, select results with zsort, parse with zjson-parse and reuse HTTP buffers.</desc>';
+// Block lettering and square terminals echo the README's ASCII footer.
+const pixels = [
+  "111111  11  11  111111  111111",
+  "   11   11  11  11      11    ",
+  "  11    11  11  111111  11111 ",
+  " 11     11  11      11  11    ",
+  "111111  111111  111111  111111",
+];
+flow += '<g shape-rendering="crispEdges">';
+pixels.forEach((row,y)=>[...row].forEach((cell,x)=>{
+  if(cell==="1") flow+=`<rect x="${36+x*5}" y="${30+y*6}" width="5" height="6" fill="#eee"/>`;
+}));
+flow += '<path d="M52 74v149" stroke="#aaa" stroke-width="3"/>';
 for (const [i,[name,example]] of routes.entries()) {
-  const y = 94 + i * 62;
-  flow += `<path d="M47 ${y}H90" stroke="#98999a" stroke-width="2"/>`;
-  flow += `<rect x="90" y="${y-25}" width="812" height="50" fill="#161718" stroke="#626365"/>`;
-  flow += `<rect x="90" y="${y-25}" width="190" height="50" fill="#222324" stroke="#949596"/>`;
-  flow += label(110, y+8, name, 23, "#f5f5f5", 0);
-  flow += label(304, y+8, example, 23, "#d7d7d7", 0);
+  const y=96+i*42;
+  flow+=`<path d="M51 ${y}h36 M106 ${y-13}h-7v26h7 M258 ${y-13}h7v26h-7" fill="none" stroke="#aaa" stroke-width="3"/>`;
+  flow+=label(116,y+7,name,22,"#f2f2f2",0);
+  flow+=label(291,y+7,example,21,"#cdcdcd",0);
 }
-flow += '<path d="M496 306v30" stroke="#ccc" stroke-width="2"/><path d="M489 332h14l-7 10z" fill="#ddd"/>';
-flow += '<rect x="303" y="350" width="386" height="48" fill="#e2e2e1"/>';
-flow += label(496,382,"Faster Rust application",23,"#111213",0).replace("<text ", '<text text-anchor="middle" ');
-writeFileSync("art/workflow.svg",flow+"</svg>");
+flow+='<path fill="#ddd" d="M444 249h4v20h8v4h-4v4h-4v4h-4v-4h-4v-4h-4v-4h8Z"/>';
+flow+=label(291,317,"Faster Rust application",22,"#f3f3f3",.25);
+// A coarse ordered screen with a diagonal edge, clear of the text.
+flow+=dither(660,30,430,290,5,(x,y)=>1.45*x-.55+.25*Math.cos(6*y+1)+.11*Math.sin(15*x-9*y),"#d3d3d3");
+writeFileSync("art/workflow.svg",flow+"</g></svg>");
