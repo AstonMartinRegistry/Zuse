@@ -4,7 +4,7 @@
 
 **Source preview** · [Quick start](docs/USAGE.md#run-the-demo) · [Crate Map](docs/ROUTER.md) · [Benchmarks](docs/samples/selected-six-7229113/)
 
-### 1.496× across six Rust workloads
+### <ins>1.496× across six Rust workloads</ins>
 
 Automatic selection cut elapsed time by **33.1%** on a geometric-mean basis against the original Rust release builds in a private Linux suite. Individual results ranged from 1.11× to 3.48×. Your results depend on the workload.
 
