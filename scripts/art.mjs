@@ -18,7 +18,7 @@ const glyph="M0 0H295V58L103 225H295V294H0V234L190 69H0Z";
 const bannerWidth=1200, bannerPitch=3;
 const subtitleSize=34, stripLeft=520, stripWidth=594, stripHeight=54;
 const stripRight=stripLeft+stripWidth;
-const sectionStripLeft=bannerWidth-39-stripWidth;
+const inset=27, sectionStripLeft=bannerWidth-inset-stripWidth;
 const strip=(x,y)=>dither(x,y,stripWidth,stripHeight,bannerPitch,
   (u,v)=>u*.95+.15*Math.cos(9*u+3*v+1),"#d3d3d3");
 let hero=open(bannerWidth,428,"Zuse · Rust performance toolkit");
@@ -38,10 +38,10 @@ hero+=strip(0,0);
 hero+='</g></svg>';
 writeFileSync("art/zuse.svg",hero);
 for(const title of ["Build","Algorithms","Crates","Systems"]){
- const height=105;
+ const height=stripHeight+2*inset;
  let s=open(bannerWidth,height,"Zuse · "+title);
- s+=heading(39,65,title,subtitleSize);
- s+=strip(sectionStripLeft,(height-stripHeight)/2);
+ s+=heading(inset,height/2+12,title,subtitleSize);
+ s+=strip(sectionStripLeft,inset);
  writeFileSync("art/"+title.toLowerCase()+".svg",s+"</svg>");
 }
 
@@ -52,9 +52,12 @@ const routes = [
   ["Crates", "Parse product records with zjson-parse"],
   ["Systems", "Reuse buffers across HTTP requests"],
 ];
-let flow = open(bannerWidth, 264, "Zuse · Four ways to speed up a Rust application");
+const flowPatternHeight=228;
+let flow = open(bannerWidth, flowPatternHeight+2*inset, "Zuse · Four ways to speed up a Rust application");
 flow += '<desc>Tune Cargo, select results with zsort, parse with zjson-parse and reuse HTTP buffers.</desc>';
-flow += heading(39,38,"Zuse");
+flow += `<g transform="translate(${inset} ${inset})">`;
+flow += heading(0,20,"Zuse");
+flow += '<g transform="translate(-39 -18)">';
 flow += '<g shape-rendering="crispEdges">';
 flow += '<path d="M53 50v119" stroke="#aaa" stroke-width="2"/>';
 for (const [i,[name,example]] of routes.entries()) {
@@ -66,6 +69,6 @@ for (const [i,[name,example]] of routes.entries()) {
 flow+='<path shape-rendering="geometricPrecision" d="M433 189v21m-7-7 7 7 7-7" fill="none" stroke="#ddd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
 flow+=label(285,242,"Faster Rust application",21,"#f3f3f3",.25);
 // Use the same width and pixel grid as the main banner.
-flow+="</g>";
-flow+=dither(sectionStripLeft,18,stripWidth,228,bannerPitch,(x,y)=>1.75*x-.85+.25*Math.cos(6*y+1)+.11*Math.sin(15*x-9*y),"#d3d3d3");
+flow+="</g></g></g>";
+flow+=dither(sectionStripLeft,inset,stripWidth,flowPatternHeight,bannerPitch,(x,y)=>1.75*x-.85+.25*Math.cos(6*y+1)+.11*Math.sin(15*x-9*y),"#d3d3d3");
 writeFileSync("art/workflow-tree.svg",flow+"</svg>");
