@@ -38,26 +38,26 @@ for(const [n,title] of ["BUILD","ALGORITHMS","CRATES","SYSTEMS"].entries()){
  writeFileSync("art/"+title.toLowerCase()+".svg",s+"</svg>");
 }
 
-// Four independent ways to improve a storefront, converging on one result.
+// Keep the original README tree and its two text columns in a scalable image.
 const routes = [
-  ["BUILD", "Tune Cargo and compiler settings"],
-  ["ALGORITHMS", "Select a page of products with zsort"],
-  ["CRATES", "Parse product records with zjson-parse"],
-  ["SYSTEMS", "Reuse buffers across HTTP requests"],
+  ["Build", "Tune Cargo and compiler settings"],
+  ["Algorithms", "Select a page of results with zsort"],
+  ["Crates", "Parse product records with zjson-parse"],
+  ["Systems", "Reuse buffers across HTTP requests"],
 ];
-let flow = open(1040, 300, "Zuse · Four ways to speed up a Rust storefront");
+let flow = open(940, 424, "Zuse · Four ways to speed up a Rust application");
 flow += '<desc>Build settings, algorithms, crate patches and buffer reuse can each improve the same Rust application.</desc>';
-flow += '<g transform="translate(32 108) scale(.205)" fill="#f3f3f1">' +
-  word.map((p,i)=>`<path transform="translate(${i*125} 0)" d="${p}"/>`).join("") + '</g>';
-flow += '<path d="M145 122H169M169 47V197M985 47V197M985 122H1010V260H720" fill="none" stroke="#848789" stroke-width="2"/>';
+flow += label(36, 50, "ZUSE", 28, "#f5f5f5", 3);
+flow += '<path d="M48 66V280" stroke="#98999a" stroke-width="2"/>';
 for (const [i,[name,example]] of routes.entries()) {
-  const y = 47 + i * 50;
-  flow += `<path d="M169 ${y}h26M959 ${y}h26" stroke="#848789" stroke-width="2"/>`;
-  flow += `<path d="M191 ${y-4}h8v8h-8zM955 ${y-4}h8v8h-8z" fill="#ddd"/>`;
-  flow += label(216, y+7, name, 21, "#f3f3f1", 1.6);
-  flow += label(393, y+7, example, 22, "#d5d6d4", 0);
+  const y = 94 + i * 62;
+  flow += `<path d="M47 ${y}H90" stroke="#98999a" stroke-width="2"/>`;
+  flow += `<rect x="90" y="${y-25}" width="812" height="50" fill="#161718" stroke="#626365"/>`;
+  flow += `<rect x="90" y="${y-25}" width="190" height="50" fill="#222324" stroke="#949596"/>`;
+  flow += label(110, y+8, name, 23, "#f5f5f5", 0);
+  flow += label(304, y+8, example, 23, "#d7d7d7", 0);
 }
-flow += dither(32,245,270,30,3,(x,y)=>x+.08*Math.sin(8*x+y),"#d3d3d3");
-flow += label(328,268,"FASTER RUST APPLICATION",23,"#f3f3f1",1.9);
-flow += '<path d="M709 260l14 -8v16z" fill="#eee"/></svg>';
-writeFileSync("art/workflow.svg",flow);
+flow += '<path d="M496 306v30" stroke="#ccc" stroke-width="2"/><path d="M489 332h14l-7 10z" fill="#ddd"/>';
+flow += '<rect x="303" y="350" width="386" height="48" fill="#e2e2e1"/>';
+flow += label(496,382,"Faster Rust application",23,"#111213",0).replace("<text ", '<text text-anchor="middle" ');
+writeFileSync("art/workflow.svg",flow+"</svg>");
