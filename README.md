@@ -10,8 +10,6 @@ Automatic selection cut elapsed time by **33.1%** on a geometric-mean basis agai
 
 ![Four ways to speed up a Rust application with Zuse. Tune Cargo settings, select a page of results with zsort, parse product records with zjson-parse and reuse HTTP buffers.](art/workflow-tree.svg)
 
-For example, a storefront can use `zsort` to select the 20 products a shopper sees, keeping equal prices in their original order and avoiding a full sort.
-
 ### Start here
 
 Use the full Git checkout with Rust 1.88 or newer. Zuse includes local dependencies and is unavailable on crates.io. Zuse’s original code and documentation use the [MIT License](LICENSE). See [separate terms](NOTICE.md#separate-terms) for zalloc and third-party material.
