@@ -8,23 +8,26 @@ Automatic selection cut elapsed time by **33.1%** on a geometric-mean basis agai
 
 ![Four ways to speed up a Rust application with Zuse. Tune Cargo settings, select a page of results with zsort, parse product records with zjson-parse and reuse HTTP buffers.](art/workflow-tree.svg)
 
-### Start here
+### <ins>Start here</ins>
 
-Use the full Git checkout with Rust 1.88 or newer. Zuse includes local dependencies and is unavailable on crates.io. Zuse’s original code and documentation use the [MIT License](LICENSE). See [separate terms](NOTICE.md#separate-terms) for zalloc and third-party material.
-
-**With an agent**, paste this into your project chat.
+**Paste this into your coding agent’s chat with your Rust project open.**
 
 ```text
-Follow https://github.com/dkkgto/zuse/blob/main/OPTIMIZE.md to profile this Rust project, test matching optimizations and keep only verified, repeatable gains. Report before and after timings and any trade-offs.
+Optimize this Rust project using https://github.com/dkkgto/zuse/blob/main/OPTIMIZE.md
+Profile the slowest code and benchmark relevant changes.
+Keep only changes that pass tests and improve performance on a second input.
+Report before-and-after timings and trade-offs.
 ```
 
-**On your own**, scan a local project with Git and Python 3.11+. Run these commands from the directory containing your Rust project. Replace `../my-rust-project` with your project directory. The scanner reads files without running or editing your code.
+**To scan manually**, run these commands from your project’s parent directory with Git and Python 3.11+. Replace `my-rust-project` with your project folder name. The scan reads files without running or editing your code.
 
 ```sh
 git clone https://github.com/dkkgto/zuse.git
 cd zuse
 python3 scripts/router.py --project ../my-rust-project --summary
 ```
+
+To build Zuse, use Rust 1.88 or newer and the full Git checkout. This preview includes local dependencies and is unavailable on crates.io.
 
 ### Choose a workload
 
@@ -87,4 +90,4 @@ Open a module for setup instructions. **Zuse patch** means the benchmark used mo
     ██████  ██████  ██████  ██████      ░░▒▒▓▓████
 ```
 
-**0.1.0-alpha.3 · Source preview** · [Project guide](docs/INDEX.md) · [Contributing](CONTRIBUTING.md)
+**0.1.0-alpha.3 · Source preview** · [Project guide](docs/INDEX.md) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE) · [Separate terms](NOTICE.md#separate-terms)
