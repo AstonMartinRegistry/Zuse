@@ -38,14 +38,11 @@ hero+=`<g transform="translate(${heroCenter+heroWidth/2} ${zBottom-stripHeight})
 hero+=strip(0,0,heroWidth);
 hero+='</g></svg>';
 writeFileSync("art/zuse.svg",hero);
-// Same ordered gradient, varied lengths in whole cells, aligned at the right edge.
-const sectionCells = { Build: 158, Algorithms: 242, Crates: 130, Systems: 198 };
-for(const [title,cells] of Object.entries(sectionCells)){
- const width=cells*bannerPitch;
+for(const title of ["Build","Algorithms","Crates","Systems"]){
  const height=stripHeight+2*inset;
  let s=open(bannerWidth,height,"Zuse · "+title);
  s+=heading(inset,height/2+12,title,subtitleSize);
- s+=strip(bannerWidth-inset-width,inset,width);
+ s+=strip(sectionStripLeft,inset);
  writeFileSync("art/"+title.toLowerCase()+".svg",s+"</svg>");
 }
 
