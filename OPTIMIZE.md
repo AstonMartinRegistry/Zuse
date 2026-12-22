@@ -23,6 +23,23 @@ The scan reads files without executing the target. If Python is unavailable, rea
 - Read `origin`, `baseline`, `source`, `method`, `change`, `check` and `verify`. Compare the deployed code with the strongest compatible released dependency or standard Rust option and any applicable Zuse implementation. Credit the provider. Isolate upstream upgrades from Zuse changes.
 - A `bundle` names an optional Cargo feature. If it is null, follow the linked source instructions. Never infer a feature from a folder name. The ztext, zglob and ztoken patch benchmarks require separate upstream changes. Check `bundles` for actual dependencies and APIs. Prefer existing dependencies. Preserve `keep` entries as controls. For measured profiles, test `benchmark_candidate` against the strongest control. Start with the controls for `prefer_control`. Without a match, retain the original until local measurements qualify a change.
 
+## Explore every relevant optimization
+
+Run this search automatically, even after the first win. Follow the user's time, cost, platform and dependency constraints. Keep a short checklist for each measured bottleneck. For each applicable row, build and measure a concrete candidate. Mark alternatives as tested, inapplicable, blocked or deferred and give a specific reason. A missing router match does not end the search.
+
+| Area | What to try when it applies |
+|---|---|
+| Work and algorithms | Eliminate redundant passes, copies and conversions. Test a better algorithm or data layout, including setup and reuse costs. |
+| Libraries | Benchmark matching Zuse routes, standard library alternatives and compatible released crates with equivalent semantics. |
+| Memory and I/O | Measure allocation and read costs separately. Try reuse, preallocation, buffering or streaming. Consider mapping only when the file lifetime and mutation contract permit it. |
+| Hot loops | Compare a simple scalar implementation with specialization, vectorization or SIMD where supported. Test both fast and fallback paths, including mixed inputs, tails and boundaries. Preserve validation. |
+| Concurrency | For divisible workloads, test bounded parallelism with realistic sizes, startup, merging, ordering and contention. Record extra CPU use. |
+| Build | Test compatible compiler profiles independently, including LTO and codegen units. Only test CPU-specific flags for a known deployment target. |
+
+Screen alternatives on training data. Combine compatible winners, remove each change in turn to check its contribution and reprofile the result. Repeat for newly exposed bottlenecks until no relevant untested candidates remain or the budget runs out. Stop before unsafe or unauthorized changes. If interrupted, report the remaining work explicitly.
+
+Freeze the finalist before independent confirmation. Keep fresh data separate from any input used by the selector. If confirmation fails, revert the change or restart with a new holdout. Never tune against confirmation results and then claim them as independent evidence.
+
 ## Implement and measure
 
 When authorized, implement the smallest compatible change. Check version-specific patches on disposable source copies with matching features, a clean patch check and upstream tests. Keep dependencies reproducible and independent of temporary directories. Never replace the global allocator, compiler, cryptographic implementation or safety checks automatically.
