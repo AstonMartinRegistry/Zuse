@@ -16,16 +16,17 @@ function dither(x,y,w,h,pitch,shade,ink="#f5f6f5"){
 }
 const glyph="M0 0H295V58L103 225H295V294H0V234L190 69H0Z";
 const bannerWidth=1200, bannerPitch=3;
-const subtitleSize=34, stripLeft=520, stripWidth=594, stripHeight=54;
-const stripRight=stripLeft+stripWidth;
+const subtitleSize=34, stripWidth=594, stripHeight=54;
+// Match the subtitle's ink width and keep the dither on whole cells.
+const heroCenter=817, heroWidth=163*bannerPitch, wordScale=heroWidth/478;
 const inset=27, sectionStripLeft=bannerWidth-inset-stripWidth;
-const strip=(x,y)=>dither(x,y,stripWidth,stripHeight,bannerPitch,
+const strip=(x,y,width=stripWidth)=>dither(x,y,width,stripHeight,bannerPitch,
   (u,v)=>u*.95+.15*Math.cos(9*u+3*v+1),"#d3d3d3");
 let hero=open(bannerWidth,428,"Zuse · Rust performance toolkit");
 hero+='<defs><clipPath id="face"><path d="'+glyph+'"/></clipPath></defs>';
 const word=["M0 0H108V24L40 105H108V132H0V108L68 27H0Z","M0 0H31V92Q31 106 46 106H61Q76 106 76 92V0H107V93Q107 132 65 132H42Q0 132 0 93Z","M0 38Q0 0 40 0H105V27H43Q31 27 31 38Q31 48 44 50L74 55Q108 60 108 93Q108 132 68 132H2V105H65Q77 105 77 94Q77 84 65 82L34 77Q0 71 0 38Z","M0 0H103V27H31V52H97V79H31V105H103V132H0Z"];
-hero+='<g transform="translate(520 71) scale(1.24 1.24)" fill="#f3f3f1">'+word.map((p,i)=>`<path transform="translate(${i*125} 0)" d="${p}"/>`).join("")+'</g>';
-hero+=heading(stripLeft+stripWidth/2,283,"Rust Performance Toolkit",subtitleSize).replace("<text ", '<text text-anchor="middle" ');
+hero+=`<g transform="translate(${heroCenter-heroWidth/2} 92) scale(${wordScale})" fill="#f3f3f1">`+word.map((p,i)=>`<path transform="translate(${i*125} 0)" d="${p}"/>`).join("")+'</g>';
+hero+=heading(heroCenter,280,"Rust Performance Toolkit",subtitleSize).replace("<text ", `<text text-anchor="middle" textLength="${heroWidth+4}" lengthAdjust="spacingAndGlyphs" `);
 hero+='<g transform="translate(88 64) scale(1 .92)">';
 for(let i=7;i>0;i--)hero+=`<path d="${glyph}" transform="translate(${i*10} ${i*4})" fill="#171819" stroke="${i===7?'#eee':'#919293'}" stroke-width="1.25"/>`;
 hero+=`<path d="${glyph}" fill="#232526" stroke="#eee" stroke-width="1.5"/><g clip-path="url(#face)">`;
@@ -33,8 +34,8 @@ hero+=dither(0,0,297,297,3,(x,y)=>1.17-y*.8-.3*x+.15*Math.sin((x+y)*5));
 hero+='</g></g>';
 // Align the strip with the lowest rear stroke of the Z.
 const zBottom=64+.92*(294+7*4+1.25/2);
-hero+=`<g transform="translate(${stripRight} ${zBottom-stripHeight}) scale(-1 1)">`;
-hero+=strip(0,0);
+hero+=`<g transform="translate(${heroCenter+heroWidth/2} ${zBottom-stripHeight}) scale(-1 1)">`;
+hero+=strip(0,0,heroWidth);
 hero+='</g></svg>';
 writeFileSync("art/zuse.svg",hero);
 for(const title of ["Build","Algorithms","Crates","Systems"]){
