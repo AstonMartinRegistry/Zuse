@@ -22,6 +22,43 @@ Read `results.json` in the output directory. `selected` indexes `builds` with ze
 
 Run the application's release checks on the selected configuration. Preserve common features and compiler settings when incorporating the winning flags into CI. Verify the final packaged binary again and repeat selection if the target machine, data or dependencies change. Never distribute benchmark inputs or build directories.
 
+## Optimization checklist
+
+From Zuse, run the first command once before changing the application. Choose a fresh output file. Fill it in during the run, then run the second command.
+
+```sh
+python3 scripts/router.py --project ../my-rust-project --checklist > ZUSE-CHECKLIST.json
+python3 scripts/router.py --validate-checklist ZUSE-CHECKLIST.json
+```
+
+Generation reads the project without executing it. It includes every matched comparison, including controls and potentially irrelevant dependency matches. It rejects filters that would narrow coverage. Consult `--operation ID --json` for detailed checks. Record the actual chosen profile when using a profiled route. Profiles describe different input distributions. Test those matching the project.
+
+The file preserves the initial scan so validation still works after code changes. Use the same Zuse revision for both commands. To independently check the scan, append `--project PATH` to validation **only with the original baseline checkout**. The hashes detect accidental edits or stale tooling. They do not authenticate results.
+
+Keep one result per named candidate. Put new trials under `additional` using unique descriptive names. All result fields are strings. Use empty strings for fields with no evidence, such as confirmation after a failed correctness test. The following illustrative entry shows the expected detail.
+
+```json
+{
+  "status": "kept",
+  "reason": "Reused the output allocation across batches. Capacity remained bounded.",
+  "tests": "cargo test --locked --release passed. Output matched byte for byte.",
+  "training": "cargo run --release --locked -- train, median 12.0 to 10.0 ms, 10/10 pairs",
+  "confirmation": "Same binary on holdout, median 15.0 to 13.0 ms, 9/10 pairs"
+}
+```
+
+| Status | Evidence in addition to a specific reason |
+|---|---|
+| `kept` | Passing tests plus training and independent confirmation on distinct inputs |
+| `rejected` | Failed correctness check or measured result explaining rejection |
+| `control` | Actual baseline or comparison timings in `training` |
+| `inapplicable` | The missing workload, incompatible contract or other concrete mismatch |
+| `blocked`, `deferred` | Constraint and what remains to be done. Both leave the run incomplete. |
+
+For each timing, include the command or shared command reference, metric, units, before and after values, pair count and wins. Describe the complete workload and hardware in `context`. If no independent input exists, explain that limitation there and defer unconfirmed changes. Report the final combined comparison separately. Do not add speedups.
+
+Validation prints a JSON summary. Exit 0 means all required entries have been accounted for, 1 means incomplete, and 2 means an invalid file, checkout mismatch or invalid invocation. Review the underlying tests and timing data separately. Keep the report local and check paths, dependency names and free text before forwarding it.
+
 ## Find a comparison
 
 From a checkout with Python 3.11 or later, run the following commands.

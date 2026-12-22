@@ -18,7 +18,7 @@ Automatic selection cut elapsed time by **33.1%** on a geometric-mean basis agai
 Optimize this Rust project using https://github.com/bleuclid/zuse/blob/main/OPTIMIZE.md
 Profile the slowest code and benchmark relevant changes.
 Keep only changes that pass tests and improve performance on a second input.
-Report before-and-after timings and trade-offs.
+Report before-and-after timings and trade-offs. Attach the validated ZUSE-CHECKLIST.json or explain any incomplete items and attach the partial file.
 ```
 
 **To scan manually**, run these commands from your project’s parent directory with Git and Python 3.11+. Replace `my-rust-project` with your project folder name. The scan reads files without running or editing your code.

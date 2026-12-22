@@ -32,6 +32,63 @@ class RouterTest(unittest.TestCase):
             (backend / "build.rs").write_text("fn main() {}")
             self.assertEqual(parser_action(root), "reverify_backend")
 
+    def test_checklist(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "Cargo.toml").write_text("[workspace]\n")
+            source = root / "lib.rs"
+            source.write_text("serde_json::from_slice(data); // PRIVATE_SENTINEL")
+            args = ("--project", root)
+            raw = run(*args, "--checklist")
+            self.assertNotIn(b"PRIVATE_SENTINEL", raw)
+            self.assertNotIn(str(root).encode(), raw)
+            data = json.loads(raw)
+            rows = json.loads(run(*args, "--json"))
+            self.assertEqual(set(data["candidates"]), {r["workload"] for r in rows})
+            self.assertEqual(sum(r["operation"] == "typed-json" for r in rows), 2)
+            report = root / "report.json"
+
+            def check(code, *flags):
+                report.write_text(json.dumps(data))
+                proc = subprocess.run([sys.executable, "-B", ROOT / "scripts/router.py",
+                                       "--validate-checklist", report, *flags], capture_output=True)
+                self.assertEqual(proc.returncode, code, (proc.stdout, proc.stderr))
+                if code < 2:
+                    self.assertEqual(json.loads(proc.stdout)["complete"], code == 0)
+
+            check(1)
+            for group in ("context", "areas"):
+                for key in data[group]:
+                    data[group][key] = "example " + key
+            data.update(final_checks="Tests passed", tradeoffs="Measured RSS unchanged")
+            for row in data["candidates"].values():
+                row.update(status="inapplicable", reason="Outside the profiled operation")
+            extra = data["additional"]["custom"] = dict(status="kept", reason="Less work")
+            check(1)
+            extra.update(tests="Passed", training="12 to 10 ms", confirmation="15 to 13 ms")
+            check(0, *args)
+            for status in ("blocked", "deferred", "invalid"):
+                extra["status"] = status
+                check(1)
+            extra["status"] = "kept"
+            ctx = data["context"]
+            saved = ctx["holdout_input"]
+            ctx["holdout_input"] = ctx["training_input"]
+            check(1)
+            ctx["holdout_input"] = saved
+            source.write_text("fn main() {}")
+            check(0)
+            check(2, *args)
+            name, entry = data["candidates"].popitem()
+            check(1)
+            data["candidates"][name] = entry
+            data["scan"].pop(name)
+            check(2)
+            data["scan"] = json.loads(raw)["scan"]
+            data["guide_sha256"] = "stale"
+            check(2)
+            check(2, "--area", "build")
+
     def test_summary(self):
         rows = json.loads(run("--json"))
         groups = json.loads(run("--summary", "--json"))

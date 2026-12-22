@@ -9,10 +9,12 @@ import tomllib
 from urllib.parse import urljoin
 
 if __package__:
+    from . import checklist
     from .evidence import TOPICS, profiles
     from .recipes import RECIPES
     from .project_hints import project_hints
 else:
+    import checklist
     from evidence import TOPICS, profiles
     from recipes import RECIPES
     from project_hints import project_hints
@@ -222,7 +224,31 @@ def main():
     fmt = parser.add_mutually_exclusive_group()
     fmt.add_argument("--html", action="store_true")
     fmt.add_argument("--json", action="store_true")
+    reports = parser.add_mutually_exclusive_group()
+    reports.add_argument("--checklist", action="store_true",
+                         help="Emit a mandatory JSON checklist for the whole --project scan")
+    reports.add_argument("--validate-checklist", metavar="FILE", type=Path,
+                         help="Check a completed JSON report. Optionally rescan the original --project.")
     args = parser.parse_args()
+    if args.checklist or args.validate_checklist:
+        if (args.lock or args.query or args.operation or args.area or args.bundle or args.html
+                or args.summary or args.profiles or args.route is not None or args.catalog):
+            parser.error("Checklists require an unfiltered scan")
+        if args.checklist and not args.project:
+            parser.error("--checklist requires --project")
+        try:
+            template = (checklist.generate(project_hints(args.project, list(routes())))
+                        if args.project else None)
+            if args.checklist:
+                print(json.dumps(template, ensure_ascii=False, indent=2))
+                return
+            result = checklist.validate(checklist.load(args.validate_checklist), template)
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        if not result["complete"]:
+            raise SystemExit(1)
+        return
     if (args.summary or args.operation) and (args.route is not None or args.profiles or args.catalog):
         parser.error("--summary and --operation filter comparisons only")
     if args.summary and args.html:

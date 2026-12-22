@@ -2,11 +2,26 @@
 
 Work in the user's project. Read its instructions and preserve local edits. Keep Zuse separate, use one revision for its instructions, catalog and source, and keep the project and inputs private. If needed, clone `https://github.com/bleuclid/zuse.git` into a fresh directory.
 
+**Required deliverable:** return a completed `ZUSE-CHECKLIST.json` with every optimization report, including runs with no wins. If the user supplied a commit link, use that exact checkout. For a main-branch link, fetch current main before starting. Never assume an existing checkout is current. Record the actual Zuse revision with `git rev-parse HEAD` in the Zuse checkout. If offline, disclose the revision used and any mismatch.
+
 ## Establish the baseline
 
 1. Choose a representative workload and metric. Reserve a different input for confirmation. Use a small deterministic harness if the project has none. State its limits.
 2. Record the revision, CPU, target, Rust version, features, compiler flags and dependencies. Inspect `cargo tree --locked --edges normal` for the target package. Include build dependencies and proc macros when measuring builds. Preserve the lockfile and use a disposable checkout if resolution is needed.
 3. Run the current tests and release workload. Record existing failures and the output contract. Profile the largest costs before editing.
+
+## Generate the mandatory checklist
+
+Before editing the target, run this from the same Zuse checkout using Python 3.11+. Substitute the actual project root. Choose a fresh private output path outside the source tree. Generate once and keep the original scan.
+
+```sh
+python3 scripts/router.py --project ../my-rust-project --checklist > ZUSE-CHECKLIST.json
+```
+
+1. Fill in `context` with the Zuse commit, project baseline, environment, measured bottlenecks and two input descriptions. Leave the scan, hashes and generated candidate names intact.
+2. Review **every** candidate, including alternatives for the same operation. Implement and measure every relevant compatible candidate. A lockfile match alone does not establish relevance. Record the profile or control chosen and why. Add one entry under `additional` for each option missed by the scanner, including custom changes and combined finalists. Use the same fields as a generated row.
+3. Complete all six `areas` below with the candidates tried or a concrete reason the area does not apply. Set each candidate's `status` to `kept`, `rejected`, `control`, `inapplicable`, `blocked` or `deferred`. Always give a specific `reason`. Include the command, measurements and correctness evidence for every trial. [Field definitions and example](docs/ROUTING.md#optimization-checklist).
+4. Update the file as you work. If blocked, return the partial checklist and identify the unfinished work. Never invent timings or mark untested candidates as rejected. If Python is unavailable, use the catalog to record the same fields manually and label the report unvalidated.
 
 ## Match a component
 
@@ -25,7 +40,7 @@ The scan reads files without executing the target. If Python is unavailable, rea
 
 ## Explore every relevant optimization
 
-Run this search automatically, even after the first win. Follow the user's time, cost, platform and dependency constraints. Keep a short checklist for each measured bottleneck. For each applicable row, build and measure a concrete candidate. Mark alternatives as tested, inapplicable, blocked or deferred and give a specific reason. A missing router match does not end the search.
+Run this search automatically, even after the first win. Follow the user's time, cost, platform and dependency constraints. Use the mandatory checklist for each measured bottleneck. For each applicable area, build and measure concrete candidates. A missing router match does not end the search.
 
 | Area | What to try when it applies |
 |---|---|
@@ -91,7 +106,19 @@ Test the packaged artifact on the deployment platform. Document supported inputs
 - If the tuner recommends a profile, read its TOML and test it with `cargo --config path/to/recommended.toml test --release --locked`. Preserve existing profile settings, build targets, CPU portability and panic semantics. Apply only verified improvements as a minimal reviewable diff to the authorized project. Run the complete tests again and measure the combined result from the original baseline.
 - Remove only your own unsuccessful changes without disturbing other edits. Do not publish, push or change external services unless the user separately requests it. If no candidate survives, leave the project unchanged and report what was learned.
 
+## Validate and return the checklist
+
+Record the final build, commands, tests and combined timings in `final_checks`. Include regressions, uncertainty and resource costs in `tradeoffs`. Run this from the same Zuse checkout.
+
+```sh
+python3 scripts/router.py --validate-checklist ZUSE-CHECKLIST.json
+```
+
+Resolve missing evidence and pending work before declaring completion. A blocked or deferred item means the run is partial. If a constraint prevents completion, still return the file and explain the validation result. The validator checks reporting completeness. It cannot prove the benchmarks ran or that a change is safe.
+
 ## Return a short performance report
+
+**Attach or link the filled `ZUSE-CHECKLIST.json` in the final response** so the user can share it for debugging. Give the Zuse commit, validation result, outcome counts and unresolved items. Keep the file private. Exclude secrets, customer data, absolute machine paths and raw inputs. Review project-relative paths and package names before sharing.
 
 Start with a short list of every optimization you kept and what it changed. If you kept none, say so. Include the workload and hardware, command, paired median times, measured throughput change, memory and build tradeoffs, tests, files changed and remaining risks. Report the actual combined change. For equal work, throughput gain is `100 × (baseline time / candidate time − 1)` percent. Elapsed-time reduction is `100 × (1 − candidate time / baseline time)` percent. Keep them distinct. Never sum component percentages.
 
