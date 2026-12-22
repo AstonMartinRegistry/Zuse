@@ -85,7 +85,7 @@ Open a module for setup instructions. **Zuse patch** means the benchmark used mo
 ```text
     ██████  ██  ██  ██████  ██████        ░░▒▒▓███    "Automation must bite its own tail, that is,
        ██   ██  ██  ██      ██          ░░▒▒▒▓▓███    it must be applied to the manufacture of
-      ██    ██  ██  ██████  █████        ░░▒▓▓████    the means of production themselves."
+      ██    ██  ██  ██████  █████        ░░▒▓▓████    the means of production themselves"
      ██     ██  ██      ██  ██             ░▒▒▓▓██
     ██████  ██████  ██████  ██████      ░░▒▒▓▓████    - Konrad Zuse (Evolutionssprung, 1978)
 ```
