@@ -88,6 +88,12 @@ Open a module for setup instructions. **Zuse patch** means the benchmark used mo
       ██    ██  ██  ██████  █████        ░░▒▓▓████
      ██     ██  ██      ██  ██             ░▒▒▓▓██
     ██████  ██████  ██████  ██████      ░░▒▒▓▓████
+
+    "Automation must bite its own tail, that is,
+    it must be applied to the manufacture of
+    the means of production themselves."
+
+    - Konrad Zuse (Evolutionssprung, 1978)
 ```
 
 **0.1.0-alpha.3 · Source preview** · [Project guide](docs/INDEX.md) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE) · [Separate terms](NOTICE.md#separate-terms)
