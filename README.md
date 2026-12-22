@@ -8,7 +8,7 @@
 
 Automatic selection cut elapsed time by **33.1%** on a geometric-mean basis against the original Rust release builds in a private Linux suite. Individual results ranged from 1.11× to 3.48×. Your results depend on the workload.
 
-![Four ways to speed up a Rust application with Zuse. Tune Cargo settings, select a page of results with zsort, parse product records with zjson-parse and reuse HTTP buffers.](art/workflow-compact.svg)
+![Four ways to speed up a Rust application with Zuse. Tune Cargo settings, select a page of results with zsort, parse product records with zjson-parse and reuse HTTP buffers.](art/workflow-tree.svg)
 
 For example, a storefront can use `zsort` to select the 20 products a shopper sees, keeping equal prices in their original order and avoiding a full sort.
 
