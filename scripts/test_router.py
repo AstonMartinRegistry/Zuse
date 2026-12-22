@@ -60,13 +60,40 @@ class RouterTest(unittest.TestCase):
             for group in ("context", "areas"):
                 for key in data[group]:
                     data[group][key] = "example " + key
-            data.update(final_checks="Tests passed", tradeoffs="Measured RSS unchanged")
+            data.update(final_checks="Tests passed", tradeoffs="Measured RSS unchanged",
+                        fast_reference="Custom build, 10 and 13 ms",
+                        runtime_comparison="Retained identical fast build")
+            data["recommendation"].update(verdict="keep", reason="Faster within the client's memory limit")
+            for metric, name in (("peak_memory", "smaller cache"), ("clean_build_time", "more units")):
+                data["additional"][name] = dict(status="rejected", reason="Slower",
+                                                training="10 to 11 ms")
+                data["resources"][metric].update(trial=name, measurements="No repeatable reduction")
             for row in data["candidates"].values():
                 row.update(status="inapplicable", reason="Outside the profiled operation")
             extra = data["additional"]["custom"] = dict(status="kept", reason="Less work")
             check(1)
             extra.update(tests="Passed", training="12 to 10 ms", confirmation="15 to 13 ms")
             check(0, *args)
+            for group, key in ((data["resources"]["peak_memory"], "measurements"),
+                               (data["resources"]["clean_build_time"], "trial"),
+                               (data["recommendation"], "reason"), (data, "runtime_comparison")):
+                value = group.pop(key)
+                check(1)
+                group[key] = value
+            trial = data["resources"]["peak_memory"]
+            trial["trial"] = "missing"
+            check(1)
+            trial["trial"] = "custom"
+            check(1)
+            ratios = data["runtime_ratios"]
+            ratios["training"]["batch"] = 1.01
+            ratios["confirmation"]["batch"] = 0.99999
+            check(1)
+            ratios["confirmation"]["batch"] = True
+            check(1)
+            ratios["confirmation"]["batch"] = 1.0
+            check(0)
+            trial["trial"] = "smaller cache"
             for status in ("blocked", "deferred", "invalid"):
                 extra["status"] = status
                 check(1)

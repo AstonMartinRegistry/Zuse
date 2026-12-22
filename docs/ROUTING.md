@@ -59,6 +59,19 @@ For each timing, include the command or shared command reference, metric, units,
 
 Validation prints a JSON summary. Exit 0 means all required entries have been accounted for, 1 means incomplete, and 2 means an invalid file, checkout mismatch or invalid invocation. Review the underlying tests and timing data separately. Keep the report local and check paths, dependency names and free text before forwarding it.
 
+### Resource checks
+
+Fill these fields in `ZUSE-CHECKLIST.json` for every run, including when the fastest build stays unchanged.
+
+- `fast_reference` identifies the fastest correct build within project limits, its features and its measured workload times.
+- `resources.peak_memory` and `resources.clean_build_time` each have a `trial` and `measurements`. Set `trial` to the exact name of a tested entry under `candidates` or `additional`. Record all further attempts there too. A control or an inapplicable route cannot substitute for a trial. Mark a blocked or deferred trial explicitly and explain the constraint.
+- In `measurements`, give the method, units, repeats and results for the starting build, fast reference, trial and final build. Include the reason when a measurement is unavailable.
+- In `runtime_comparison`, record paired timings and wins for the final build against the fast reference on training and independent inputs, or explain why the final build is identical to the reference. Keep the original-to-final comparison in `final_checks`.
+- For a retained resource change, fill both `runtime_ratios.training` and `runtime_ratios.confirmation` with workload names mapped to unrounded numeric speedups of the final build over the fast reference. Divide reference median time by final median time for equal work, or final throughput by reference throughput. Each must be at least 1. Leave the maps empty when the fast reference itself is delivered unchanged and no resource change is retained. Keep rejected trial results in their candidate entries.
+- Set `recommendation.verdict` to `keep`, `conditional`, `revert` or `insufficient_evidence`. In `recommendation.reason`, explain why the measured costs are acceptable or excessive for this user. Include the verdict and reasoning in the final response.
+
+The validator checks candidate references and required evidence fields. Review the measured values against the [resource criteria](../OPTIMIZE.md#reduce-peak-memory-and-build-time) before making the decision.
+
 ## Find a comparison
 
 From a checkout with Python 3.11 or later, run the following commands.

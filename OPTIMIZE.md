@@ -13,6 +13,7 @@ Before creating files, make a fresh private scratch directory for this run outsi
 1. Choose a representative workload and metric. Reserve a different input for confirmation. Use a small deterministic harness if the project has none. State its limits.
 2. Record the revision, CPU, target, Rust version, features, compiler flags and dependencies. Inspect `cargo tree --locked --edges normal` for the target package. Include build dependencies and proc macros when measuring builds. Preserve the lockfile and use a disposable checkout if resolution is needed.
 3. Run the current tests and release workload. Record existing failures and the output contract. Profile the largest costs before editing.
+4. Measure baseline application peak memory and clean release build time using the [resource checks](#reduce-peak-memory-and-build-time). Record known RAM, CPU, latency and build limits. Respect the user's priorities.
 
 ## Generate the mandatory checklist
 
@@ -57,7 +58,18 @@ Run this search automatically, even after the first win. Follow the user's time,
 
 Screen alternatives on training data. Combine compatible winners, remove each change in turn to check its contribution and reprofile the result. Repeat for newly exposed bottlenecks until no relevant untested candidates remain or the budget runs out. Stop before unsafe or unauthorized changes. If interrupted, report the remaining work explicitly.
 
-Freeze the finalist before independent confirmation. Keep fresh data separate from any input used by the selector. If confirmation fails, revert the change or restart with a new holdout. Never tune against confirmation results and then claim them as independent evidence.
+### Reduce peak memory and build time
+
+**Preserve the runtime win.** Keep the fastest correct release build that meets project limits as a separate reference. If no runtime change qualifies, use the starting build. Before freezing, try at least one concrete improvement for each resource below. Measure each change alone and then together. An earlier trial counts if it answers the same question on the fast build.
+
+- **Peak memory.** Measure application peak resident memory with the same tool, process scope, input size, concurrency and cache state. Use fresh processes and include realistic peak load. Separate application memory from compiler memory. Try a smaller bounded cache, lazy initialization, fewer simultaneous copies, buffer reuse or streaming. Check cold starts, sustained load and latency where relevant.
+- **Clean build time.** Compare repeated, alternating wall-clock builds using fresh isolated targets, the same toolchain, job count, target and cached dependency sources. Keep compiler-cache policy fixed and exclude downloads. Distinguish clean builds from incremental rebuilds. Try removing unused features, reducing heavy dependencies or adjusting LTO and codegen units without changing required behavior. Never clear shared caches. Report build counts and variability.
+
+Require repeatable savings in the targeted resource. Compare the proposed final build directly against the fast reference on each important workload, including the independent input. Use the same paired protocol as runtime testing. Require equal or better median runtime, preserved correctness and no material regression in tail latency or other costs. If results are noisy, repeat. If a slowdown persists or parity is unclear, retain the fast reference. A win against the original alone is insufficient. Honor hard limits even if that rules out a faster build. Explain any conflict and leave unapproved compromises as alternatives.
+
+Record both trials in [the checklist](docs/ROUTING.md#resource-checks), including rejected attempts. When a constraint prevents testing, record the blocker and report partial coverage. If the fast reference remains unchanged, say so. Never claim a resource saving without measurements.
+
+Freeze the finalist **and the fast reference** before independent confirmation. Keep fresh data separate from any input used by the selector. If confirmation fails, revert the change or restart with a new holdout. Never tune against confirmation results and then claim them as independent evidence.
 
 ### Automatically trial typed JSON
 
@@ -112,7 +124,7 @@ Test the packaged artifact on the deployment platform. Document supported inputs
 
 ## Validate and return the checklist
 
-Record the final build, commands, tests and combined timings in `final_checks`. Include regressions, uncertainty and resource costs in `tradeoffs`. Run this from the same Zuse checkout.
+Complete `resources`, `fast_reference`, `runtime_comparison`, `runtime_ratios` and `recommendation` as described in [resource checks](docs/ROUTING.md#resource-checks). Record the final build, commands, tests and combined timings in `final_checks`. Include regressions, uncertainty and resource costs in `tradeoffs`. Run this from the same Zuse checkout.
 
 ```sh
 python3 scripts/router.py --validate-checklist ZUSE-CHECKLIST.json
@@ -156,6 +168,10 @@ Add a row for **every measured workload, component and performance metric** comp
 | Executable size | {bytes} | {bytes} | {signed change} |
 
 Include all other measured resource costs and split rows by workload when they differ. Calculate signed change as `100 × (after / before − 1)` percent. For a zero baseline, show the absolute difference. Explain material trade-offs, including extra dependencies, memory or CPU use.
+
+#### Was it worth it?
+
+Give a direct verdict of **Keep**, **Conditional**, **Revert** or **Insufficient evidence** and explain it in plain language. Compare the final build with both the starting version and the fast reference. State which resource trials helped or lost speed. Quantify absolute costs as well as percentages, including memory per process and extra seconds per build. Explain who pays each cost, how often, and whether it fits the expected workload. If relevant, contrast one desktop instance with concurrent workers, or frequent developer builds with occasional releases. Identify the conditions that would reverse your recommendation. State assumptions when deployment limits are unknown.
 
 #### Optimizations implemented
 
