@@ -3,6 +3,8 @@ import {writeFileSync} from "node:fs";
 const mono="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 const open=(w,h,title)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img"><title>${title}</title><rect width="100%" height="100%" fill="#111213"/>`;
 const label=(x,y,t,size=13,color="#eee",spacing=1.8)=>`<text x="${x}" y="${y}" font-family="${mono}" fill="${color}" font-size="${size}" letter-spacing="${spacing}">${t}</text>`;
+// Use the workflow labels' natural monospace spacing throughout.
+const heading=(x,y,text,size=21)=>label(x,y,text,size,"#f2f2f2",0);
 const bayer=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 function dither(x,y,w,h,pitch,shade,ink="#f5f6f5"){
  let d="";
@@ -18,7 +20,7 @@ let hero=open(bannerWidth,428,"Zuse · Rust performance toolkit");
 hero+='<defs><clipPath id="face"><path d="'+glyph+'"/></clipPath></defs>';
 const word=["M0 0H108V24L40 105H108V132H0V108L68 27H0Z","M0 0H31V92Q31 106 46 106H61Q76 106 76 92V0H107V93Q107 132 65 132H42Q0 132 0 93Z","M0 38Q0 0 40 0H105V27H43Q31 27 31 38Q31 48 44 50L74 55Q108 60 108 93Q108 132 68 132H2V105H65Q77 105 77 94Q77 84 65 82L34 77Q0 71 0 38Z","M0 0H103V27H31V52H97V79H31V105H103V132H0Z"];
 hero+='<g transform="translate(520 71) scale(1.24 1.24)" fill="#f3f3f1">'+word.map((p,i)=>`<path transform="translate(${i*125} 0)" d="${p}"/>`).join("")+'</g>';
-hero+=label(520,289,"RUST PERFORMANCE TOOLKIT",32,"#d5d6d4",5.35);
+hero+=heading(520,285,"Rust Performance Toolkit",41);
 hero+='<g transform="translate(88 64) scale(1 .92)">';
 for(let i=7;i>0;i--)hero+=`<path d="${glyph}" transform="translate(${i*10} ${i*4})" fill="#171819" stroke="${i===7?'#eee':'#919293'}" stroke-width="1.25"/>`;
 hero+=`<path d="${glyph}" fill="#232526" stroke="#eee" stroke-width="1.5"/><g clip-path="url(#face)">`;
@@ -30,11 +32,11 @@ hero+=`<g transform="translate(1114 ${zBottom-54}) scale(-1 1)">`;
 hero+=dither(0,0,594,54,bannerPitch,(x,y)=>x*.95+.15*Math.cos(9*x+3*y+1),"#d3d3d3");
 hero+='</g></svg>';
 writeFileSync("art/zuse.svg",hero);
-for(const [n,title] of ["BUILD","ALGORITHMS","CRATES","SYSTEMS"].entries()){
+for(const [n,title] of ["Build","Algorithms","Crates","Systems"].entries()){
  const k=n+1;
  let s=open(1040,91,"Zuse · "+title);
  const leftInset=34, rightInset=20;
- s+=label(leftInset,54,title,25,"#ddd",3);
+ s+=heading(leftInset,54,title,25);
  s+=dither(1040-rightInset-492,19,490,54,3,(x,y)=>x*.95+.15*Math.cos(9*x+3*y+k), "#d3d3d3");
  writeFileSync("art/"+title.toLowerCase()+".svg",s+"</svg>");
 }
@@ -48,15 +50,13 @@ const routes = [
 ];
 let flow = open(bannerWidth, 264, "Zuse · Four ways to speed up a Rust application");
 flow += '<desc>Tune Cargo, select results with zsort, parse with zjson-parse and reuse HTTP buffers.</desc>';
-// Reuse the banner wordmark at its original aspect ratio.
-flow += '<g transform="translate(39 18) scale(.18)" fill="#f3f3f1">' +
-  word.map((p,i)=>`<path transform="translate(${i*125} 0)" d="${p}"/>`).join("") + '</g>';
+flow += heading(39,38,"Zuse");
 flow += '<g shape-rendering="crispEdges">';
 flow += '<path d="M53 50v119" stroke="#aaa" stroke-width="2"/>';
 for (const [i,[name,example]] of routes.entries()) {
   const y=67+i*34;
   flow+=`<path d="M52 ${y}h35 M105 ${y-12}h-7v24h7 M252 ${y-12}h7v24h-7" fill="none" stroke="#aaa" stroke-width="2"/>`;
-  flow+=label(114,y+7,name,21,"#f2f2f2",0);
+  flow+=heading(114,y+7,name);
   flow+=label(285,y+7,example,20,"#cdcdcd",0);
 }
 flow+='<path shape-rendering="geometricPrecision" d="M433 189v21m-7-7 7 7 7-7" fill="none" stroke="#ddd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
