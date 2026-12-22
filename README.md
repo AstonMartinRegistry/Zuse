@@ -8,16 +8,7 @@
 
 Automatic selection cut elapsed time by **33.1%** on a geometric-mean basis against the original Rust release builds in a private Linux suite. Individual results ranged from 1.11× to 3.48×. Your results depend on the workload.
 
-```
-ZUSE
- ├── Build        Tune Cargo and compiler settings
- ├── Algorithms   Select a page of results with zsort
- ├── Crates       Parse product records with zjson-parse
- └── Systems      Reuse buffers across HTTP requests
-                         │
-                         ▼
-              Faster Rust application
-```
+![Four ways to speed up a Rust storefront with Zuse. Tune Cargo settings, select a page with zsort, parse product records with zjson-parse and reuse HTTP buffers.](art/workflow.svg)
 
 For example, a storefront can use `zsort` to select the 20 products a shopper sees, keeping equal prices in their original order and avoiding a full sort.
 
@@ -98,4 +89,4 @@ Open a module for setup instructions. **Zuse patch** means the benchmark used mo
     ██████  ██████  ██████  ██████      ░░▒▒▓▓████
 ```
 
-**0.1.0-alpha.3 · Source preview** · [Project guide](docs/INDEX.md)
+**0.1.0-alpha.3 · Source preview** · [Project guide](docs/INDEX.md) · [Contributing](CONTRIBUTING.md)

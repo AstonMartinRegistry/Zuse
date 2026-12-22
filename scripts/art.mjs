@@ -37,3 +37,27 @@ for(const [n,title] of ["BUILD","ALGORITHMS","CRATES","SYSTEMS"].entries()){
  s+=dither(1040-rightInset-492,19,490,54,3,(x,y)=>x*.95+.15*Math.cos(9*x+3*y+k), "#d3d3d3");
  writeFileSync("art/"+title.toLowerCase()+".svg",s+"</svg>");
 }
+
+// Four independent ways to improve a storefront, converging on one result.
+const routes = [
+  ["BUILD", "Tune Cargo and compiler settings"],
+  ["ALGORITHMS", "Select a page of products with zsort"],
+  ["CRATES", "Parse product records with zjson-parse"],
+  ["SYSTEMS", "Reuse buffers across HTTP requests"],
+];
+let flow = open(1040, 300, "Zuse · Four ways to speed up a Rust storefront");
+flow += '<desc>Build settings, algorithms, crate patches and buffer reuse can each improve the same Rust application.</desc>';
+flow += '<g transform="translate(32 108) scale(.205)" fill="#f3f3f1">' +
+  word.map((p,i)=>`<path transform="translate(${i*125} 0)" d="${p}"/>`).join("") + '</g>';
+flow += '<path d="M145 122H169M169 47V197M985 47V197M985 122H1010V260H720" fill="none" stroke="#848789" stroke-width="2"/>';
+for (const [i,[name,example]] of routes.entries()) {
+  const y = 47 + i * 50;
+  flow += `<path d="M169 ${y}h26M959 ${y}h26" stroke="#848789" stroke-width="2"/>`;
+  flow += `<path d="M191 ${y-4}h8v8h-8zM955 ${y-4}h8v8h-8z" fill="#ddd"/>`;
+  flow += label(216, y+7, name, 21, "#f3f3f1", 1.6);
+  flow += label(393, y+7, example, 22, "#d5d6d4", 0);
+}
+flow += dither(32,245,270,30,3,(x,y)=>x+.08*Math.sin(8*x+y),"#d3d3d3");
+flow += label(328,268,"FASTER RUST APPLICATION",23,"#f3f3f1",1.9);
+flow += '<path d="M709 260l14 -8v16z" fill="#eee"/></svg>';
+writeFileSync("art/workflow.svg",flow);
