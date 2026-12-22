@@ -48,7 +48,7 @@ const routes = [
 let flow = open(1120, 350, "Zuse · Four ways to speed up a Rust application");
 flow += '<desc>Tune Cargo, select results with zsort, parse with zjson-parse and reuse HTTP buffers.</desc>';
 // Reuse the banner wordmark at its original aspect ratio.
-flow += '<g transform="translate(36 30) scale(.25)" fill="#f3f3f1">' +
+flow += '<g transform="translate(36 36) scale(.19)" fill="#f3f3f1">' +
   word.map((p,i)=>`<path transform="translate(${i*125} 0)" d="${p}"/>`).join("") + '</g>';
 flow += '<g shape-rendering="crispEdges">';
 flow += '<path d="M52 74v149" stroke="#aaa" stroke-width="3"/>';
