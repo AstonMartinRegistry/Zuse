@@ -47,18 +47,10 @@ const routes = [
 ];
 let flow = open(1120, 350, "Zuse · Four ways to speed up a Rust application");
 flow += '<desc>Tune Cargo, select results with zsort, parse with zjson-parse and reuse HTTP buffers.</desc>';
-// Block lettering and square terminals echo the README's ASCII footer.
-const pixels = [
-  "111111  11  11  111111  111111",
-  "   11   11  11  11      11    ",
-  "  11    11  11  111111  11111 ",
-  " 11     11  11      11  11    ",
-  "111111  111111  111111  111111",
-];
+// Reuse the banner wordmark at its original aspect ratio.
+flow += '<g transform="translate(36 30) scale(.25)" fill="#f3f3f1">' +
+  word.map((p,i)=>`<path transform="translate(${i*125} 0)" d="${p}"/>`).join("") + '</g>';
 flow += '<g shape-rendering="crispEdges">';
-pixels.forEach((row,y)=>[...row].forEach((cell,x)=>{
-  if(cell==="1") flow+=`<rect x="${36+x*5}" y="${30+y*6}" width="5" height="6" fill="#eee"/>`;
-}));
 flow += '<path d="M52 74v149" stroke="#aaa" stroke-width="3"/>';
 for (const [i,[name,example]] of routes.entries()) {
   const y=96+i*42;
@@ -66,7 +58,7 @@ for (const [i,[name,example]] of routes.entries()) {
   flow+=label(116,y+7,name,22,"#f2f2f2",0);
   flow+=label(291,y+7,example,21,"#cdcdcd",0);
 }
-flow+='<path fill="#ddd" d="M444 249h4v20h8v4h-4v4h-4v4h-4v-4h-4v-4h-4v-4h8Z"/>';
+flow+='<path shape-rendering="geometricPrecision" d="M446 250v29m-10-10 10 10 10-10" fill="none" stroke="#ddd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
 flow+=label(291,317,"Faster Rust application",22,"#f3f3f3",.25);
 // A coarse ordered screen with a diagonal edge, clear of the text.
 flow+=dither(660,30,430,290,5,(x,y)=>1.45*x-.55+.25*Math.cos(6*y+1)+.11*Math.sin(15*x-9*y),"#d3d3d3");
